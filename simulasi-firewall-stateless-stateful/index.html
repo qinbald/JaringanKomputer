@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulasi ACL Stateless vs Firewall Stateful &amp; IDS/IPS — Studio Foto</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-canvas: #ffffff;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-card: #111827;
+    --bg-subtle: #1e293b;
+    --bg-canvas: #0f172a;
+    --border: #1f2937;
+    --border-strong: #334155;
+    --text: #f8fafc;
+    --text-muted: #cbd5e1;
+    --text-soft: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --success: #10b981;
+    --success-soft: rgba(16, 185, 129, 0.16);
+    --warning: #f59e0b;
+    --warning-soft: rgba(245, 158, 11, 0.16);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.16);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.16);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  /* Sticky Navbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--danger), var(--primary));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 15px; font-weight: 800; }
+  .brand p { font-size: 11.5px; color: var(--text-soft); }
+
+  .nav-center, .nav-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 3px;
+    border-radius: 10px;
+  }
+
+  .pill-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { color: var(--text); background: var(--bg-card); }
+  .pill-btn.active { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+  .pill-btn.active-analogi { background: var(--warning); color: #fff; }
+
+  .materi-toggle-btn {
+    border: 2px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .materi-toggle-btn:hover { border-color: var(--primary); }
+  .materi-toggle-btn.is-on {
+    background: var(--success-soft);
+    border-color: var(--success);
+    color: var(--success);
+  }
+  .status-chip {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--border);
+    color: var(--text-muted);
+  }
+  .materi-toggle-btn.is-on .status-chip { background: var(--success); color: #fff; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-subtle); border-color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Views */
+  .page-view { display: none; }
+  .page-view.active { display: block; }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 18px 20px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-head h2 { font-size: 16.5px; font-weight: 800; }
+
+  /* Tags */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .tag-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
+  .tag-green { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+  .tag-red { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+  .tag-amber { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); }
+  .tag-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
+
+  /* Packet Selector Chip Bar */
+  .packet-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pkt-chip {
+    flex: 1 1 180px;
+    border: 2px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    min-height: 44px;
+  }
+  .pkt-chip:hover { border-color: var(--primary); }
+  .pkt-chip.active { background: var(--primary-soft); border-color: var(--primary); }
+  .pkt-chip.trap { border-color: var(--warning); }
+  .pkt-chip.trap.active { background: var(--warning-soft); border-color: var(--warning); }
+  .pkt-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; }
+  .pkt-main { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; margin-top: 3px; }
+  .trap-badge { font-size: 10px; background: var(--warning); color: #fff; padding: 1px 6px; border-radius: 999px; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+
+  /* Scrollable Diagram Viewport + Mobile Zoom Bar */
+  .mobile-zoom-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    font-size: 12px;
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+  .mobile-zoom-bar .mz-btns { display: flex; gap: 5px; flex-shrink: 0; }
+  .mobile-zoom-bar button {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 30px;
+  }
+  .mobile-zoom-bar button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .diagram-viewport { width: 100%; }
+  .diagram-inner { width: 100%; }
+
+  /* Dual Engine Panels (Stateless vs Stateful) */
+  .dual-engines {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .engine-panel {
+    background: var(--bg-subtle);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .engine-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .engine-head h3 { font-size: 14px; font-weight: 800; }
+
+  .rule-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .rule-table th, .rule-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .rule-table th { color: var(--text-soft); font-family: inherit; font-size: 11px; text-transform: uppercase; }
+  .rule-row { transition: background 0.2s ease, transform 0.15s ease; }
+  .rule-row.scanning { background: var(--warning-soft); outline: 2px solid var(--warning); }
+  .rule-row.matched-allow { background: var(--success-soft); color: var(--success); font-weight: 800; outline: 2px solid var(--success); }
+  .rule-row.matched-deny { background: var(--danger-soft); color: var(--danger); font-weight: 800; outline: 2px solid var(--danger); }
+  .rule-row.skipped { opacity: 0.45; }
+
+  .verdict-box {
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+  }
+  .verdict-box.allow { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+  .verdict-box.deny { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+  /* Digit comparison spotlight for Packet #2 */
+  .digit-compare {
+    display: none;
+    background: var(--danger-soft);
+    border: 2px dashed var(--danger);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .digit-compare.show { display: block; }
+  .digit-big { font-size: 18px; font-weight: 800; letter-spacing: 0.04em; color: var(--danger); }
+  .digit-diff { background: var(--danger); color: #fff; padding: 1px 4px; border-radius: 4px; }
+
+  .narration-box {
+    margin-top: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .narration-box.trap-alert { border-left-color: var(--warning); background: var(--warning-soft); }
+
+  .analogy-box {
+    display: none;
+    margin-top: 10px;
+    background: var(--warning-soft);
+    border: 1px solid var(--warning);
+    border-left: 4px solid var(--warning);
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .analogy-box.visible { display: block; }
+
+  /* Mini Simulation: IDS vs IPS Canvas */
+  .canvas-box {
+    width: 100%;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .canvas-box canvas { display: block; width: 100%; }
+
+  /* Inline Collapsible Materi */
+  .materi-collapse {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: max-height 0.45s ease, opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+  }
+  .materi-collapse.open {
+    max-height: 7000px;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .materi-stack { display: flex; flex-direction: column; gap: 16px; padding-top: 4px; }
+
+  .doc-hero {
+    background: linear-gradient(135deg, var(--primary-soft), var(--purple-soft));
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+  }
+  .doc-hero h2 { font-size: 20px; font-weight: 800; margin: 10px 0 6px; }
+  .doc-hero p { font-size: 14px; color: var(--text-muted); line-height: 1.68; }
+
+  .doc-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .doc-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .doc-card h2 { font-size: 17px; font-weight: 800; margin: 0; }
+  .doc-card h3 { font-size: 14.5px; font-weight: 700; margin: 12px 0 6px; color: var(--primary); }
+  .doc-card p, .doc-card li { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
+  .doc-card ul, .doc-card ol { padding-left: 20px; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+
+  .doc-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+  .doc-mini { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+
+  .table-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .doc-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.2px; }
+  .doc-table th, .doc-table td { padding: 9px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .doc-table th { background: var(--bg-subtle); color: var(--text); }
+
+  .glos-search-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 8px; }
+  .glos-search-bar input {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+  .glos-count { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+  .glos-empty { display: none; padding: 14px; text-align: center; font-size: 13px; color: var(--text-soft); background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: 8px; margin-top: 8px; }
+
+  .cheat-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+  .cheat-item { background: var(--warning-soft); border: 1px solid var(--warning); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; color: var(--text); }
+
+  /* Evaluasi & Panduan Views */
+  .sub-wrap { max-width: 1040px; margin: 0 auto; padding: 20px 18px 60px; display: flex; flex-direction: column; gap: 16px; }
+
+  .quiz-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .quiz-item { background: var(--bg-subtle); border: 2px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .quiz-item label { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 14px; font-weight: 600; min-height: 40px; }
+  .quiz-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+  .quiz-item.res-correct { border-color: var(--success); background: var(--success-soft); }
+  .quiz-item.res-wrong { border-color: var(--danger); background: var(--danger-soft); }
+  .quiz-fb { display: none; margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border-strong); font-size: 13px; color: var(--text-muted); }
+  .quiz-fb.show { display: block; }
+  .quiz-score { display: none; margin-top: 12px; padding: 12px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; background: var(--primary-soft); border: 1px solid var(--primary); }
+  .quiz-score.show { display: block; }
+
+  .step-card { display: flex; gap: 14px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px; align-items: flex-start; }
+  .step-num { width: 34px; height: 34px; border-radius: 9px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .legend-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .legend-chip { display: flex; align-items: center; gap: 8px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 13px; font-weight: 600; }
+  .swatch { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Floating Back to Illustration */
+  .floating-back-sim {
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 15px;
+    border-radius: 999px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38);
+    cursor: pointer;
+    min-height: 42px;
+  }
+  .floating-back-sim.show { display: inline-flex; }
+
+  /* === MOBILE PORTRAIT-FIRST (<= 768px) === */
+  @media (max-width: 960px) {
+    .dual-engines { grid-template-columns: 1fr; }
+    .doc-grid-2, .cheat-list, .legend-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .topbar { padding: 8px 10px; gap: 7px; }
+    .top-left { flex: 1 1 100%; justify-content: space-between; }
+    .brand-icon { width: 30px; height: 30px; font-size: 12px; }
+    .brand h1 { font-size: 0.95rem; line-height: 1.25; }
+    .brand p { display: none; }
+    .nav-center, .nav-right {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      flex-wrap: nowrap;
+      gap: 6px;
+      padding-bottom: 2px;
+    }
+    .nav-center > *, .nav-right > * { flex-shrink: 0; }
+    .pill-btn, .materi-toggle-btn { padding: 6px 10px; font-size: 12px; min-height: 36px; }
+
+    .container { padding: 12px 10px 68px; gap: 12px; }
+    .card { padding: 13px 11px; }
+
+    .packet-bar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+    .pkt-chip { flex: 0 0 auto; min-width: 205px; }
+
+    .toolbar { padding: 8px 10px; gap: 8px; }
+    .toolbar .btn { min-height: 38px; }
+
+    .mobile-zoom-bar { display: flex; }
+    .diagram-viewport { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 0 0 12px 12px; }
+    .diagram-viewport:not(.fit-mode) .diagram-inner { min-width: 680px; }
+    .diagram-viewport.fit-mode .diagram-inner { min-width: 0; width: 100%; }
+
+    .quiz-item label { min-height: 46px; align-items: center; }
+    .quiz-item input[type="checkbox"] { width: 22px; height: 22px; }
+    .sub-wrap { padding: 14px 10px 68px; }
+    .doc-card, .doc-hero { padding: 16px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <a class="btn btn-sm" href="../">← Portal</a>
+    <div class="brand">
+      <div class="brand-icon">FW</div>
+      <div>
+        <h1>ACL Stateless vs Firewall Stateful &amp; IDS/IPS</h1>
+        <p>Studi Kasus Router Studio Foto · Evaluasi First-Match &amp; ACK Scanning (Offline)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-center">
+    <div class="pill-group" role="navigation" aria-label="Menu Utama">
+      <button class="pill-btn active" id="navIlustrasiBtn">🎮 Ilustrasi Interaktif</button>
+      <button class="pill-btn" id="navEvaluasiBtn">📝 Evaluasi</button>
+      <button class="pill-btn" id="navPanduanBtn">🧭 Panduan Penggunaan</button>
+    </div>
+
+    <button class="materi-toggle-btn" id="toggleMateriBtn" aria-expanded="false">
+      <span>📘 Penjelasan Materi Lengkap</span>
+      <span class="status-chip" id="materiStatusChip">OFF</span>
+    </button>
+  </div>
+
+  <div class="nav-right">
+    <div class="pill-group" title="Ganti Label Teknis atau Analogi">
+      <button class="pill-btn active" id="modeTeknisBtn">🔧 Teknis</button>
+      <button class="pill-btn" id="modeAnalogiBtn">💡 Analogi</button>
+    </div>
+    <button class="btn btn-sm" id="themeBtn">🌙 Gelap</button>
+  </div>
+</header>
+
+<!-- HALAMAN UTAMA: ILUSTRASI INTERAKTIF (+ MATERI LENGKAP INLINE DI BAWAHNYA) -->
+<main class="container page-view active" id="viewIlustrasi">
+  <!-- SIMULASI UTAMA: STATELESS ACL VS STATEFUL FIREWALL -->
+  <section class="card">
+    <div class="card-head">
+      <h2>📸 Simulasi Router Studio Foto: ACL Stateless vs Firewall Stateful</h2>
+      <div class="tag-row">
+        <span class="tag tag-blue">First-Match (Atas → Bawah)</span>
+        <span class="tag tag-amber">⚠️ Paket #2 = Jebakan ACK Scan</span>
+      </div>
+    </div>
+
+    <!-- 6 PAKET UJI (Horizontal Chip Bar di Mobile) -->
+    <div class="packet-bar" id="packetBar"></div>
+
+    <div class="toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-primary btn-sm" id="runScanBtn">▶ Uji Paket Terpilih</button>
+        <button class="btn btn-sm" id="resetScanBtn">↺ Reset</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <span style="font-size:12px; color:var(--text-soft);">Kecepatan:</span>
+        <button class="btn btn-sm speed-btn" data-speed="0.2">0.2x</button>
+        <button class="btn btn-sm speed-btn" data-speed="0.5">0.5x</button>
+        <button class="btn btn-sm speed-btn active" data-speed="1">1x</button>
+        <button class="btn btn-sm speed-btn" data-speed="2">2x</button>
+      </div>
+    </div>
+
+    <!-- Mobile Zoom Bar + Scrollable Viewport untuk Dual Engine -->
+    <div class="mobile-zoom-bar" id="zoomBar1">
+      <span>← Geser diagram ke samping →</span>
+      <div class="mz-btns">
+        <button type="button" class="mz-100 active">Zoom 100%</button>
+        <button type="button" class="mz-fit">Fit Layar</button>
+      </div>
+    </div>
+    <div class="diagram-viewport" id="vp1">
+      <div class="diagram-inner">
+        <div class="dual-engines">
+          <!-- PANEL 1: ACL STATELESS -->
+          <div class="engine-panel">
+            <div>
+              <div class="engine-head">
+                <h3 id="statelessTitle">📋 Jalur 1: Router ACL Stateless</h3>
+                <span class="tag tag-blue">Top-Down First-Match</span>
+              </div>
+              <table class="rule-table">
+                <thead>
+                  <tr><th>#</th><th>Aksi</th><th>Arah</th><th>Src → Dst</th><th>Flag</th></tr>
+                </thead>
+                <tbody id="aclTableBody"></tbody>
+              </table>
+            </div>
+            <div class="verdict-box" id="statelessVerdict">
+              <span>Status Stateless:</span>
+              <span>Menunggu uji paket...</span>
+            </div>
+          </div>
+
+          <!-- PANEL 2: FIREWALL STATEFUL -->
+          <div class="engine-panel">
+            <div>
+              <div class="engine-head">
+                <h3 id="statefulTitle">🛡️ Jalur 2: Firewall Stateful</h3>
+                <span class="tag tag-purple">Cek State Table Aktif</span>
+              </div>
+              <table class="rule-table">
+                <thead>
+                  <tr><th>Sesi Aktif di State Table</th><th>Status TCP</th></tr>
+                </thead>
+                <tbody id="stateTableBody"></tbody>
+              </table>
+
+              <div class="digit-compare" id="digitCompareBox" style="margin-top:10px;">
+                <div style="font-size:11.5px; font-weight:700; margin-bottom:4px;">🔍 JEBAKAN ANGKA PORT MIRIP (ACK SCANNING)!</div>
+                <div class="digit-big">Paket #2: 5<span class="digit-diff">75</span>98 ≠ State Table: 5<span class="digit-diff">97</span>58</div>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">Tidak ada sesi aktif untuk port :57598 → Stateful langsung MENOLAK!</div>
+              </div>
+            </div>
+            <div class="verdict-box" id="statefulVerdict">
+              <span>Status Stateful:</span>
+              <span>Menunggu uji paket...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="narration-box" id="narrationBox">
+      Pilih salah satu paket (<strong>#1 – #6</strong>) di atas untuk melihat perbandingan evaluasi antara <strong>ACL Stateless</strong> dan <strong>Firewall Stateful</strong> secara langkah demi langkah.
+    </div>
+
+    <div class="analogy-box" id="analogyMain">
+      <strong>💡 Analogi Satpam Daftar Kertas vs Satpam Buku Tamu:</strong> <strong>ACL Stateless</strong> seperti <em>Satpam yang cuma cek daftar aturan kertas</em> tanpa ingat siapa yang tadi masuk (jadi penyusup #2 yang pura-pura bilang "saya tadi sudah izin kok" dengan nomor tamu palsu <code>57598</code> tetap lolos!). <strong>Firewall Stateful</strong> seperti <em>Satpam yang pegang buku tamu aktif</em>—ia langsung mengecek nomor <code>57598</code> di buku tamu dan menolaknya karena tidak terdaftar!
+    </div>
+  </section>
+
+  <!-- MINI SIMULASI TAMBAHAN: IDS PASIF VS IPS INLINE -->
+  <section class="card">
+    <div class="card-head">
+      <h2>🎯 Mini Simulasi: IDS Pasif (Port Mirror + SIEM) vs IPS Inline</h2>
+      <div class="pill-group">
+        <button class="pill-btn active" id="idsModeBtn">📹 Mode IDS Pasif (Port Mirror)</button>
+        <button class="pill-btn" id="ipsModeBtn">🛡️ Mode IPS Inline (Blokir)</button>
+      </div>
+    </div>
+
+    <div class="mobile-zoom-bar" id="zoomBar2">
+      <span>← Geser diagram ke samping →</span>
+      <div class="mz-btns">
+        <button type="button" class="mz-100 active">Zoom 100%</button>
+        <button type="button" class="mz-fit">Fit Layar</button>
+      </div>
+    </div>
+    <div class="diagram-viewport" id="vp2">
+      <div class="diagram-inner">
+        <div class="canvas-box">
+          <canvas id="idsCanvas" height="270"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="narration-box" id="idsNarration">
+      <strong>Mode IDS Pasif:</strong> Paket serangan disalin lewat <em>port mirror</em> menuju IDS yang mengirim alarm ke <strong>SIEM</strong>, tetapi <strong>paket asli tetap lolos menghantam server</strong>!
+    </div>
+
+    <div class="analogy-box" id="analogyIds">
+      <strong>💡 Analogi CCTV vs Satpam Gerbang:</strong> <strong>IDS Pasif</strong> seperti <em>CCTV yang merekam dan melapor ke pos keamanan (SIEM)</em>—pelaku tetap lewat. <strong>IPS Inline</strong> seperti <em>Satpam yang berdiri di tengah gerbang</em> dan langsung mencegat serta mengusir penyusup!
+    </div>
+  </section>
+
+  <!-- PENJELASAN MATERI LENGKAP (MUNCUL INLINE 1 HALAMAN SAAT TOGGLE NAVBAR AKTIF) -->
+  <section class="materi-collapse" id="materiInlineSection" aria-hidden="true">
+    <div class="materi-stack">
+      <div class="doc-hero">
+        <div class="tag-row">
+          <span class="tag tag-blue">🧱 ACL Stateless</span>
+          <span class="tag tag-purple">🛡️ Firewall Stateful</span>
+          <span class="tag tag-amber">⚠️ ACK Scanning</span>
+          <span class="tag tag-red">IDS vs IPS</span>
+        </div>
+        <h2>📘 Penjelasan Materi Lengkap: Stateless ACL, Stateful Firewall &amp; IDS/IPS</h2>
+        <p>Bedah lengkap soal router studio foto: cara kerja evaluasi aturan <em>first-match</em>, mengapa Paket #2 lolos di Stateless tetapi ditolak di Stateful, peran <em>state table</em>, hingga perbedaan fungsi IDS pasif dan IPS inline.</p>
+      </div>
+
+      <!-- 1. Tabel Keputusan 6 Paket -->
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>1. Bedah Lengkap Soal &amp; Tabel Keputusan 6 Paket</h2>
+          <span class="tag tag-amber">Fokus Jebakan: #2 (:57598 vs :59758)</span>
+        </div>
+        <div class="table-scroll-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th>Paket</th><th>Detail</th><th>ACL Stateless</th><th>Firewall Stateful</th><th>Penjelasan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>#1</strong></td><td><code>Keluar :56403 → :443 (SYN)</code></td><td><span class="tag tag-green">ALLOW (Aturan 4)</span></td><td><span class="tag tag-green">ALLOW</span></td><td>Koneksi baru keluar ke HTTPS (:443) cocok Aturan 4.</td></tr>
+              <tr style="background:var(--warning-soft);"><td><strong>#2 ⚠️</strong></td><td><code>Masuk :8080 → :57598 (ACK)</code></td><td><span class="tag tag-green">ALLOW (Aturan 2)</span></td><td><span class="tag tag-red">DENY (Blokir!)</span></td><td><strong>Jebakan ACK Scan!</strong> Stateless meloloskan karena <code>57598 &gt; 1023</code> &amp; <code>ACK=1</code>. Stateful menolak karena <code>57598 ≠ 59758</code> (tidak ada sesi aktif).</td></tr>
+              <tr><td><strong>#3</strong></td><td><code>Masuk :54605 → :23 (SYN)</code></td><td><span class="tag tag-red">DENY (Aturan 3)</span></td><td><span class="tag tag-red">DENY</span></td><td>Port Telnet (:23) masuk diblokir oleh Aturan 3.</td></tr>
+              <tr><td><strong>#4</strong></td><td><code>Masuk :57630 → :8080 (SYN)</code></td><td><span class="tag tag-green">ALLOW (Aturan 1)</span></td><td><span class="tag tag-green">ALLOW</span></td><td>Cocok langsung di Aturan 1 (<em>First-Match</em>), aturan 2–5 tidak dicek lagi.</td></tr>
+              <tr><td><strong>#5</strong></td><td><code>Masuk :8080 → :52535 (ACK)</code></td><td><span class="tag tag-green">ALLOW (Aturan 2)</span></td><td><span class="tag tag-green">ALLOW</span></td><td>Cocok dengan sesi aktif <code>Klien :52535 ↔ Server :8080 ESTABLISHED</code>.</td></tr>
+              <tr><td><strong>#6</strong></td><td><code>Masuk :57892 → :1433 (SYN)</code></td><td><span class="tag tag-red">DENY (Aturan 5)</span></td><td><span class="tag tag-red">DENY</span></td><td>Port MS SQL (:1433) tidak cocok aturan 1–4 → jatuh ke <em>Default Deny</em>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Konsep Materi -->
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>2. Konsep Materi yang Berkaitan</h2>
+          <span class="tag tag-blue">Teori Inti</span>
+        </div>
+        <div class="doc-grid-2">
+          <div class="doc-mini">
+            <h3 style="margin-top:0;">📋 ACL Stateless &amp; First-Match</h3>
+            <p>Memeriksa tiap paket secara terpisah dari <strong>Aturan 1 ke bawah</strong>. Begitu ada aturan yang cocok (<em>First-Match</em>), keputusan langsung diambil. Baris terakhir adalah <strong>Default / Implicit Deny</strong> untuk memblokir semua trafik lain. Kelemahannya: rentan terhadap <strong>ACK Scanning</strong>.</p>
+          </div>
+          <div class="doc-mini">
+            <h3 style="margin-top:0;">🛡️ Stateful Packet Inspection</h3>
+            <p>Menyimpan tabel koneksi aktif (<strong>State Table</strong>) berisi pasangan IP, port, dan status TCP (<code>SYN_SENT</code>, <code>ESTABLISHED</code>, <code>FIN</code>). Paket <code>ACK</code> masuk hanya diizinkan jika benar-benar bagian dari sesi aktif yang sah.</p>
+          </div>
+          <div class="doc-mini">
+            <h3 style="margin-top:0;">📹 IDS Pasif vs 🛡️ IPS Inline</h3>
+            <p><strong>IDS Pasif</strong> dipasang di <em>port mirror</em>, hanya menerima salinan trafik dan mengirim <em>alert</em> ke <strong>SIEM</strong> (tidak men-drop paket). <strong>IPS Inline</strong> berada di jalur utama sehingga mampu memblokir/menjatuhkan paket jahat.</p>
+          </div>
+          <div class="doc-mini">
+            <h3 style="margin-top:0;">🔌 Pengenalan Port Umum pada Soal</h3>
+            <ul>
+              <li><code>:23</code> = Telnet (remote login tidak terenkripsi — berbahaya!)</li>
+              <li><code>:443</code> = HTTPS (web terenkripsi TLS)</li>
+              <li><code>:1433</code> = Microsoft SQL Server (database)</li>
+              <li><code>:8080</code> = HTTP Alternatif / Web App Studio Foto</li>
+              <li><code>&gt;1023</code> = <em>Ephemeral / Client Port</em> (port acak sementara milik klien)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Glosarium dengan Pencarian -->
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>3. Glosarium Istilah Penting</h2>
+          <span class="tag tag-purple">13 Istilah Kunci</span>
+        </div>
+        <div class="glos-search-bar">
+          <input type="search" id="glosSearchInput" placeholder="🔍 Cari istilah (misal: Stateless, First-Match, ACK, SIEM, Ephemeral)..." autocomplete="off" />
+          <button class="btn btn-sm" id="glosClearBtn" type="button">✕ Reset</button>
+          <span class="glos-count" id="glosCount"></span>
+        </div>
+        <div class="table-scroll-wrap">
+          <table class="doc-table" id="glosTable">
+            <thead>
+              <tr><th>Istilah</th><th>Definisi Singkat</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>ACL (Access Control List)</strong></td><td>Daftar aturan filter paket (ALLOW/DENY) pada router berdasarkan IP, port, arah, dan flag.</td></tr>
+              <tr><td><strong>Stateless</strong></td><td>Pemfilteran yang memeriksa setiap paket secara mandiri tanpa mengingat riwayat koneksi sebelumnya.</td></tr>
+              <tr><td><strong>Stateful</strong></td><td>Firewall yang melacak status sesi koneksi aktif di dalam <em>State Table</em>.</td></tr>
+              <tr><td><strong>First-Match</strong></td><td>Prinsip evaluasi ACL dari atas ke bawah: aturan pertama yang cocok langsung diterapkan dan sisanya diabaikan.</td></tr>
+              <tr><td><strong>Implicit / Default Deny</strong></td><td>Aturan penutup di baris paling bawah ACL yang menolak semua paket yang tidak cocok aturan di atasnya.</td></tr>
+              <tr><td><strong>TCP Flag (SYN &amp; ACK)</strong></td><td>Penanda kontrol TCP: <code>SYN</code> untuk memulai koneksi baru; <code>ACK</code> untuk konfirmasi/balasan pada sesi berjalan.</td></tr>
+              <tr><td><strong>Ephemeral Port (&gt;1023)</strong></td><td>Port dinamis/sementara (di atas 1023) yang dipakai perangkat klien saat membuka koneksi ke server.</td></tr>
+              <tr><td><strong>ACK Scanning</strong></td><td>Teknik penyusup mengirim paket ber-flag <code>ACK</code> palsu untuk menembus aturan ACL stateless atau memetakan port.</td></tr>
+              <tr><td><strong>State Table</strong></td><td>Tabel memori milik firewall stateful yang mencatat seluruh koneksi aktif beserta statusnya (<code>ESTABLISHED</code>, dll.).</td></tr>
+              <tr><td><strong>IDS (Intrusion Detection System)</strong></td><td>Sistem pendeteksi serangan yang bekerja pasif (memantau &amp; memberi alarm, tidak memblokir).</td></tr>
+              <tr><td><strong>IPS (Intrusion Prevention System)</strong></td><td>Sistem pencegah serangan yang dipasang <em>inline</em> untuk mendeteksi sekaligus memblokir (DROP) paket jahat.</td></tr>
+              <tr><td><strong>Port Mirror</strong></td><td>Fitur switch yang menyalin lalu lintas jaringan ke port lain agar bisa dipantau IDS tanpa mengganggu jalur utama.</td></tr>
+              <tr><td><strong>SIEM</strong></td><td><em>Security Information and Event Management</em> — pusat pengumpul log dan alarm (<em>alert</em>) keamanan dari IDS/firewall.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="glos-empty" id="glosEmpty">Istilah tidak ditemukan. Coba kata kunci lain.</div>
+      </div>
+
+      <!-- 4. Cheat Sheet UAS -->
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>4. Poin Penting yang Harus Diingat (Cheat Sheet UAS)</h2>
+          <span class="tag tag-amber">⚡ Anti-Jebakan</span>
+        </div>
+        <div class="cheat-list">
+          <div class="cheat-item"><strong>1. Selalu Evaluasi dari Atas (First-Match):</strong> Jangan melompat ke tengah tabel ACL; aturan pertama yang cocok langsung menang.</div>
+          <div class="cheat-item"><strong>2. Teliti Digit Port di State Table:</strong> Jebakan klasik UAS adalah angka mirip seperti <code>57598</code> vs <code>59758</code>—cek tiap digit!</div>
+          <div class="cheat-item"><strong>3. Kelemahan Stateless vs Stateful:</strong> ACL Stateless meloloskan paket <code>ACK</code> palsu selama port &gt; 1023; Firewall Stateful langsung memblokirnya.</div>
+          <div class="cheat-item"><strong>4. Tidak Cocok Semua = Default Deny:</strong> Port asing seperti <code>:1433</code> (MS SQL) otomatis ditolak di baris terakhir.</div>
+          <div class="cheat-item"><strong>5. IDS ≠ Blokir:</strong> IDS pasif di <em>port mirror</em> hanya mengirim <em>alert</em> ke SIEM; hanya <strong>IPS Inline</strong> yang bisa men-drop paket.</div>
+          <div class="cheat-item"><strong>6. Paket #5 Tetap Lolos di Stateful:</strong> Karena port <code>:52535</code> memang terdaftar <code>ESTABLISHED</code> di state table.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- HALAMAN KHUSUS: EVALUASI PEMAHAMAN (6 PERNYATAAN) -->
+<section class="page-view" id="viewEvaluasi">
+  <div class="sub-wrap">
+    <div class="doc-hero">
+      <div class="tag-row">
+        <span class="tag tag-blue">📝 Evaluasi Pemahaman</span>
+        <span class="tag tag-amber">6 Pernyataan Soal Router Studio Foto</span>
+      </div>
+      <h2>Evaluasi: ACL Stateless, Firewall Stateful &amp; IDS/IPS</h2>
+      <p>Centang <strong>semua</strong> pernyataan yang menurut Anda BENAR sesuai data soal, lalu tekan <strong>Periksa Jawaban</strong> untuk melihat skor dan alasannya.</p>
+    </div>
+
+    <section class="card">
+      <div class="card-head" style="margin-bottom:6px;">
+        <h2>Daftar 6 Pernyataan Evaluasi</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="checkQuizBtn">✅ Periksa Jawaban</button>
+          <button class="btn btn-sm" id="showKeyBtn">🔑 Tampilkan Kunci</button>
+          <button class="btn btn-sm" id="resetQuizBtn">↺ Reset</button>
+        </div>
+      </div>
+      <div class="quiz-list" id="quizList"></div>
+      <div class="quiz-score" id="quizScore"></div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" id="backFromEvalBtn">🎮 Kembali ke Ilustrasi Interaktif</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- HALAMAN KHUSUS: PANDUAN PENGGUNAAN -->
+<section class="page-view" id="viewPanduan">
+  <div class="sub-wrap">
+    <div class="doc-hero">
+      <div class="tag-row">
+        <span class="tag tag-blue">🧭 Panduan Penggunaan</span>
+        <span class="tag tag-green">5 Langkah Mudah</span>
+      </div>
+      <h2>Panduan Membaca Simulasi ACL Stateless vs Firewall Stateful</h2>
+      <p>Ikuti urutan langkah berikut agar Anda langsung mengerti cara kerja <em>First-Match</em>, <em>Default Deny</em>, <em>ACK Scanning</em>, serta beda IDS dan IPS.</p>
+    </div>
+
+    <div class="doc-card" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div>
+          <strong>Pahami Dua Panel Utama: Tabel ACL (Kiri) &amp; State Table (Kanan)</strong>
+          <p>Panel kiri berisi 5 aturan <strong>ACL Stateless</strong> yang selalu dibaca dari atas ke bawah. Panel kanan berisi 2 sesi aktif <code>ESTABLISHED</code> milik <strong>Firewall Stateful</strong> (<code>:59758</code> dan <code>:52535</code>).</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div>
+          <strong>Urutan Paket yang Disarankan untuk Diuji (#1 → #3 → #6 → #5 → #2)</strong>
+          <p>Uji <strong>#1</strong> dan <strong>#3</strong> dulu untuk melihat cara kerja <em>First-Match</em>. Lanjutkan ke <strong>#6</strong> (<code>:1433</code>) untuk melihat paket jatuh ke <em>Default Deny</em>. Terakhir bandingkan <strong>#5</strong> (sah, cocok <code>:52535</code>) dengan <strong>#2</strong> (jebakan <em>ACK Scanning</em> <code>57598 ≠ 59758</code>) untuk melihat keunggulan Firewall Stateful!</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div>
+          <strong>Coba Mini-Simulasi IDS vs IPS &amp; Mode Analogi</strong>
+          <p>Gulir sedikit ke bawah simulasi utama untuk membandingkan <strong>IDS Pasif</strong> (kirim alarm ke SIEM, paket tetap lolos) vs <strong>IPS Inline</strong> (langsung DROP paket). Aktifkan tombol <strong>💡 Analogi</strong> di navbar untuk melihat perumpamaan sederhana.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div>
+          <strong>Buka "Penjelasan Materi Lengkap" &amp; Gunakan Tombol ↑ Ke Ilustrasi</strong>
+          <p>Klik tombol <strong>📘 Penjelasan Materi Lengkap</strong> di navbar untuk memunculkan tabel bedah 6 paket, glosarium dengan fitur pencarian, dan <em>Cheat Sheet UAS</em>. Gunakan tombol melayang <strong>↑ Ke Ilustrasi</strong> di pojok kanan bawah untuk kembali ke atas.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <div>
+          <strong>Kerjakan 6 Pernyataan di Halaman Evaluasi</strong>
+          <p>Klik menu <strong>📝 Evaluasi</strong> di navbar, centang pernyataan yang menurut Anda benar, lalu tekan <strong>✅ Periksa Jawaban</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-card">
+      <div class="doc-card-head">
+        <h2>🎨 Legenda Warna &amp; Simbol</h2>
+        <span class="tag tag-blue">Keterangan Visual</span>
+      </div>
+      <div class="legend-grid">
+        <div class="legend-chip"><span class="swatch" style="background:#059669;"></span> Hijau = ALLOW (Diizinkan)</div>
+        <div class="legend-chip"><span class="swatch" style="background:#dc2626;"></span> Merah = DENY / DROP (Ditolak)</div>
+        <div class="legend-chip"><span class="swatch" style="background:#d97706;"></span> Kuning = Sedang Memindai Aturan / Tabel</div>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" id="backToIlustrasiBtn">🎮 Kembali ke Ilustrasi Interaktif</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<button type="button" class="floating-back-sim" id="floatingBackBtn">↑ Ke Ilustrasi</button>
+
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================
+  // 1. DATA SOAL (ROUTER STUDIO FOTO)
+  // =========================================================
+  const ACL_RULES = [
+    { id: 1, action: "ALLOW", dir: "Masuk/Keluar", flow: "any → :8080", flag: "semua" },
+    { id: 2, action: "ALLOW", dir: "Masuk", flow: ":8080 → >1023", flag: "ACK=1" },
+    { id: 3, action: "DENY",  dir: "Masuk", flow: "any → :23", flag: "semua" },
+    { id: 4, action: "ALLOW", dir: "Keluar", flow: "any → :443", flag: "semua" },
+    { id: 5, action: "DENY",  dir: "semua", flow: "default", flag: "semua" }
+  ];
+
+  const STATE_TABLE = [
+    { id: "s1", label: "Klien :59758 ↔ Server :8080", status: "ESTABLISHED", port: 59758 },
+    { id: "s2", label: "Klien :52535 ↔ Server :8080", status: "ESTABLISHED", port: 52535 }
+  ];
+
+  const PACKETS = [
+    {
+      id: 1, dir: "Keluar", src: ":56403", dst: ":443", flag: "SYN", trap: false,
+      aclMatchRule: 4, aclResult: "ALLOW",
+      statefulResult: "ALLOW", stateMatchId: null, isAckCheck: false,
+      narration: "✅ <strong>Paket #1 (Keluar ke :443 SYN):</strong> ACL Stateless memindai aturan 1–3 (tidak cocok), lalu cocok di <strong>Aturan 4 (ALLOW Keluar ke :443)</strong>. Firewall Stateful juga mengizinkan koneksi HTTPS baru keluar ini dan mencatatnya di state table."
+    },
+    {
+      id: 2, dir: "Masuk", src: ":8080", dst: ":57598", flag: "ACK", trap: true,
+      aclMatchRule: 2, aclResult: "ALLOW",
+      statefulResult: "DENY", stateMatchId: null, isAckCheck: true,
+      narration: "⚠️ <strong>KASUS JEBAKAN ACK SCAN! Paket #2 (Masuk :8080 → :57598 ACK):</strong> Di ACL Stateless, paket ini <strong>LOLOS (ALLOW)</strong> di Aturan 2 karena port 57598 &gt; 1023 dan flag ACK=1. Namun di <strong>Firewall Stateful</strong>, pemeriksaan State Table menemukan <strong>57598 ≠ 59758</strong> (dan ≠ 52535), sehingga paket ACK palsu ini langsung <strong>DITOLAK (DENY)</strong>!"
+    },
+    {
+      id: 3, dir: "Masuk", src: ":54605", dst: ":23", flag: "SYN", trap: false,
+      aclMatchRule: 3, aclResult: "DENY",
+      statefulResult: "DENY", stateMatchId: null, isAckCheck: false,
+      narration: "❌ <strong>Paket #3 (Masuk ke :23 SYN — Telnet):</strong> Tidak cocok di Aturan 1 dan 2, lalu langsung tertangkap di <strong>Aturan 3 (DENY Masuk ke :23)</strong>. Baik Stateless maupun Stateful memblokir akses Telnet masuk."
+    },
+    {
+      id: 4, dir: "Masuk", src: ":57630", dst: ":8080", flag: "SYN", trap: false,
+      aclMatchRule: 1, aclResult: "ALLOW",
+      statefulResult: "ALLOW", stateMatchId: null, isAckCheck: false,
+      narration: "✅ <strong>Paket #4 (Masuk ke :8080 SYN):</strong> Langsung cocok di <strong>Aturan 1 (ALLOW any → :8080)</strong>! Berkat prinsip <em>First-Match</em>, aturan 2 sampai 5 langsung dilewati dan koneksi baru ke server web studio foto diizinkan."
+    },
+    {
+      id: 5, dir: "Masuk", src: ":8080", dst: ":52535", flag: "ACK", trap: false,
+      aclMatchRule: 2, aclResult: "ALLOW",
+      statefulResult: "ALLOW", stateMatchId: "s2", isAckCheck: true,
+      narration: "✅ <strong>Paket #5 (Masuk :8080 → :52535 ACK):</strong> Di ACL Stateless cocok di <strong>Aturan 2 (ALLOW)</strong>. Di Firewall Stateful, port tujuan <strong>:52535</strong> cocok tepat dengan baris <code>Klien :52535 ↔ Server :8080 ESTABLISHED</code> sehingga <strong>DIIZINKAN (ALLOW)</strong>!"
+    },
+    {
+      id: 6, dir: "Masuk", src: ":57892", dst: ":1433", flag: "SYN", trap: false,
+      aclMatchRule: 5, aclResult: "DENY",
+      statefulResult: "DENY", stateMatchId: null, isAckCheck: false,
+      narration: "❌ <strong>Paket #6 (Masuk ke :1433 SYN — MS SQL):</strong> Tidak cocok di Aturan 1, 2, 3, maupun 4, sehingga akhirnya jatuh ke <strong>Aturan 5 (Default / Implicit DENY)</strong> dan langsung ditolak oleh kedua firewall."
+    }
+  ];
+
+  let currentView = "ilustrasi";
+  let materiOpen = false;
+  let displayMode = "teknis";
+  let selectedPktId = 2; // Highlight #2 by default
+  let scanSpeed = 1;
+  let scanTimer = null;
+  let idsMode = "ids"; // "ids" | "ips"
+
+  // =========================================================
+  // 2. RENDER PACKETS, ACL TABLE & STATE TABLE
+  // =========================================================
+  function renderPacketBar() {
+    const bar = document.getElementById("packetBar");
+    bar.innerHTML = "";
+    PACKETS.forEach(p => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `pkt-chip ${p.trap ? "trap" : ""} ${p.id === selectedPktId ? "active" : ""}`;
+      btn.innerHTML = `
+        <div class="pkt-top">
+          <span>Paket #${p.id} · ${p.dir}</span>
+          ${p.trap ? `<span class="trap-badge">⚠️ ACK Scan!</span>` : `<span style="color:var(--text-soft);">${p.flag}</span>`}
+        </div>
+        <div class="pkt-main">src ${p.src} → dst ${p.dst} | ${p.flag}</div>
+      `;
+      btn.addEventListener("click", () => {
+        selectedPktId = p.id;
+        renderPacketBar();
+        runPacketScan();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderTablesStatic() {
+    const aclBody = document.getElementById("aclTableBody");
+    aclBody.innerHTML = "";
+    ACL_RULES.forEach(r => {
+      const tr = document.createElement("tr");
+      tr.className = "rule-row";
+      tr.id = `aclRow${r.id}`;
+      tr.innerHTML = `
+        <td><strong>${r.id}</strong></td>
+        <td style="color:${r.action === "ALLOW" ? "var(--success)" : "var(--danger)"}; font-weight:800;">${r.action}</td>
+        <td>${r.dir}</td>
+        <td>${r.flow}</td>
+        <td>${r.flag}</td>
+      `;
+      aclBody.appendChild(tr);
+    });
+
+    const stBody = document.getElementById("stateTableBody");
+    stBody.innerHTML = "";
+    STATE_TABLE.forEach(s => {
+      const tr = document.createElement("tr");
+      tr.className = "rule-row";
+      tr.id = `stateRow_${s.id}`;
+      tr.innerHTML = `
+        <td>${s.label}</td>
+        <td style="color:var(--success); font-weight:800;">${s.status}</td>
+      `;
+      stBody.appendChild(tr);
+    });
+  }
+
+  function clearScanVisuals() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    ACL_RULES.forEach(r => {
+      const el = document.getElementById(`aclRow${r.id}`);
+      if (el) el.className = "rule-row";
+    });
+    STATE_TABLE.forEach(s => {
+      const el = document.getElementById(`stateRow_${s.id}`);
+      if (el) el.className = "rule-row";
+    });
+    document.getElementById("digitCompareBox").classList.remove("show");
+    const v1 = document.getElementById("statelessVerdict");
+    const v2 = document.getElementById("statefulVerdict");
+    v1.className = "verdict-box";
+    v1.innerHTML = `<span>ACL Stateless:</span><span>Memindai...</span>`;
+    v2.className = "verdict-box";
+    v2.innerHTML = `<span>Firewall Stateful:</span><span>Memindai...</span>`;
+  }
+
+  function runPacketScan() {
+    const pkt = PACKETS.find(p => p.id === selectedPktId);
+    if (!pkt) return;
+    clearScanVisuals();
+
+    const nar = document.getElementById("narrationBox");
+    nar.className = "narration-box";
+    nar.innerHTML = `⏳ <strong>Memindai Paket #${pkt.id}</strong> (<code>${pkt.dir} | ${pkt.src} → ${pkt.dst} | ${pkt.flag}</code>) dari Aturan 1 ke bawah...`;
+
+    let step = 0;
+    const maxSteps = pkt.aclMatchRule;
+    const stepMs = Math.max(180, Math.round(520 / scanSpeed));
+
+    scanTimer = setInterval(() => {
+      step++;
+      // Clear previous scanning highlight
+      ACL_RULES.forEach(r => {
+        const el = document.getElementById(`aclRow${r.id}`);
+        if (el) el.classList.remove("scanning");
+      });
+
+      if (step < maxSteps) {
+        const el = document.getElementById(`aclRow${step}`);
+        if (el) el.classList.add("scanning");
+        if (pkt.isAckCheck && step <= STATE_TABLE.length) {
+          const stEl = document.getElementById(`stateRow_${STATE_TABLE[step - 1].id}`);
+          if (stEl) stEl.classList.add("scanning");
+        }
+      } else {
+        // Matched at maxSteps!
+        clearInterval(scanTimer);
+        scanTimer = null;
+
+        const matchEl = document.getElementById(`aclRow${maxSteps}`);
+        if (matchEl) matchEl.classList.add(pkt.aclResult === "ALLOW" ? "matched-allow" : "matched-deny");
+        // Mark lower rules skipped
+        for (let i = maxSteps + 1; i <= ACL_RULES.length; i++) {
+          const sk = document.getElementById(`aclRow${i}`);
+          if (sk) sk.classList.add("skipped");
+        }
+
+        // Stateless verdict
+        const v1 = document.getElementById("statelessVerdict");
+        v1.className = "verdict-box " + (pkt.aclResult === "ALLOW" ? "allow" : "deny");
+        v1.innerHTML = `<span>ACL Stateless:</span><span>${pkt.aclResult === "ALLOW" ? "✅ ALLOW" : "❌ DENY"} (Aturan ${pkt.aclMatchRule})</span>`;
+
+        // Stateful table highlight & verdict
+        STATE_TABLE.forEach(s => {
+          const stEl = document.getElementById(`stateRow_${s.id}`);
+          if (stEl) stEl.className = "rule-row";
+        });
+        if (pkt.stateMatchId) {
+          const stEl = document.getElementById(`stateRow_${pkt.stateMatchId}`);
+          if (stEl) stEl.classList.add("matched-allow");
+        } else if (pkt.id === 2) {
+          document.getElementById("digitCompareBox").classList.add("show");
+          const s1 = document.getElementById("stateRow_s1");
+          if (s1) s1.classList.add("matched-deny");
+        }
+
+        const v2 = document.getElementById("statefulVerdict");
+        v2.className = "verdict-box " + (pkt.statefulResult === "ALLOW" ? "allow" : "deny");
+        const stReason = pkt.id === 2
+          ? "Tidak ada sesi :57598"
+          : (pkt.stateMatchId ? "Cocok ESTABLISHED" : `Sesuai Aturan ${pkt.aclMatchRule}`);
+        v2.innerHTML = `<span>Firewall Stateful:</span><span>${pkt.statefulResult === "ALLOW" ? "✅ ALLOW" : "❌ DENY"} (${stReason})</span>`;
+
+        nar.className = "narration-box" + (pkt.trap ? " trap-alert" : "");
+        nar.innerHTML = pkt.narration;
+      }
+    }, stepMs);
+  }
+
+  document.getElementById("runScanBtn").addEventListener("click", runPacketScan);
+  document.getElementById("resetScanBtn").addEventListener("click", () => {
+    clearScanVisuals();
+    document.getElementById("narrationBox").className = "narration-box";
+    document.getElementById("narrationBox").innerHTML = "Pilih salah satu paket (<strong>#1 – #6</strong>) lalu klik <strong>▶ Uji Paket Terpilih</strong>.";
+  });
+  document.querySelectorAll(".speed-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      scanSpeed = parseFloat(btn.dataset.speed);
+    });
+  });
+
+  // =========================================================
+  // 3. MINI SIMULATION: IDS PASIF VS IPS INLINE (CANVAS)
+  // =========================================================
+  const idsCanvas = document.getElementById("idsCanvas");
+  let idsCtx = null, iW = 800, iH = 270, idsT = 0;
+
+  function getTheme() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    return {
+      bg: dark ? "#0f172a" : "#ffffff",
+      subtle: dark ? "#1e293b" : "#f8fafc",
+      border: dark ? "#334155" : "#cbd5e1",
+      text: dark ? "#f8fafc" : "#0f172a",
+      muted: dark ? "#94a3b8" : "#475569",
+      blue: dark ? "#60a5fa" : "#2563eb",
+      green: dark ? "#34d399" : "#059669",
+      greenSoft: dark ? "rgba(16,185,129,0.2)" : "rgba(5,150,105,0.12)",
+      red: dark ? "#f87171" : "#dc2626",
+      redSoft: dark ? "rgba(239,68,68,0.22)" : "rgba(220,38,38,0.14)",
+      amber: dark ? "#fbbf24" : "#d97706",
+      amberSoft: dark ? "rgba(245,158,11,0.2)" : "rgba(217,119,6,0.14)"
+    };
+  }
+
+  function rRect(c, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+  }
+
+  function drawBox(c, cx, cy, w, h, icon, l1, l2, col, th) {
+    c.fillStyle = th.subtle;
+    rRect(c, cx - w / 2, cy - h / 2, w, h, 10);
+    c.fill();
+    c.strokeStyle = col;
+    c.lineWidth = 2;
+    c.stroke();
+    c.textAlign = "center";
+    c.font = "18px 'Segoe UI Emoji', sans-serif";
+    c.fillText(icon, cx, cy - 7);
+    c.fillStyle = th.text;
+    c.font = "700 11.5px 'Segoe UI', sans-serif";
+    c.fillText(l1, cx, cy + 12);
+    if (l2) {
+      c.fillStyle = th.muted;
+      c.font = "600 10px 'Segoe UI', sans-serif";
+      c.fillText(l2, cx, cy + 25);
+    }
+  }
+
+  function drawIdsCanvas() {
+    if (!idsCtx) return;
+    const th = getTheme();
+    const isAna = displayMode === "analogi";
+    const isIps = (idsMode === "ips");
+    idsCtx.clearRect(0, 0, iW, iH);
+    idsCtx.fillStyle = th.bg;
+    idsCtx.fillRect(0, 0, iW, iH);
+
+    const atkX = iW * 0.13, midX = iW * 0.45, srvX = iW * 0.86;
+    const laneY = 82, botY = 205;
+
+    idsCtx.strokeStyle = th.border;
+    idsCtx.lineWidth = 5;
+    idsCtx.beginPath();
+    idsCtx.moveTo(atkX + 55, laneY);
+    idsCtx.lineTo(srvX - 58, laneY);
+    idsCtx.stroke();
+
+    drawBox(idsCtx, atkX, laneY, 112, 68, "💀", isAna ? "Penyusup" : "Penyerang", "Paket Jahat", th.red, th);
+
+    const f = (idsT * 0.34) % 1;
+    const hitSrv = !isIps && f > 0.85;
+    drawBox(idsCtx, srvX, laneY, 118, 68, "🖥️", "Server Studio", hitSrv ? "💥 TERTEMBUS!" : "Target", hitSrv ? th.red : th.blue, th);
+
+    if (!isIps) {
+      // Port Mirror -> IDS -> SIEM
+      idsCtx.strokeStyle = th.amber;
+      idsCtx.lineWidth = 2.5;
+      idsCtx.setLineDash([5, 4]);
+      idsCtx.beginPath();
+      idsCtx.moveTo(midX, laneY + 26);
+      idsCtx.lineTo(midX, botY - 34);
+      idsCtx.moveTo(midX + 66, botY);
+      idsCtx.lineTo(iW * 0.78 - 58, botY);
+      idsCtx.stroke();
+      idsCtx.setLineDash([]);
+
+      drawBox(idsCtx, midX, laneY, 108, 54, "🔀", "Switch", "Port Mirror", th.blue, th);
+      drawBox(idsCtx, midX, botY, 132, 64, "📹", isAna ? "CCTV (IDS)" : "IDS Pasif", "Deteksi Saja", th.amber, th);
+      drawBox(idsCtx, iW * 0.78, botY, 122, 64, "🚨", isAna ? "Pos Keamanan" : "SIEM", f > 0.72 ? "🔔 ALERT MASUK!" : "Log & Alert", th.amber, th);
+
+      // Malicious packet goes straight to server
+      const px = (atkX + 58) + f * ((srvX - 62) - (atkX + 58));
+      idsCtx.fillStyle = th.red;
+      rRect(idsCtx, px - 42, laneY - 13, 84, 26, 8);
+      idsCtx.fill();
+      idsCtx.fillStyle = "#fff";
+      idsCtx.font = "700 10px ui-monospace, monospace";
+      idsCtx.textAlign = "center";
+      idsCtx.fillText("Serangan!", px, laneY + 4);
+
+      if (f > 0.42) {
+        const mf = Math.min(1, (f - 0.42) / 0.32);
+        const my = laneY + 26 + mf * (botY - 34 - (laneY + 26));
+        idsCtx.fillStyle = th.amber;
+        rRect(idsCtx, midX - 34, my - 10, 68, 20, 6);
+        idsCtx.fill();
+        idsCtx.fillStyle = "#fff";
+        idsCtx.font = "700 9.5px ui-monospace, monospace";
+        idsCtx.fillText("Salinan", midX, my + 3);
+      }
+    } else {
+      drawBox(idsCtx, midX, laneY, 138, 72, "🛡️", isAna ? "Satpam Gerbang" : "IPS Inline", "Deteksi & DROP", th.green, th);
+      if (f < 0.52) {
+        const pf = f / 0.52;
+        const px = (atkX + 58) + pf * ((midX - 72) - (atkX + 58));
+        idsCtx.fillStyle = th.red;
+        rRect(idsCtx, px - 42, laneY - 13, 84, 26, 8);
+        idsCtx.fill();
+        idsCtx.fillStyle = "#fff";
+        idsCtx.font = "700 10px ui-monospace, monospace";
+        idsCtx.textAlign = "center";
+        idsCtx.fillText("Serangan!", px, laneY + 4);
+      } else {
+        idsCtx.fillStyle = th.redSoft;
+        rRect(idsCtx, midX - 74, botY - 22, 148, 36, 9);
+        idsCtx.fill();
+        idsCtx.strokeStyle = th.red;
+        idsCtx.stroke();
+        idsCtx.fillStyle = th.red;
+        idsCtx.font = "800 11.5px ui-monospace, monospace";
+        idsCtx.textAlign = "center";
+        idsCtx.fillText("⛔ PAKET DI-DROP!", midX, botY);
+      }
+    }
+  }
+
+  document.getElementById("idsModeBtn").addEventListener("click", () => {
+    idsMode = "ids";
+    document.getElementById("idsModeBtn").classList.add("active");
+    document.getElementById("ipsModeBtn").classList.remove("active");
+    document.getElementById("idsNarration").innerHTML = "<strong>Mode IDS Pasif:</strong> Paket serangan disalin lewat <em>port mirror</em> menuju IDS yang mengirim alarm ke <strong>SIEM</strong>, tetapi <strong>paket asli tetap lolos menghantam server</strong>!";
+  });
+  document.getElementById("ipsModeBtn").addEventListener("click", () => {
+    idsMode = "ips";
+    document.getElementById("ipsModeBtn").classList.add("active");
+    document.getElementById("idsModeBtn").classList.remove("active");
+    document.getElementById("idsNarration").innerHTML = "<strong>Mode IPS Inline:</strong> IPS berdiri langsung di tengah jalur utama—mendeteksi sekaligus <strong>menjatuhkan (DROP)</strong> paket serangan sebelum menyentuh server!";
+  });
+
+  // =========================================================
+  // 4. EVALUASI 6 PERNYATAAN
+  // =========================================================
+  const QUIZ = [
+    {
+      text: "Paket #1 (Keluar ke :443 SYN) diizinkan (ALLOW) oleh ACL stateless berdasarkan Aturan 4.",
+      correct: true,
+      reason: "BENAR — Aturan 4 mengizinkan trafik Keluar menuju port :443 (HTTPS) untuk semua flag."
+    },
+    {
+      text: "Paket #2 (Masuk :8080 → :57598 ACK) lolos (ALLOW) di ACL stateless, tetapi ditolak (DENY) oleh firewall stateful karena tidak ada sesi aktif.",
+      correct: true,
+      reason: "BENAR — Stateless meloloskan di Aturan 2 (57598 > 1023 & ACK=1), sedangkan Stateful menolak karena 57598 ≠ 59758 (bukan sesi ESTABLISHED)."
+    },
+    {
+      text: "Paket #3 (Masuk ke :23 SYN) dan Paket #6 (Masuk ke :1433 SYN) sama-sama ditolak (DENY) oleh router.",
+      correct: true,
+      reason: "BENAR — Paket #3 ditolak Aturan 3 (Telnet :23) dan Paket #6 ditolak Aturan 5 (Default Deny)."
+    },
+    {
+      text: "Paket #5 (Masuk :8080 → :52535 ACK) ditolak oleh firewall stateful karena memiliki flag ACK.",
+      correct: false,
+      reason: "SALAH — Paket #5 justru DIIZINKAN (ALLOW) oleh firewall stateful karena cocok dengan sesi aktif Klien :52535 ↔ Server :8080 ESTABLISHED."
+    },
+    {
+      text: "IDS pasif pada port mirror secara otomatis menjatuhkan (DROP) paket serangan sebelum menyentuh server.",
+      correct: false,
+      reason: "SALAH — IDS pasif hanya memantau salinan paket dan mengirim alert ke SIEM; yang men-drop paket adalah IPS Inline."
+    },
+    {
+      text: "Paket #4 (Masuk ke :8080 SYN) langsung cocok di Aturan 1 (First-Match) sehingga Aturan 2 sampai 5 tidak diperiksa lagi.",
+      correct: true,
+      reason: "BENAR — Pada ACL top-down First-Match, begitu Aturan 1 cocok, evaluasi langsung berhenti dan paket diizinkan."
+    }
+  ];
+
+  function buildQuiz() {
+    const list = document.getElementById("quizList");
+    list.innerHTML = "";
+    QUIZ.forEach((q, i) => {
+      const div = document.createElement("div");
+      div.className = "quiz-item";
+      div.id = `qItem${i}`;
+      div.innerHTML = `
+        <label>
+          <input type="checkbox" id="qChk${i}" />
+          <span>${i + 1}. ${q.text}</span>
+        </label>
+        <div class="quiz-fb" id="qFb${i}"></div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function evaluateQuiz() {
+    let score = 0;
+    QUIZ.forEach((q, i) => {
+      const ok = document.getElementById(`qChk${i}`).checked === q.correct;
+      if (ok) score++;
+      document.getElementById(`qItem${i}`).className = "quiz-item " + (ok ? "res-correct" : "res-wrong");
+      const fb = document.getElementById(`qFb${i}`);
+      fb.className = "quiz-fb show";
+      fb.innerHTML = `<strong>${ok ? "✅ Tepat!" : "❌ Kurang Tepat."}</strong> ${q.reason}`;
+    });
+    const sc = document.getElementById("quizScore");
+    sc.className = "quiz-score show";
+    sc.textContent = `Skor Evaluasi: ${score} / ${QUIZ.length}. ${score === 6 ? "🎉 Sempurna! Semua konsep ACL Stateless, Stateful & IDS/IPS sudah dikuasai!" : "Periksa alasan pada tiap poin di atas."}`;
+  }
+
+  document.getElementById("checkQuizBtn").addEventListener("click", evaluateQuiz);
+  document.getElementById("showKeyBtn").addEventListener("click", () => {
+    QUIZ.forEach((q, i) => { document.getElementById(`qChk${i}`).checked = q.correct; });
+    evaluateQuiz();
+  });
+  document.getElementById("resetQuizBtn").addEventListener("click", () => {
+    QUIZ.forEach((_, i) => {
+      document.getElementById(`qChk${i}`).checked = false;
+      document.getElementById(`qItem${i}`).className = "quiz-item";
+      document.getElementById(`qFb${i}`).className = "quiz-fb";
+    });
+    document.getElementById("quizScore").className = "quiz-score";
+  });
+
+  // =========================================================
+  // 5. GLOSSARY SEARCH, NAVBAR, ZOOM BARS, ANALOGY & LOOP
+  // =========================================================
+  (function initGlosSearch() {
+    const inp = document.getElementById("glosSearchInput");
+    const clr = document.getElementById("glosClearBtn");
+    const cnt = document.getElementById("glosCount");
+    const emp = document.getElementById("glosEmpty");
+    const rows = Array.from(document.querySelectorAll("#glosTable tbody tr"));
+    function filter() {
+      const q = inp.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach(tr => {
+        const match = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      cnt.textContent = `Menampilkan ${shown} / ${rows.length} istilah`;
+      emp.style.display = shown === 0 ? "block" : "none";
+    }
+    inp.addEventListener("input", filter);
+    clr.addEventListener("click", () => { inp.value = ""; filter(); inp.focus(); });
+    filter();
+  })();
+
+  function bindZoomBar(barId, vpId) {
+    const bar = document.getElementById(barId);
+    const vp = document.getElementById(vpId);
+    const b100 = bar.querySelector(".mz-100");
+    const bFit = bar.querySelector(".mz-fit");
+    b100.addEventListener("click", () => {
+      vp.classList.remove("fit-mode"); b100.classList.add("active"); bFit.classList.remove("active"); resizeIdsCanvas();
+    });
+    bFit.addEventListener("click", () => {
+      vp.classList.add("fit-mode"); bFit.classList.add("active"); b100.classList.remove("active"); resizeIdsCanvas();
+    });
+  }
+  bindZoomBar("zoomBar1", "vp1");
+  bindZoomBar("zoomBar2", "vp2");
+
+  function switchView(view) {
+    currentView = view;
+    document.getElementById("viewIlustrasi").classList.toggle("active", view === "ilustrasi");
+    document.getElementById("viewEvaluasi").classList.toggle("active", view === "evaluasi");
+    document.getElementById("viewPanduan").classList.toggle("active", view === "panduan");
+    document.getElementById("navIlustrasiBtn").classList.toggle("active", view === "ilustrasi");
+    document.getElementById("navEvaluasiBtn").classList.toggle("active", view === "evaluasi");
+    document.getElementById("navPanduanBtn").classList.toggle("active", view === "panduan");
+    if (view === "ilustrasi") setTimeout(resizeIdsCanvas, 30);
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function setMateriOpen(open, shouldScroll) {
+    materiOpen = open;
+    const sec = document.getElementById("materiInlineSection");
+    const btn = document.getElementById("toggleMateriBtn");
+    const chip = document.getElementById("materiStatusChip");
+    sec.classList.toggle("open", open);
+    sec.setAttribute("aria-hidden", String(!open));
+    btn.classList.toggle("is-on", open);
+    btn.setAttribute("aria-expanded", String(open));
+    chip.textContent = open ? "ON" : "OFF";
+    if (open && shouldScroll) {
+      setTimeout(() => { sec.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120);
+    }
+  }
+
+  document.getElementById("navIlustrasiBtn").addEventListener("click", () => { switchView("ilustrasi"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  document.getElementById("navEvaluasiBtn").addEventListener("click", () => switchView("evaluasi"));
+  document.getElementById("navPanduanBtn").addEventListener("click", () => switchView("panduan"));
+  document.getElementById("backFromEvalBtn").addEventListener("click", () => { switchView("ilustrasi"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  document.getElementById("backToIlustrasiBtn").addEventListener("click", () => { switchView("ilustrasi"); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  document.getElementById("toggleMateriBtn").addEventListener("click", () => {
+    if (currentView !== "ilustrasi") { switchView("ilustrasi"); setMateriOpen(true, true); }
+    else setMateriOpen(!materiOpen, !materiOpen);
+  });
+
+  function applyDisplayMode() {
+    const isAna = displayMode === "analogi";
+    document.getElementById("modeTeknisBtn").className = "pill-btn" + (!isAna ? " active" : "");
+    document.getElementById("modeAnalogiBtn").className = "pill-btn" + (isAna ? " active-analogi" : "");
+    document.getElementById("statelessTitle").textContent = isAna ? "📋 Satpam Daftar Kertas (Stateless)" : "📋 Jalur 1: Router ACL Stateless";
+    document.getElementById("statefulTitle").textContent = isAna ? "📖 Satpam Buku Tamu Aktif (Stateful)" : "🛡️ Jalur 2: Firewall Stateful";
+    document.querySelectorAll(".analogy-box").forEach(el => el.classList.toggle("visible", isAna));
+  }
+  document.getElementById("modeTeknisBtn").addEventListener("click", () => { displayMode = "teknis"; applyDisplayMode(); });
+  document.getElementById("modeAnalogiBtn").addEventListener("click", () => { displayMode = "analogi"; applyDisplayMode(); });
+
+  document.getElementById("themeBtn").addEventListener("click", (e) => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    e.target.textContent = isDark ? "🌙 Gelap" : "☀️ Terang";
+  });
+
+  const fab = document.getElementById("floatingBackBtn");
+  fab.addEventListener("click", () => {
+    if (currentView !== "ilustrasi") switchView("ilustrasi");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  window.addEventListener("scroll", () => { fab.classList.toggle("show", window.scrollY > 340); }, { passive: true });
+
+  function resizeIdsCanvas() {
+    if (currentView !== "ilustrasi") return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = idsCanvas.parentElement.getBoundingClientRect();
+    iW = Math.max(300, Math.floor(rect.width));
+    iH = 270;
+    idsCanvas.width = Math.floor(iW * dpr);
+    idsCanvas.height = Math.floor(iH * dpr);
+    idsCanvas.style.height = iH + "px";
+    idsCtx = idsCanvas.getContext("2d");
+    idsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resizeIdsCanvas);
+
+  let lastTs = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    if (currentView === "ilustrasi") {
+      idsT += dt * scanSpeed;
+      drawIdsCanvas();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Init
+  renderPacketBar();
+  renderTablesStatic();
+  buildQuiz();
+  applyDisplayMode();
+  resizeIdsCanvas();
+  runPacketScan();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
