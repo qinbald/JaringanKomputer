@@ -59,6 +59,7 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
+  html, body { max-width: 100%; overflow-x: hidden; }
   body {
     font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
     background: var(--bg);
@@ -767,6 +768,139 @@
     .topbar { flex-wrap: wrap; }
     .doc-grid { grid-template-columns: 1fr; }
   }
+
+  /* === MOBILE PORTRAIT-FIRST OPTIMIZATION (<= 768px) === */
+  .mobile-param-toggle {
+    display: none;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border: 1.5px solid var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .mobile-zoom-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    font-size: 12px;
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+  .mobile-zoom-bar .mz-btns { display: flex; gap: 5px; flex-shrink: 0; }
+  .mobile-zoom-bar button {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 30px;
+  }
+  .mobile-zoom-bar button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .diagram-viewport { width: 100%; }
+  .diagram-inner { width: 100%; }
+  .table-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .floating-back-sim {
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 15px;
+    border-radius: 999px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38);
+    cursor: pointer;
+    min-height: 42px;
+  }
+  .floating-back-sim.show { display: inline-flex; }
+
+  @media (max-width: 768px) {
+    .topbar { padding: 8px 12px; gap: 8px; }
+    .brand { gap: 8px; flex: 1 1 58%; min-width: 0; }
+    .brand-icon { width: 32px; height: 32px; font-size: 12px; }
+    .brand h1 { font-size: 0.96rem; line-height: 1.25; }
+    .brand p { display: none; }
+    .nav-links {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      flex-wrap: nowrap;
+      padding: 3px;
+    }
+    .nav-pill { padding: 6px 12px; font-size: 12.5px; min-height: 36px; flex-shrink: 0; }
+
+    .container { padding: 12px 10px 64px; gap: 12px; }
+    .control-card { padding: 10px 12px; }
+    .mobile-param-toggle { display: flex; }
+    .control-card.mobile-collapsed .control-header,
+    .control-card.mobile-collapsed .inputs-row { display: none; }
+    .control-card:not(.mobile-collapsed) .control-header { margin-top: 10px; }
+    .inputs-row, .metrics-grid, .flow-row, .search-grid, .sm-grid { grid-template-columns: 1fr; }
+
+    .tabs-nav {
+      display: flex;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
+      gap: 6px;
+      padding: 8px;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      min-width: auto;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 12.5px;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-btn.active .tab-badge { background: rgba(255,255,255,0.25); color: #fff; }
+    .tab-pane { padding: 12px 10px; }
+
+    .toolbar { padding: 9px 10px; gap: 8px; }
+    .toolbar .btn { min-height: 38px; }
+    .mode-pills { width: 100%; display: flex; }
+    .mode-pills button { flex: 1; min-height: 38px; font-size: 11.5px; padding: 6px; }
+
+    .mobile-zoom-bar { display: flex; }
+    .diagram-viewport {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 0 0 12px 12px;
+    }
+    .diagram-viewport .canvas-box { border-radius: 0 0 12px 12px; }
+    .diagram-viewport:not(.fit-mode) .diagram-inner { min-width: 680px; }
+    .diagram-viewport.fit-mode .diagram-inner { min-width: 0; width: 100%; }
+
+    .info-banner, .sm-explain-box p { font-size: 14px; line-height: 1.55; }
+    .doc-wrap { padding: 14px 10px 64px; }
+    .doc-card, .doc-hero { padding: 16px 14px; }
+  }
 </style>
 </head>
 <body>
@@ -784,9 +918,9 @@
     <button class="nav-pill" data-view="viewMateri">📘 Materi &amp; Konteks</button>
     <button class="nav-pill" data-view="viewPanduan">🧭 Panduan Penggunaan</button>
   </nav>
-  <div style="display:flex; gap:8px; align-items:center;">
-    <a class="btn" href="../index.html" style="text-decoration:none;">🏠 Portal</a>
-    <button class="btn" id="themeBtn">🌙 Mode Gelap</button>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <a class="btn btn-sm" href="../" style="text-decoration:none;">← Portal</a>
+    <button class="btn btn-sm" id="themeBtn">🌙 Gelap</button>
   </div>
 </header>
 
@@ -1932,6 +2066,80 @@
     inp.addEventListener("input", filter);
     clr.addEventListener("click", () => { inp.value = ""; filter(); inp.focus(); });
     filter();
+  })();
+
+  // Mobile Portrait-First Enhancements (Accordion, Scrollable Viewport + Zoom, Table Wrap, Floating Back)
+  (function initMobileUX() {
+    const ctrl = document.querySelector(".control-card");
+    if (ctrl) {
+      ctrl.classList.add("mobile-collapsed");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mobile-param-toggle";
+      btn.innerHTML = `<span>⚙️ Atur Parameter RSA (p, q, e, c)</span><span id="paramAccState">Buka ▼</span>`;
+      btn.addEventListener("click", () => {
+        const collapsed = ctrl.classList.toggle("mobile-collapsed");
+        document.getElementById("paramAccState").textContent = collapsed ? "Buka ▼" : "Tutup ▲";
+      });
+      ctrl.insertBefore(btn, ctrl.firstChild);
+    }
+
+    document.querySelectorAll(".canvas-box").forEach(box => {
+      const parent = box.parentElement;
+      const bar = document.createElement("div");
+      bar.className = "mobile-zoom-bar";
+      bar.innerHTML = `<span>← Geser diagram ke samping →</span><div class="mz-btns"><button type="button" class="mz-100 active">Zoom 100%</button><button type="button" class="mz-fit">Fit Layar</button></div>`;
+      const vp = document.createElement("div");
+      vp.className = "diagram-viewport";
+      const inner = document.createElement("div");
+      inner.className = "diagram-inner";
+      parent.insertBefore(bar, box);
+      parent.insertBefore(vp, box);
+      inner.appendChild(box);
+      vp.appendChild(inner);
+
+      const b100 = bar.querySelector(".mz-100");
+      const bFit = bar.querySelector(".mz-fit");
+      b100.addEventListener("click", () => {
+        vp.classList.remove("fit-mode");
+        b100.classList.add("active");
+        bFit.classList.remove("active");
+        resizeCanvas2();
+      });
+      bFit.addEventListener("click", () => {
+        vp.classList.add("fit-mode");
+        bFit.classList.add("active");
+        b100.classList.remove("active");
+        resizeCanvas2();
+      });
+    });
+
+    document.querySelectorAll("table").forEach(tbl => {
+      if (tbl.parentElement && !tbl.parentElement.classList.contains("table-wrap") && !tbl.parentElement.classList.contains("table-scroll-wrap")) {
+        const w = document.createElement("div");
+        w.className = "table-scroll-wrap";
+        tbl.parentElement.insertBefore(w, tbl);
+        w.appendChild(tbl);
+      }
+    });
+
+    const fab = document.createElement("button");
+    fab.type = "button";
+    fab.className = "floating-back-sim";
+    fab.textContent = "↑ Ke Ilustrasi";
+    fab.addEventListener("click", () => {
+      const simView = document.getElementById("viewSimulasi");
+      if (simView && !simView.classList.contains("active")) {
+        switchPageView("viewSimulasi");
+      }
+      const target = document.querySelector(".tabs-card");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.body.appendChild(fab);
+    window.addEventListener("scroll", () => {
+      fab.classList.toggle("show", window.scrollY > 340);
+    }, { passive: true });
   })();
 
   // Init
