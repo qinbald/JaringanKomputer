@@ -687,6 +687,127 @@
       grid-template-columns: 1fr;
     }
   }
+  /* Navbar Page Switcher & Doc Pages */
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .nav-pill {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .nav-pill:hover { color: var(--text); background: var(--bg-card); }
+  .nav-pill.active { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+
+  .page-view { display: none; }
+  .page-view.active { display: block; }
+  .layout.page-view:not(.active) { display: none; }
+  .layout.page-view.active { display: grid; }
+
+  .doc-wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 22px 20px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .doc-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .doc-card h2 {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .doc-card h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 14px 0 6px;
+    color: var(--primary);
+  }
+  .doc-card p, .doc-card li {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.68;
+  }
+  .doc-card ul, .doc-card ol {
+    padding-left: 20px;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .doc-mini {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .doc-mini strong { color: var(--text); }
+  .doc-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin: 10px 0;
+    color: var(--text);
+    overflow-x: auto;
+  }
+  .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13.5px;
+  }
+  .doc-table th, .doc-table td {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  .doc-table th { background: var(--bg-subtle); color: var(--text); }
+  .doc-callout {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  @media (max-width: 768px) {
+    .doc-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -699,12 +820,17 @@
       <p>Dashboard Edukasi Interaktif (Offline) · Soal 2 Analisis Performa Jaringan Kampus</p>
     </div>
   </div>
+  <nav class="nav-links" aria-label="Navigasi Halaman">
+    <button class="nav-pill active" data-view="viewSimulasi">🎮 Simulasi</button>
+    <button class="nav-pill" data-view="viewMateri">📘 Materi &amp; Konteks</button>
+    <button class="nav-pill" data-view="viewPanduan">🧭 Panduan Penggunaan</button>
+  </nav>
   <div class="topbar-actions">
     <button class="btn" id="themeToggleBtn" title="Ganti Tema Terang / Gelap">🌙 Mode Gelap</button>
   </div>
 </header>
 
-<main class="layout">
+<main class="layout page-view active" id="viewSimulasi">
   <!-- PANEL KONTROL PARAMETER -->
   <aside class="sidebar">
     <div class="sidebar-header">
@@ -1015,6 +1141,103 @@
     </div>
   </section>
 </main>
+
+<!-- HALAMAN MATERI & KONTEKS -->
+<section class="page-view" id="viewMateri">
+  <div class="doc-wrap">
+    <div class="doc-card">
+      <h2>🏫 1. Konteks Materi: Application Layer &amp; Performa Jaringan Kampus</h2>
+      <p>Dalam mata kuliah <strong>Jaringan Komputer</strong>, topik <strong>Application Layer (Lapisan Aplikasi)</strong> membahas protokol komunikasi aplikasi di jaringan—khususnya <strong>HTTP</strong> dan <strong>Web Caching (Proxy Server)</strong>. Keputusan di level aplikasi berdampak langsung pada beban jalur fisik Internet kampus.</p>
+      <p style="margin-top:8px;">Bayangkan sebuah kampus dengan banyak mahasiswa yang mengakses web bersamaan melalui Wi-Fi kampus atau kabel lab (<strong>jaringan LAN lokal</strong>). Seluruh trafik Internet tersebut harus melewati <strong>satu pipa akses ISP</strong> berkapasitas terbatas (<strong>1,00 Mbps = 1000 kbit/detik</strong>).</p>
+      <div class="doc-grid">
+        <div class="doc-mini">
+          <strong>🌐 1. Efisiensi Pengambilan Halaman (HTTP RTT)</strong>
+          <p style="margin-top:4px;">Satu halaman web terdiri dari <strong>1 Base HTML + 10 objek referensi</strong> (total 11 objek). <em>Non-Persistent HTTP</em> membuka koneksi TCP baru tiap objek (22 RTT), sedangkan <em>Persistent HTTP</em> cukup membuka 1 koneksi TCP di awal (12 RTT).</p>
+        </div>
+        <div class="doc-mini">
+          <strong>🚦 2. Kepadatan Pipa ISP &amp; Solusi Web Caching</strong>
+          <p style="margin-top:4px;">Tanpa cache, utilisasi mencapai <strong>96%</strong> sehingga antrean menumpuk eksponensial. Dengan <strong>Cache LAN (h = 50%)</strong>, separuh permintaan dijawab lokal (0,020 dtk) tanpa melewati pipa ISP—utilisasi turun ke <strong>48%</strong> dan delay rata-rata turun menjadi <strong>0,77 detik</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-card">
+      <h2>🧮 2. Ringkasan Rumus &amp; Pembahasan Lengkap (a – f)</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Poin</th><th>Pertanyaan</th><th>Rumus &amp; Perhitungan</th><th>Hasil</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>a</strong></td><td>Total RTT Non-Persistent HTTP</td><td><code>2 × (1 + 10)</code></td><td><strong>22 RTT</strong></td></tr>
+          <tr><td><strong>b</strong></td><td>Total RTT Persistent HTTP</td><td><code>1 + (1 + 10)</code></td><td><strong>12 RTT</strong></td></tr>
+          <tr><td><strong>c</strong></td><td>Utilisasi link akses tanpa cache</td><td><code>(12 × 80) / 1000 × 100%</code></td><td><strong>96%</strong></td></tr>
+          <tr><td><strong>d</strong></td><td>Utilisasi link akses dengan cache</td><td><code>(1 − 0,50) × 96%</code></td><td><strong>48%</strong></td></tr>
+          <tr><td><strong>e</strong></td><td>Delay rata-rata (D_avg) dengan cache</td><td><code>0,020 + (0,50 × 1,5)</code></td><td><strong>0.77 detik</strong></td></tr>
+          <tr><td><strong>f</strong></td><td>Kondisi link akses tanpa cache</td><td>Utilisasi 96% mendekati 100%</td><td><strong>Hampir jenuh, antrean menumpuk</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="doc-callout">💡 <strong>Catatan LAN Lokal vs Kuota Sendiri:</strong> Wi-Fi kampus dan kabel Ethernet lab adalah bagian dari <strong>LAN lokal kampus</strong> yang terhubung ke Cache LAN. Jika mahasiswa memakai kuota seluler sendiri, trafik mereka keluar langsung lewat BTS operator sehingga tidak memakai Cache LAN maupun pipa ISP kampus.</div>
+    </div>
+
+    <div class="doc-card">
+      <h2>📚 3. Glosarium Istilah Penting</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Istilah</th><th>Makna / Penjelasan</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>RTT (Round-Trip Time)</strong></td><td>Waktu 1 kali perjalanan pulang-pergi paket dari <em>client</em> ke <em>server</em> dan kembali lagi.</td></tr>
+          <tr><td><strong>Base HTML &amp; Objek Referensi</strong></td><td>File HTML utama beserta file pendukungnya (gambar, CSS, JavaScript) yang menyusun satu halaman web.</td></tr>
+          <tr><td><strong>Non-Persistent vs Persistent</strong></td><td><em>Non-Persistent</em> membuka koneksi TCP baru untuk tiap objek (2 RTT/objek); <em>Persistent</em> memakai ulang 1 koneksi TCP untuk semua objek.</td></tr>
+          <tr><td><strong>Utilisasi Link (ρ)</strong></td><td>Persentase kapasitas pipa akses yang terpakai (<code>r × L / R</code>). Mendekati 100% menyebabkan <em>queueing delay</em> melonjak drastis.</td></tr>
+          <tr><td><strong>Web Cache / Proxy LAN</strong></td><td>Server lokal di dalam kampus yang menyimpan salinan objek web populer agar <em>Cache HIT</em> tidak perlu melewati pipa ISP.</td></tr>
+          <tr><td><strong>Cache HIT vs MISS</strong></td><td><em>HIT</em> (<code>h</code>) berarti objek ditemukan di Cache LAN lokal; <em>MISS</em> (<code>1−h</code>) harus diambil ke <em>Origin Server</em> lewat Internet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- HALAMAN PANDUAN PENGGUNAAN -->
+<section class="page-view" id="viewPanduan">
+  <div class="doc-wrap">
+    <div class="doc-card">
+      <h2>🧭 Panduan Langkah demi Langkah Membaca Aplikasi</h2>
+      <p>Ikuti urutan berikut pada halaman <strong>🎮 Simulasi</strong> agar seluruh konsep HTTP RTT, Utilisasi Link, dan Web Caching mudah dipahami:</p>
+
+      <h3>Step 1 — Panel Parameter (Kiri) &amp; 6 Kartu Metrik (Atas)</h3>
+      <ul>
+        <li>Panel kiri memuat 7 slider parameter sesuai tabel soal (<code>L, R, r, h, D_Internet, D_LAN, N</code>).</li>
+        <li>Setiap kali Anda menggeser satu slider, perhatikan <strong>6 Kartu Metrik (Jawaban a–f)</strong> di atas ikut berubah secara <em>real-time</em>.</li>
+        <li>Klik tombol <strong>↺ Reset ke Nilai Soal</strong> kapan saja untuk kembali ke angka asli soal.</li>
+      </ul>
+
+      <h3>Step 2 — Tab 1: Perbandingan RTT (Non-Persistent vs Persistent HTTP)</h3>
+      <ul>
+        <li>Amati <strong>Jalur Atas (Non-Persistent)</strong>: paket <strong>Biru (TCP)</strong> dan <strong>Hijau (HTTP)</strong> selalu muncul bergantian untuk setiap objek (2 RTT/objek → total 22 RTT).</li>
+        <li>Amati <strong>Jalur Bawah (Persistent)</strong>: paket <strong>Biru</strong> hanya muncul sekali di awal, diikuti rentetan paket <strong>Hijau</strong> hingga selesai lebih dulu di <strong>12 RTT</strong>.</li>
+        <li>Gunakan tombol <strong>Play / Pause / Reset</strong> dan kecepatan <strong>0.5x / 1x / 2x</strong> untuk mengamati perbedaannya.</li>
+      </ul>
+
+      <h3>Step 3 — Tab 2: Utilisasi Link Akses &amp; Antrean</h3>
+      <ul>
+        <li>Pada kondisi awal <strong>Cache LAN: OFF (0%)</strong>, lihat pipa ISP berwarna <strong>merah (96%)</strong>, paket menumpuk di <strong>Buffer Antrean</strong>, dan titik merah di grafik kanan berada di puncak curam (<em>Zona Kritis</em>).</li>
+        <li>Klik tombol <strong>Cache LAN: ON (50%)</strong>: separuh paket memantul balik di Cache LAN dengan kilau hijau <strong>HIT!</strong>, pipa berubah menjadi <strong>hijau (48%)</strong>, antrean kosong, dan titik grafik turun ke <em>Zona Aman</em>.</li>
+      </ul>
+
+      <h3>Step 4 — Tab 3: Delay Rata-Rata (D_avg) Dengan Cache</h3>
+      <ul>
+        <li>Klik <strong>🏁 Mulai Balapan HIT vs MISS</strong> dan perhatikan stopwatch digital di atas.</li>
+        <li>Paket <strong>HIT (hijau)</strong> selesai sekejap di <code>0,020 detik</code> lewat jalur atas, sedangkan paket <strong>MISS (oranye)</strong> harus menempuh perjalanan ke <em>Origin Server</em> hingga <code>1,520 detik</code>.</li>
+        <li>Coba geser slider <strong>Hit rate (h)</strong> ke 80% atau 20% dan amati pergeseran batang biru <code>D_avg</code> serta 3 kartu langkah perhitungan di bawahnya.</li>
+      </ul>
+
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" id="backToSimBtn">🎮 Kembali ke Halaman Simulasi</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <script>
 (function () {
@@ -2379,6 +2602,29 @@
       tab3.draw();
     }
     requestAnimationFrame(loop);
+  }
+
+  document.querySelectorAll(".nav-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      switchPageView(btn.dataset.view);
+    });
+  });
+
+  document.getElementById("backToSimBtn").addEventListener("click", () => {
+    switchPageView("viewSimulasi");
+  });
+
+  function switchPageView(viewId) {
+    document.querySelectorAll(".nav-pill").forEach(b => {
+      b.classList.toggle("active", b.dataset.view === viewId);
+    });
+    document.querySelectorAll(".page-view").forEach(v => {
+      v.classList.toggle("active", v.id === viewId);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (viewId === "viewSimulasi") {
+      setTimeout(resizeAllCanvases, 30);
+    }
   }
 
   // Init

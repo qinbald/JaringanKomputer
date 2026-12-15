@@ -582,6 +582,127 @@
     .metrics-grid { grid-template-columns: repeat(2, 1fr); }
     .flow-row { grid-template-columns: 1fr; }
   }
+  /* Navbar Page Switcher & Doc Pages */
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .nav-pill {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .nav-pill:hover { color: var(--text); background: var(--bg-card); }
+  .nav-pill.active { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+
+  .page-view { display: none; }
+  .page-view.active { display: block; }
+
+  .doc-wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 22px 20px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .doc-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .doc-card h2 {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .doc-card h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 14px 0 6px;
+    color: var(--primary);
+  }
+  .doc-card p, .doc-card li {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.68;
+  }
+  .doc-card ul, .doc-card ol {
+    padding-left: 20px;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .doc-mini {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .doc-mini strong { color: var(--text); }
+  .doc-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin: 10px 0;
+    color: var(--text);
+    overflow-x: auto;
+  }
+  .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13.5px;
+  }
+  .doc-table th, .doc-table td {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+    font-family: inherit;
+  }
+  .doc-table th { background: var(--bg-subtle); color: var(--text); }
+  .doc-callout {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  @media (max-width: 768px) {
+    .topbar { flex-wrap: wrap; }
+    .doc-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -594,12 +715,17 @@
       <p>Visualisasi Pembuatan Kunci, Analogi Gembok Pelabuhan &amp; Mesin Square-and-Multiply (Offline)</p>
     </div>
   </div>
+  <nav class="nav-links" aria-label="Navigasi Halaman">
+    <button class="nav-pill active" data-view="viewSimulasi">🎮 Simulasi</button>
+    <button class="nav-pill" data-view="viewMateri">📘 Materi &amp; Konteks</button>
+    <button class="nav-pill" data-view="viewPanduan">🧭 Panduan Penggunaan</button>
+  </nav>
   <div>
     <button class="btn" id="themeBtn">🌙 Mode Gelap</button>
   </div>
 </header>
 
-<main class="container">
+<main class="container page-view active" id="viewSimulasi">
   <!-- PANEL PARAMETER -->
   <section class="control-card">
     <div class="control-header">
@@ -822,6 +948,122 @@
     </div>
   </section>
 </main>
+
+<!-- HALAMAN MATERI & KONTEKS -->
+<section class="page-view" id="viewMateri">
+  <div class="doc-wrap">
+    <div class="doc-card">
+      <h2>🚢 1. Konteks Masalah &amp; Gambaran Besar Materi</h2>
+      <p>Dalam mata kuliah <strong>Keamanan Jaringan</strong>, salah satu tantangan utama adalah bagaimana dua pihak dapat saling berkirim pesan rahasia melewati <strong>jaringan publik</strong> (yang rawan disadap) tanpa pernah bertemu langsung untuk bertukar kunci rahasia sebelumnya.</p>
+      <p style="margin-top:8px;">Pada studi kasus soal ini, sebuah pesan di pelabuhan dienkripsi memakai <strong>RSA Mainan (<em>Toy RSA</em>)</strong> dengan parameter milik penerima: <strong>p = 3</strong>, <strong>q = 19</strong>, dan kunci publik <strong>e = 11</strong>. Ciphertext yang diterima adalah <strong>c = 22</strong>, dan tugas kita adalah menemukan kunci privat <strong>d</strong> lalu mendekripsinya menjadi plaintext asli <strong>m = 34</strong>.</p>
+      <div class="doc-grid">
+        <div class="doc-mini">
+          <strong>🔓 Analogi Gembok Pelabuhan (Asimetris)</strong>
+          <p style="margin-top:4px;"><strong>Kunci Publik (e, n)</strong> ibarat gembok terbuka yang dibagikan ke seluruh pelabuhan—siapa saja boleh mengunci peti pesan. <strong>Kunci Privat (d, n)</strong> adalah anak kunci asli yang hanya dipegang penerima untuk membuka peti tersebut.</p>
+        </div>
+        <div class="doc-mini">
+          <strong>🕒 Analogi Jam Dinding (Modulo n)</strong>
+          <p style="margin-top:4px;">Operasi <code>mod n</code> bekerja seperti jam dinding: setelah mencapai angka <strong>n = 57</strong>, hitungan kembali berputar dari 0. Semua hasil enkripsi dan dekripsi selalu berada di rentang <code>0 – 56</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-card">
+      <h2>🧮 2. Pembahasan Matematis Lengkap (Langkah demi Langkah)</h2>
+      <h3>Langkah 1: Hitung Modulus (n) dan Totient Euler (z)</h3>
+      <div class="doc-formula">n = p × q = 3 × 19 = 57<br />z = (p − 1)(q − 1) = 2 × 18 = 36</div>
+
+      <h3>Langkah 2: Cari Kunci Privat (d)</h3>
+      <p>Syarat kunci privat adalah <code>(e × d) mod z = 1</code>, sehingga kita cari bilangan bulat pertama dari <code>d = (1 + k × z) / e</code>:</p>
+      <div class="doc-formula">d = (1 + 36k) / 11 → k = 1..6 menghasilkan desimal → k = 7 menghasilkan 253 / 11 = <strong>23 (BULAT!)</strong></div>
+
+      <h3>Langkah 3: Dekripsi m = 22^23 mod 57 dengan Square-and-Multiply</h3>
+      <p>Jika dihitung langsung, <code>22^23 ≈ 7,05 × 10^30</code> (terlalu besar / <em>overflow</em>). Oleh karena itu, pangkat <strong>23</strong> dipecah ke bentuk biner: <code>23 = 10111₂ = 16 + 4 + 2 + 1</code>.</p>
+      <div class="doc-formula">
+        <strong>Tahap A (Squaring + reduksi mod 57 tiap langkah):</strong><br />
+        22^1 mod 57 = 22 → 22^2 mod 57 = 28 → 22^4 mod 57 = 43 → 22^8 mod 57 = 25 → 22^16 mod 57 = 55<br /><br />
+        <strong>Tahap B (Multiplying pangkat yang bit-nya 1: 16, 4, 2, 1):</strong><br />
+        55 × 43 mod 57 = 28 → 28 × 28 mod 57 = 43 → 43 × 22 mod 57 = <strong>34</strong>
+      </div>
+      <div class="doc-callout">✅ <strong>Hasil Akhir:</strong> Plaintext asli adalah <strong>m = 34</strong>. Uji balik enkripsi: <code>34^11 mod 57 = 22</code> (cocok dengan ciphertext soal!).</div>
+    </div>
+
+    <div class="doc-card">
+      <h2>📚 3. Glosarium Istilah Penting</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>Istilah</th><th>Penjelasan Singkat</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Plaintext (m)</strong></td><td>Pesan asli sebelum dienkripsi (pada soal: 34).</td></tr>
+          <tr><td><strong>Ciphertext (c)</strong></td><td>Pesan acak/terkunci hasil enkripsi yang melintasi jaringan publik (pada soal: 22).</td></tr>
+          <tr><td><strong>Public Key (e, n)</strong></td><td>Kunci publik untuk mengenkripsi pesan, boleh dibagikan ke siapa saja.</td></tr>
+          <tr><td><strong>Private Key (d, n)</strong></td><td>Kunci rahasia milik penerima untuk mendekripsi pesan.</td></tr>
+          <tr><td><strong>Totient Euler (z)</strong></td><td>Jumlah bilangan koprima dengan n, dihitung dengan <code>(p−1)(q−1)</code>.</td></tr>
+          <tr><td><strong>Square-and-Multiply</strong></td><td>Algoritma pemangkatan modular cepat menggunakan biner &amp; reduksi <code>mod n</code> di tiap langkah agar tidak <em>overflow</em>.</td></tr>
+          <tr><td><strong>Toy RSA vs RSA Nyata</strong></td><td><em>Toy RSA</em> memakai prima kecil agar mudah dihitung manual. RSA di dunia nyata (HTTPS/TLS) memakai prima 2048–4096 bit sehingga mustahil difaktorkan.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- HALAMAN PANDUAN PENGGUNAAN -->
+<section class="page-view" id="viewPanduan">
+  <div class="doc-wrap">
+    <div class="doc-card">
+      <h2>🧭 Panduan Langkah demi Langkah Menggunakan Simulasi</h2>
+      <p>Ikuti urutan berikut di halaman <strong>🎮 Simulasi</strong> agar alur kerja Kriptografi RSA langsung terbayang secara visual:</p>
+
+      <h3>Step 1 — Panel Parameter &amp; Kartu Ringkasan (Bagian Atas)</h3>
+      <ul>
+        <li>Secara default, angka sudah terisi sesuai soal (<code>p=3, q=19, e=11, c=22</code>) dan langsung menampilkan hasil <code>n=57, z=36, d=23, m=34</code>.</li>
+        <li>Anda bebas mengubah angka untuk bereksperimen—aplikasi akan otomatis mengecek syarat prima &amp; koprima. Klik <strong>Reset ke Nilai Soal</strong> kapan saja untuk kembali ke angka asli.</li>
+      </ul>
+
+      <h3>Step 2 — Tab 1: Pembuatan Kunci (Key Generation)</h3>
+      <ul>
+        <li>Baca 5 kotak diagram alur dari kiri ke kanan (<code>p, q → n → z → e → d</code>).</li>
+        <li>Klik tombol <strong>▶ Animasi Cari k</strong> untuk menyaksikan pencarian <code>d = (1 + k·z)/e</code>. Baris <strong>merah</strong> berarti masih desimal, lalu berhenti di baris <strong>hijau</strong> pada <code>k = 7</code> (<code>d = 23</code>).</li>
+        <li>Bandingkan kartu <strong>🔓 Kunci Publik</strong> (biru) dan <strong>🔐 Kunci Privat</strong> (merah) di sisi kanan.</li>
+      </ul>
+
+      <h3>Step 3 — Tab 2: Simulasi Enkripsi &amp; Dekripsi (Gembok Pelabuhan)</h3>
+      <ul>
+        <li>Mulai dengan <strong>1. Mode Dekripsi (Sesuai Soal)</strong> lalu klik <strong>▶ Play Simulasi</strong>. Amati bagaimana Penyadap di tengah jalur hanya melihat angka <code>22</code>, sementara Penerima berhasil membukanya dengan Kunci Privat menjadi <code>34</code>.</li>
+        <li>Pindah ke <strong>2. Mode Uji Balik (Enkripsi → Dekripsi)</strong> lalu klik Play untuk membuktikan bahwa <code>34^11 mod 57</code> benar-benar menghasilkan <code>22</code> lalu kembali menjadi <code>34</code>.</li>
+      </ul>
+
+      <h3>Step 4 — Tab 3: Mesin Step-by-Step Square-and-Multiply</h3>
+      <ul>
+        <li>Lihat kotak <strong>Biner</strong> di atas: bit bernilai <strong>1 (hijau)</strong> adalah pangkat yang dikalikan di Tahap B, sedangkan bit <strong>0</strong> dilewati.</li>
+        <li>Klik <strong>Langkah Berikutnya ▶</strong> satu per satu (atau <strong>▶ Putar Otomatis</strong>) sambil membaca kotak penjelasan kuning di bawahnya untuk memahami peran reduksi <code>mod 57</code> di setiap langkah.</li>
+      </ul>
+    </div>
+
+    <div class="doc-card">
+      <h2>🧪 Ide Eksperimen Mandiri</h2>
+      <p>Coba masukkan pasangan angka berikut pada Panel Parameter di halaman Simulasi:</p>
+      <div class="doc-grid">
+        <div class="doc-mini">
+          <strong>Eksperimen 1 (Cepat)</strong>
+          <p><code>p = 3, q = 11, e = 7, c = 29</code><br />Hasil: <code>n = 33, z = 20, d = 3, m = 2</code></p>
+        </div>
+        <div class="doc-mini">
+          <strong>Eksperimen 2 (Pencarian d Menengah)</strong>
+          <p><code>p = 5, q = 11, e = 3, c = 23</code><br />Hasil: <code>n = 55, z = 40, d = 27, m = 12</code></p>
+        </div>
+        <div class="doc-mini">
+          <strong>Eksperimen 3 (Pangkat Biner Panjang)</strong>
+          <p><code>p = 7, q = 11, e = 13, c = 26</code><br />Hasil: <code>n = 77, z = 60, d = 37, m = 5</code></p>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" id="backToSimBtn">🎮 Kembali ke Halaman Simulasi</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <script>
 (function () {
@@ -1535,6 +1777,29 @@
       tab2.draw();
     }
     requestAnimationFrame(loop);
+  }
+
+  document.querySelectorAll(".nav-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      switchPageView(btn.dataset.view);
+    });
+  });
+
+  document.getElementById("backToSimBtn").addEventListener("click", () => {
+    switchPageView("viewSimulasi");
+  });
+
+  function switchPageView(viewId) {
+    document.querySelectorAll(".nav-pill").forEach(b => {
+      b.classList.toggle("active", b.dataset.view === viewId);
+    });
+    document.querySelectorAll(".page-view").forEach(v => {
+      v.classList.toggle("active", v.id === viewId);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (viewId === "viewSimulasi") {
+      setTimeout(resizeCanvas2, 30);
+    }
   }
 
   // Init
