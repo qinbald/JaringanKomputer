@@ -632,6 +632,36 @@
     vertical-align: top;
   }
   .doc-table th { background: var(--bg-subtle); color: var(--text); }
+  .glos-search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 8px;
+  }
+  .glos-search-bar input {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+  .glos-search-bar input:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+  .glos-count { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+  .glos-empty {
+    display: none;
+    padding: 14px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-soft);
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    margin-top: 8px;
+  }
   @media (max-width: 768px) {
     .doc-grid-2 { grid-template-columns: 1fr; }
   }
@@ -659,6 +689,7 @@
     <!-- Navigasi Halaman -->
     <nav class="pill-group" aria-label="Navigasi Halaman">
       <button class="pill-btn nav-pill active" data-view="viewSimulasi">🎮 Simulasi</button>
+      <button class="pill-btn nav-pill" data-view="viewEvaluasi">📝 Evaluasi</button>
       <button class="pill-btn nav-pill" data-view="viewMateri">📘 Materi &amp; Konteks</button>
       <button class="pill-btn nav-pill" data-view="viewPanduan">🧭 Panduan</button>
     </nav>
@@ -690,9 +721,6 @@
       </button>
       <button class="tab-btn" data-tab="tab2">
         <span class="tab-badge">2</span> Simulasi 4 Kasus (K1–K4 + WPA3)
-      </button>
-      <button class="tab-btn" data-tab="tab3">
-        <span class="tab-badge">3</span> Uji Pemahaman (6 Pernyataan Soal)
       </button>
     </nav>
 
@@ -803,13 +831,25 @@
       <div class="case-explain" id="caseExplainBox"></div>
       <div class="analogy-box" id="analogyTab2"></div>
     </div>
+  </section>
+</main>
 
-    <!-- TAB 3: UJI PEMAHAMAN -->
-    <div class="tab-pane" id="tab3">
+<!-- HALAMAN EVALUASI (6 PERNYATAAN SOAL) -->
+<section class="page-view" id="viewEvaluasi">
+  <div class="doc-wrap">
+    <div class="doc-hero">
+      <div class="tag-row">
+        <span class="tag tag-blue">📝 Evaluasi Pemahaman</span>
+        <span class="tag tag-green">6 Pernyataan Soal Kantor Notaris</span>
+      </div>
+      <h2>Uji Pemahaman: Evaluasi 6 Pernyataan Soal</h2>
+      <p>Centang <strong>semua</strong> pernyataan yang menurut Anda BENAR sesuai rancangan pada soal kantor notaris, lalu klik <strong>Periksa Jawaban</strong> untuk melihat skor dan pembahasan per poin.</p>
+    </div>
+
+    <div class="doc-card">
       <div class="toolbar">
         <div>
-          <strong style="font-size:14px;">📝 Evaluasi 6 Pernyataan Soal Kantor Notaris</strong>
-          <p style="font-size:12.5px; color:var(--text-soft);">Centang <strong>semua</strong> pernyataan yang menurut Anda BENAR, lalu klik Periksa Jawaban.</p>
+          <strong style="font-size:14px;">📝 Daftar 6 Pernyataan Evaluasi</strong>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary" id="checkQuizBtn">✅ Periksa Jawaban</button>
@@ -824,9 +864,13 @@
       <div class="analogy-box" id="analogyTab3">
         <strong>💡 Tips Cepat Ingat 2 Jawaban Benar:</strong> (1) <strong>Web Server di DMZ</strong> itu benar karena brosur kantor memang ditaruh di lobi; (2) <strong>K1 (SYN Cookies)</strong> itu benar karena tiket antrean kertas mencegah buku antrean penuh. Empat pernyataan sisanya salah karena Mail masuk brankas, AH seperti amplop transparan, IDS pasif cuma CCTV, dan pengawalan Wi-Fi WPA3 berhenti di gerbang Access Point!
       </div>
+
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" id="backFromEvalBtn">🎮 Kembali ke Halaman Simulasi</button>
+      </div>
     </div>
-  </section>
-</main>
+  </div>
+</section>
 
 <!-- HALAMAN 2: MATERI & KONTEKS -->
 <section class="page-view" id="viewMateri">
@@ -916,7 +960,12 @@
         <h2>💡 3. Glosarium &amp; Analogi Sehari-hari</h2>
         <span class="tag tag-amber">Mudah Diingat</span>
       </div>
-      <table class="doc-table">
+      <div class="glos-search-bar">
+        <input type="search" id="glosSearchInput" placeholder="🔍 Cari istilah atau analogi (misal: DMZ, IPsec, IPS, WPA3, Brankas)..." autocomplete="off" />
+        <button class="btn btn-sm" id="glosClearBtn" type="button">✕ Reset</button>
+        <span class="glos-count" id="glosCount"></span>
+      </div>
+      <table class="doc-table" id="glosTable">
         <thead>
           <tr><th>Konsep &amp; Kategori</th><th>Analogi Sehari-hari</th><th>Inti Fungsi</th></tr>
         </thead>
@@ -928,6 +977,7 @@
           <tr><td><strong>WPA3-SAE vs TLS 1.3</strong><br /><span class="tag tag-amber">Enkripsi</span></td><td>Pengawalan sampai Gerbang vs Ruang Tujuan</td><td>WPA3 melindungi link radio Wi-Fi; TLS 1.3 melindungi ujung-ke-ujung sampai Web Server DMZ.</td></tr>
         </tbody>
       </table>
+      <div class="glos-empty" id="glosEmpty">Istilah tidak ditemukan. Coba kata kunci lain.</div>
     </div>
   </div>
 </section>
@@ -957,9 +1007,9 @@
         <li>Khusus pada <strong>K4</strong>, aktifkan toggle <strong>TLS 1.3 (HTTPS)</strong> untuk melihat bedanya perisai biru WPA3 (berhenti di Access Point) dengan perisai hijau TLS 1.3 (tembus sampai Web Server di DMZ).</li>
       </ul>
 
-      <h3>Step 4 — Tab 3: Uji Pemahaman (6 Pernyataan Soal)</h3>
+      <h3>Step 4 — Uji Pemahaman di Halaman Evaluasi</h3>
       <ul>
-        <li>Centang pernyataan yang Anda yakini benar, lalu tekan <strong>✅ Periksa Jawaban</strong> untuk melihat skor serta pembahasan setiap poinnya.</li>
+        <li>Klik menu <strong>📝 Evaluasi</strong> pada navigasi bar di atas, centang pernyataan yang Anda yakini benar, lalu tekan <strong>✅ Periksa Jawaban</strong> untuk melihat skor serta pembahasan setiap poinnya.</li>
       </ul>
 
       <div style="margin-top:16px;">
@@ -1807,6 +1857,7 @@
     btn.addEventListener("click", () => switchPageView(btn.dataset.view));
   });
   document.getElementById("backToSimBtn").addEventListener("click", () => switchPageView("viewSimulasi"));
+  document.getElementById("backFromEvalBtn").addEventListener("click", () => switchPageView("viewSimulasi"));
 
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1847,6 +1898,30 @@
     }
     requestAnimationFrame(loop);
   }
+
+  // Glossary Search
+  (function initGlosSearch() {
+    const inp = document.getElementById("glosSearchInput");
+    const clr = document.getElementById("glosClearBtn");
+    const cnt = document.getElementById("glosCount");
+    const emp = document.getElementById("glosEmpty");
+    const rows = Array.from(document.querySelectorAll("#glosTable tbody tr"));
+    if (!inp || !rows.length) return;
+    function filter() {
+      const q = inp.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach(tr => {
+        const match = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      cnt.textContent = `Menampilkan ${shown} / ${rows.length} istilah`;
+      emp.style.display = shown === 0 ? "block" : "none";
+    }
+    inp.addEventListener("input", filter);
+    clr.addEventListener("click", () => { inp.value = ""; filter(); inp.focus(); });
+    filter();
+  })();
 
   // Init
   buildQuiz();

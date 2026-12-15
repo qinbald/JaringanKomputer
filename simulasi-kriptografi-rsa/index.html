@@ -724,6 +724,36 @@
     font-family: inherit;
   }
   .doc-table th { background: var(--bg-subtle); color: var(--text); }
+  .glos-search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 8px;
+  }
+  .glos-search-bar input {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-size: 13.5px;
+  }
+  .glos-search-bar input:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+  .glos-count { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+  .glos-empty {
+    display: none;
+    padding: 14px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-soft);
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    margin-top: 8px;
+  }
   .doc-callout {
     background: var(--primary-soft);
     border: 1px solid var(--primary);
@@ -1054,7 +1084,12 @@
         <h2>📚 3. Glosarium Istilah Penting</h2>
         <span class="tag tag-blue">Referensi Cepat</span>
       </div>
-      <table class="doc-table">
+      <div class="glos-search-bar">
+        <input type="search" id="glosSearchInput" placeholder="🔍 Cari istilah atau kata kunci (misal: Plaintext, Totient, Square)..." autocomplete="off" />
+        <button class="btn btn-sm" id="glosClearBtn" type="button">✕ Reset</button>
+        <span class="glos-count" id="glosCount"></span>
+      </div>
+      <table class="doc-table" id="glosTable">
         <thead>
           <tr><th>Istilah &amp; Label</th><th>Penjelasan Singkat</th></tr>
         </thead>
@@ -1068,6 +1103,7 @@
           <tr><td><strong>Toy RSA vs RSA Nyata</strong> <span class="tag tag-amber">Skala</span></td><td><em>Toy RSA</em> memakai prima kecil agar mudah dihitung manual. RSA nyata (HTTPS/TLS) memakai prima 2048–4096 bit sehingga mustahil difaktorkan.</td></tr>
         </tbody>
       </table>
+      <div class="glos-empty" id="glosEmpty">Istilah tidak ditemukan. Coba kata kunci lain.</div>
     </div>
   </div>
 </section>
@@ -1873,6 +1909,30 @@
       setTimeout(resizeCanvas2, 30);
     }
   }
+
+  // Glossary Search
+  (function initGlosSearch() {
+    const inp = document.getElementById("glosSearchInput");
+    const clr = document.getElementById("glosClearBtn");
+    const cnt = document.getElementById("glosCount");
+    const emp = document.getElementById("glosEmpty");
+    const rows = Array.from(document.querySelectorAll("#glosTable tbody tr"));
+    if (!inp || !rows.length) return;
+    function filter() {
+      const q = inp.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach(tr => {
+        const match = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      cnt.textContent = `Menampilkan ${shown} / ${rows.length} istilah`;
+      emp.style.display = shown === 0 ? "block" : "none";
+    }
+    inp.addEventListener("input", filter);
+    clr.addEventListener("click", () => { inp.value = ""; filter(); inp.focus(); });
+    filter();
+  })();
 
   // Init
   validateAndCompute();
