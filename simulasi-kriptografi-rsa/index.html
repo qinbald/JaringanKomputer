@@ -1,2152 +1,2809 @@
 <!DOCTYPE html>
 <html lang="id" data-theme="light">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Simulasi Interaktif Kriptografi RSA — Keamanan Jaringan</title>
-<style>
-  :root {
-    --bg: #f1f5f9;
-    --bg-card: #ffffff;
-    --bg-subtle: #f8fafc;
-    --bg-canvas: #ffffff;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --text: #0f172a;
-    --text-muted: #475569;
-    --text-soft: #64748b;
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --primary-soft: #eff6ff;
-    --success: #059669;
-    --success-soft: #ecfdf5;
-    --warning: #d97706;
-    --warning-soft: #fffbeb;
-    --danger: #dc2626;
-    --danger-soft: #fef2f2;
-    --purple: #7c3aed;
-    --purple-soft: #f5f3ff;
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
-    --radius: 14px;
-    --radius-sm: 8px;
-  }
-
-  [data-theme="dark"] {
-    --bg: #0b1120;
-    --bg-card: #111827;
-    --bg-subtle: #1e293b;
-    --bg-canvas: #0f172a;
-    --border: #1f2937;
-    --border-strong: #334155;
-    --text: #f8fafc;
-    --text-muted: #cbd5e1;
-    --text-soft: #94a3b8;
-    --primary: #3b82f6;
-    --primary-hover: #60a5fa;
-    --primary-soft: rgba(59, 130, 246, 0.16);
-    --success: #10b981;
-    --success-soft: rgba(16, 185, 129, 0.16);
-    --warning: #f59e0b;
-    --warning-soft: rgba(245, 158, 11, 0.16);
-    --danger: #ef4444;
-    --danger-soft: rgba(239, 68, 68, 0.16);
-    --purple: #a78bfa;
-    --purple-soft: rgba(167, 139, 250, 0.16);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html, body { max-width: 100%; overflow-x: hidden; }
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    min-height: 100vh;
-    transition: background 0.25s ease, color 0.25s ease;
-  }
-
-  /* Header */
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .brand-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--primary), var(--purple));
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 16px;
-    flex-shrink: 0;
-  }
-
-  .brand h1 { font-size: 17px; font-weight: 700; }
-  .brand p { font-size: 12.5px; color: var(--text-soft); }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    color: var(--text);
-    padding: 7px 13px;
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    user-select: none;
-  }
-  .btn:hover { background: var(--bg-subtle); border-color: var(--primary); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-  .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
-  .btn-sm { padding: 5px 10px; font-size: 12px; }
-  .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-  /* Container */
-  .container {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 18px 20px 36px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  /* Control Panel */
-  .control-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .control-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .control-header h2 { font-size: 14.5px; font-weight: 700; }
-
-  .inputs-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-  }
-
-  .input-box {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .input-box label {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-muted);
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .input-box input {
-    width: 100%;
-    padding: 6px 10px;
-    border: 1px solid var(--border-strong);
-    border-radius: 7px;
-    background: var(--bg-card);
-    color: var(--text);
-    font-size: 15px;
-    font-weight: 800;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-
-  .input-hint { font-size: 11px; color: var(--text-soft); }
-
-  .error-banner {
-    display: none;
-    margin-top: 12px;
-    padding: 10px 14px;
-    border-radius: 9px;
-    background: var(--danger-soft);
-    border: 1px solid var(--danger);
-    color: var(--danger);
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  /* Summary Metrics */
-  .metrics-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 10px;
-  }
-
-  .metric-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 14px;
-    box-shadow: var(--shadow-sm);
-    border-top: 3px solid var(--primary);
-  }
-  .metric-card.green { border-top-color: var(--success); }
-  .metric-card.purple { border-top-color: var(--purple); }
-  .metric-card.warning { border-top-color: var(--warning); }
-
-  .metric-label { font-size: 11.5px; font-weight: 600; color: var(--text-soft); }
-  .metric-val {
-    font-size: 22px;
-    font-weight: 800;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    margin: 2px 0;
-  }
-  .metric-sub { font-size: 11px; color: var(--text-muted); }
-
-  /* Tabs */
-  .tabs-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-  }
-
-  .tabs-nav {
-    display: flex;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-subtle);
-    overflow-x: auto;
-  }
-
-  .tab-btn {
-    flex: 1;
-    min-width: 220px;
-    padding: 14px 16px;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 13.5px;
-    font-weight: 700;
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: all 0.15s ease;
-  }
-
-  .tab-btn:hover { background: var(--bg-card); color: var(--text); }
-  .tab-btn.active {
-    background: var(--bg-card);
-    color: var(--primary);
-    border-bottom-color: var(--primary);
-  }
-
-  .tab-badge {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: var(--border);
-    color: var(--text);
-    font-size: 11.5px;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-  }
-  .tab-btn.active .tab-badge { background: var(--primary); color: #fff; }
-
-  .tab-pane { display: none; padding: 18px; }
-  .tab-pane.active { display: block; }
-
-  /* Tab 1: Flowchart & Search Table */
-  .flow-row {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-
-  .flow-step {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    position: relative;
-    text-align: center;
-  }
-
-  .flow-step-num {
-    display: inline-block;
-    font-size: 10.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--primary-soft);
-    color: var(--primary);
-    margin-bottom: 6px;
-  }
-
-  .flow-step-title { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
-  .flow-step-eq {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--primary);
-    margin: 4px 0;
-  }
-  .flow-step-desc { font-size: 11.5px; color: var(--text-soft); }
-
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 14px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 14px;
-  }
-
-  .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-
-  .search-grid {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-
-  .table-wrap {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    max-height: 360px;
-    overflow-y: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-
-  th {
-    background: var(--bg-subtle);
-    color: var(--text-muted);
-    font-weight: 700;
-    text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-  }
-
-  td {
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--border);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-
-  tr.row-decimal { background: var(--danger-soft); color: var(--danger); }
-  tr.row-found {
-    background: var(--success-soft);
-    color: var(--success);
-    font-weight: 800;
-  }
-  tr.row-active { outline: 2px solid var(--primary); outline-offset: -2px; }
-
-  .key-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .key-card {
-    border-radius: 12px;
-    padding: 16px;
-    border: 2px solid var(--border);
-  }
-
-  .key-card.pub {
-    background: var(--primary-soft);
-    border-color: var(--primary);
-  }
-
-  .key-card.priv {
-    background: var(--danger-soft);
-    border-color: var(--danger);
-  }
-
-  .key-card h3 { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
-  .key-pill {
-    display: inline-block;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 18px;
-    font-weight: 800;
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: var(--bg-card);
-    margin: 6px 0;
-  }
-  .key-card p { font-size: 12.5px; color: var(--text-muted); }
-
-  /* Tab 2: Canvas */
-  .canvas-box {
-    width: 100%;
-    background: var(--bg-canvas);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  .canvas-box canvas { display: block; width: 100%; }
-
-  .mode-pills {
-    display: inline-flex;
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
-    border-radius: 9px;
-    padding: 3px;
-    gap: 4px;
-  }
-  .mode-pills button {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .mode-pills button.active { background: var(--primary); color: #fff; }
-
-  .info-banner {
-    margin-top: 14px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    border-radius: 10px;
-    padding: 13px 16px;
-    font-size: 13.5px;
-    color: var(--text-muted);
-  }
-
-  /* Tab 3: Square-and-Multiply */
-  .binary-panel {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
-  }
-
-  .binary-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    margin-top: 10px;
-  }
-
-  .bit-box {
-    min-width: 72px;
-    padding: 8px 10px;
-    border-radius: 9px;
-    border: 2px solid var(--border);
-    background: var(--bg-card);
-    text-align: center;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  .bit-box.bit-on {
-    border-color: var(--success);
-    background: var(--success-soft);
-  }
-  .bit-box .bit-val { font-size: 19px; font-weight: 800; }
-  .bit-box.bit-on .bit-val { color: var(--success); }
-  .bit-box .bit-pow { font-size: 11.5px; color: var(--text-muted); }
-
-  .sm-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-
-  .sm-stage {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-  }
-
-  .sm-stage h3 {
-    font-size: 14px;
-    font-weight: 800;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .sm-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .sm-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 10px 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    opacity: 0.45;
-  }
-
-  .sm-card.done { opacity: 1; border-color: var(--success); }
-  .sm-card.current {
-    opacity: 1;
-    border: 2px solid var(--primary);
-    background: var(--primary-soft);
-    transform: translateX(3px);
-  }
-
-  .sm-explain-box {
-    margin-top: 14px;
-    background: var(--warning-soft);
-    border: 1px solid var(--warning);
-    border-radius: 12px;
-    padding: 14px 16px;
-  }
-
-  .sm-explain-box h4 {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: var(--warning);
-    margin-bottom: 6px;
-  }
-
-  .sm-explain-box p {
-    font-size: 13px;
-    color: var(--text);
-  }
-
-  @media (max-width: 1024px) {
-    .metrics-grid { grid-template-columns: repeat(3, 1fr); }
-    .flow-row { grid-template-columns: repeat(2, 1fr); }
-    .search-grid, .sm-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 680px) {
-    .inputs-row { grid-template-columns: repeat(2, 1fr); }
-    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
-    .flow-row { grid-template-columns: 1fr; }
-  }
-  /* Navbar Page Switcher & Doc Pages */
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    padding: 4px;
-    border-radius: 10px;
-  }
-  .nav-pill {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    padding: 7px 14px;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-  }
-  .nav-pill:hover { color: var(--text); background: var(--bg-card); }
-  .nav-pill.active { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
-
-  .page-view { display: none; }
-  .page-view.active { display: block; }
-
-  .doc-wrap {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 22px 20px 44px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-  .doc-hero {
-    background: linear-gradient(135deg, var(--primary-soft), var(--purple-soft));
-    border: 1px solid var(--primary);
-    border-radius: var(--radius);
-    padding: 24px 26px;
-  }
-  .doc-hero h2 { font-size: 21px; font-weight: 800; margin: 10px 0 8px; color: var(--text); }
-  .doc-hero p { font-size: 14.5px; color: var(--text-muted); line-height: 1.7; }
-  .tag-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11.5px;
-    font-weight: 800;
-    padding: 3px 10px;
-    border-radius: 999px;
-    letter-spacing: 0.02em;
-  }
-  .tag-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
-  .tag-green { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
-  .tag-red { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
-  .tag-amber { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); }
-  .tag-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
-  .doc-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 22px 24px;
-    box-shadow: var(--shadow-sm);
-  }
-  .doc-card-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-  .doc-card h2 {
-    font-size: 17.5px;
-    font-weight: 800;
-    margin: 0;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .doc-card h3 {
-    font-size: 14.5px;
-    font-weight: 700;
-    margin: 14px 0 6px;
-    color: var(--primary);
-  }
-  .doc-card p, .doc-card li {
-    font-size: 14px;
-    color: var(--text-muted);
-    line-height: 1.68;
-  }
-  .doc-card ul, .doc-card ol {
-    padding-left: 20px;
-    margin-top: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .doc-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-top: 10px;
-  }
-  .doc-mini {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-  }
-  .doc-mini strong { color: var(--text); }
-  .doc-formula {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13.5px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    padding: 10px 14px;
-    border-radius: 8px;
-    margin: 10px 0;
-    color: var(--text);
-    overflow-x: auto;
-  }
-  .doc-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-    font-size: 13.5px;
-  }
-  .doc-table th, .doc-table td {
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    text-align: left;
-    font-family: inherit;
-  }
-  .doc-table th { background: var(--bg-subtle); color: var(--text); }
-  .glos-search-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 10px 0 8px;
-  }
-  .glos-search-bar input {
-    flex: 1;
-    min-width: 200px;
-    padding: 8px 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
-    background: var(--bg-subtle);
-    color: var(--text);
-    font-size: 13.5px;
-  }
-  .glos-search-bar input:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
-  .glos-count { font-size: 12px; font-weight: 700; color: var(--text-soft); }
-  .glos-empty {
-    display: none;
-    padding: 14px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-soft);
-    background: var(--bg-subtle);
-    border: 1px dashed var(--border-strong);
-    border-radius: 8px;
-    margin-top: 8px;
-  }
-  .doc-callout {
-    background: var(--primary-soft);
-    border: 1px solid var(--primary);
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-top: 12px;
-    font-size: 13.5px;
-    color: var(--text);
-  }
-  @media (max-width: 768px) {
-    .topbar { flex-wrap: wrap; }
-    .doc-grid { grid-template-columns: 1fr; }
-  }
-
-  /* === MOBILE PORTRAIT-FIRST OPTIMIZATION (<= 768px) === */
-  .mobile-param-toggle {
-    display: none;
-    width: 100%;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    border: 1.5px solid var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary);
-    border-radius: 10px;
-    font-size: 13.5px;
-    font-weight: 800;
-    cursor: pointer;
-    min-height: 44px;
-  }
-  .mobile-zoom-bar {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 10px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-bottom: none;
-    border-radius: 10px 10px 0 0;
-    font-size: 12px;
-    color: var(--text-soft);
-    font-weight: 600;
-  }
-  .mobile-zoom-bar .mz-btns { display: flex; gap: 5px; flex-shrink: 0; }
-  .mobile-zoom-bar button {
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    color: var(--text);
-    padding: 4px 9px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    min-height: 30px;
-  }
-  .mobile-zoom-bar button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .diagram-viewport { width: 100%; }
-  .diagram-inner { width: 100%; }
-  .table-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .floating-back-sim {
-    position: fixed;
-    right: 14px;
-    bottom: 18px;
-    z-index: 50;
-    display: none;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 15px;
-    border-radius: 999px;
-    border: none;
-    background: var(--primary);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 800;
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38);
-    cursor: pointer;
-    min-height: 42px;
-  }
-  .floating-back-sim.show { display: inline-flex; }
-
-  @media (max-width: 768px) {
-    .topbar { padding: 8px 12px; gap: 8px; }
-    .brand { gap: 8px; flex: 1 1 58%; min-width: 0; }
-    .brand-icon { width: 32px; height: 32px; font-size: 12px; }
-    .brand h1 { font-size: 0.96rem; line-height: 1.25; }
-    .brand p { display: none; }
-    .nav-links {
-      order: 3;
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      flex-wrap: nowrap;
-      padding: 3px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Interaktif Kriptografi RSA — Keamanan Jaringan</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-canvas: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+      --radius: 14px;
+      --radius-sm: 8px;
     }
-    .nav-pill { padding: 6px 12px; font-size: 12.5px; min-height: 36px; flex-shrink: 0; }
 
-    .container { padding: 12px 10px 64px; gap: 12px; }
-    .control-card { padding: 10px 12px; }
-    .mobile-param-toggle { display: flex; }
-    .control-card.mobile-collapsed .control-header,
-    .control-card.mobile-collapsed .inputs-row { display: none; }
-    .control-card:not(.mobile-collapsed) .control-header { margin-top: 10px; }
-    .inputs-row, .metrics-grid, .flow-row, .search-grid, .sm-grid { grid-template-columns: 1fr; }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --bg-canvas: #0f172a;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 12.5px;
+      color: var(--text-soft);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Control Panel */
+    .control-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .control-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .control-header h2 {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .inputs-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .input-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .input-box label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Summary Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      border-top: 3px solid var(--primary);
+    }
+
+    .metric-card.green {
+      border-top-color: var(--success);
+    }
+
+    .metric-card.purple {
+      border-top-color: var(--purple);
+    }
+
+    .metric-card.warning {
+      border-top-color: var(--warning);
+    }
+
+    .metric-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .metric-val {
+      font-size: 22px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin: 2px 0;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Tabs */
+    .tabs-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
 
     .tabs-nav {
       display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
       overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      white-space: nowrap;
-      gap: 6px;
-      padding: 8px;
     }
+
     .tab-btn {
-      flex: 0 0 auto;
-      min-width: auto;
-      min-height: 40px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      border-bottom: 1px solid var(--border-strong);
-      font-size: 12.5px;
+      flex: 1;
+      min-width: 220px;
+      padding: 14px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
     }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .tab-btn.active .tab-badge { background: rgba(255,255,255,0.25); color: #fff; }
-    .tab-pane { padding: 12px 10px; }
 
-    .toolbar { padding: 9px 10px; gap: 8px; }
-    .toolbar .btn { min-height: 38px; }
-    .mode-pills { width: 100%; display: flex; }
-    .mode-pills button { flex: 1; min-height: 38px; font-size: 11.5px; padding: 6px; }
+    .tab-btn:hover {
+      background: var(--bg-card);
+      color: var(--text);
+    }
 
-    .mobile-zoom-bar { display: flex; }
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tab-pane {
+      display: none;
+      padding: 18px;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Tab 1: Flowchart & Search Table */
+    .flow-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .flow-step {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      position: relative;
+      text-align: center;
+    }
+
+    .flow-step-num {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .flow-step-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .flow-step-eq {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+
+    .flow-step-desc {
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    tr.row-decimal {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    tr.row-found {
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    tr.row-active {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    .key-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .key-card {
+      border-radius: 12px;
+      padding: 16px;
+      border: 2px solid var(--border);
+    }
+
+    .key-card.pub {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .key-card.priv {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .key-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .key-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      margin: 6px 0;
+    }
+
+    .key-card p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Tab 2: Canvas */
+    .canvas-box {
+      width: 100%;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-pills button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-pills button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .info-banner {
+      margin-top: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Tab 3: Square-and-Multiply */
+    .binary-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .binary-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .bit-box {
+      min-width: 72px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .bit-box.bit-on {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .bit-box .bit-val {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .bit-box.bit-on .bit-val {
+      color: var(--success);
+    }
+
+    .bit-box .bit-pow {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .sm-stage {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .sm-stage h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sm-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sm-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      opacity: 0.45;
+    }
+
+    .sm-card.done {
+      opacity: 1;
+      border-color: var(--success);
+    }
+
+    .sm-card.current {
+      opacity: 1;
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+      transform: translateX(3px);
+    }
+
+    .sm-explain-box {
+      margin-top: 14px;
+      background: var(--warning-soft);
+      border: 1px solid var(--warning);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .sm-explain-box h4 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--warning);
+      margin-bottom: 6px;
+    }
+
+    .sm-explain-box p {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    @media (max-width: 1024px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .flow-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .search-grid,
+      .sm-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .inputs-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .flow-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Navbar Page Switcher & Doc Pages */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover {
+      color: var(--text);
+      background: var(--bg-card);
+    }
+
+    .nav-pill.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    .doc-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 22px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .doc-hero {
+      background: linear-gradient(135deg, var(--primary-soft), var(--purple-soft));
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+    }
+
+    .doc-hero h2 {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 10px 0 8px;
+      color: var(--text);
+    }
+
+    .doc-hero p {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .tag-blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .tag-green {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .tag-red {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .tag-amber {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+
+    .tag-purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid var(--purple);
+    }
+
+    .doc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .doc-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-card h2 {
+      font-size: 17.5px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .doc-card h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      color: var(--primary);
+    }
+
+    .doc-card p,
+    .doc-card li {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.68;
+    }
+
+    .doc-card ul,
+    .doc-card ol {
+      padding-left: 20px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .doc-mini {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .doc-mini strong {
+      color: var(--text);
+    }
+
+    .doc-formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin: 10px 0;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+
+    .doc-table th,
+    .doc-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .doc-table th {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+
+    .glos-search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 8px;
+    }
+
+    .glos-search-bar input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .glos-search-bar input:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .glos-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .glos-empty {
+      display: none;
+      padding: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-soft);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    .doc-callout {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        flex-wrap: wrap;
+      }
+
+      .doc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* === MOBILE PORTRAIT-FIRST OPTIMIZATION (<= 768px) === */
+    .mobile-param-toggle {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .mobile-zoom-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .mobile-zoom-bar .mz-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mobile-zoom-bar button {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 30px;
+    }
+
+    .mobile-zoom-bar button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     .diagram-viewport {
+      width: 100%;
+    }
+
+    .diagram-inner {
+      width: 100%;
+    }
+
+    .table-scroll-wrap {
+      width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      border-radius: 0 0 12px 12px;
     }
-    .diagram-viewport .canvas-box { border-radius: 0 0 12px 12px; }
-    .diagram-viewport:not(.fit-mode) .diagram-inner { min-width: 680px; }
-    .diagram-viewport.fit-mode .diagram-inner { min-width: 0; width: 100%; }
 
-    .info-banner, .sm-explain-box p { font-size: 14px; line-height: 1.55; }
-    .doc-wrap { padding: 14px 10px 64px; }
-    .doc-card, .doc-hero { padding: 16px 14px; }
-  }
-</style>
+    .floating-back-sim {
+      position: fixed;
+      right: 14px;
+      bottom: 18px;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38);
+      cursor: pointer;
+      min-height: 42px;
+    }
+
+    .floating-back-sim.show {
+      display: inline-flex;
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .brand {
+        gap: 8px;
+        flex: 1 1 58%;
+        min-width: 0;
+      }
+
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+      }
+
+      .brand h1 {
+        font-size: 0.96rem;
+        line-height: 1.25;
+      }
+
+      .brand p {
+        display: none;
+      }
+
+      .nav-links {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        flex-wrap: nowrap;
+        padding: 3px;
+      }
+
+      .nav-pill {
+        padding: 6px 12px;
+        font-size: 12.5px;
+        min-height: 36px;
+        flex-shrink: 0;
+      }
+
+      .container {
+        padding: 12px 10px 64px;
+        gap: 12px;
+      }
+
+      .control-card {
+        padding: 10px 12px;
+      }
+
+      .mobile-param-toggle {
+        display: flex;
+      }
+
+      .control-card.mobile-collapsed .control-header,
+      .control-card.mobile-collapsed .inputs-row {
+        display: none;
+      }
+
+      .control-card:not(.mobile-collapsed) .control-header {
+        margin-top: 10px;
+      }
+
+      .inputs-row,
+      .metrics-grid,
+      .flow-row,
+      .search-grid,
+      .sm-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs-nav {
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+        gap: 6px;
+        padding: 8px;
+      }
+
+      .tab-btn {
+        flex: 0 0 auto;
+        min-width: auto;
+        min-height: 40px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        border-bottom: 1px solid var(--border-strong);
+        font-size: 12.5px;
+      }
+
+      .tab-btn.active {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+
+      .tab-btn.active .tab-badge {
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff;
+      }
+
+      .tab-pane {
+        padding: 12px 10px;
+      }
+
+      .toolbar {
+        padding: 9px 10px;
+        gap: 8px;
+      }
+
+      .toolbar .btn {
+        min-height: 38px;
+      }
+
+      .mode-pills {
+        width: 100%;
+        display: flex;
+      }
+
+      .mode-pills button {
+        flex: 1;
+        min-height: 38px;
+        font-size: 11.5px;
+        padding: 6px;
+      }
+
+      .mobile-zoom-bar {
+        display: flex;
+      }
+
+      .diagram-viewport {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 0 0 12px 12px;
+      }
+
+      .diagram-viewport .canvas-box {
+        border-radius: 0 0 12px 12px;
+      }
+
+      .diagram-viewport:not(.fit-mode) .diagram-inner {
+        min-width: 680px;
+      }
+
+      .diagram-viewport.fit-mode .diagram-inner {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .info-banner,
+      .sm-explain-box p {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .doc-wrap {
+        padding: 14px 10px 64px;
+      }
+
+      .doc-card,
+      .doc-hero {
+        padding: 16px 14px;
+      }
+
+      /* Mobile Panduan Neatness */
+      #viewPanduan .doc-card, #viewPanduan .doc-hero { padding: 14px 16px; }
+      #viewPanduan h3 { font-size: 0.98rem; line-height: 1.4; margin: 12px 0 6px; }
+      #viewPanduan p, #viewPanduan li { font-size: 0.885rem; line-height: 1.6; }
+      #viewPanduan ul { gap: 10px; }
+    }
+
+    /* === DESKTOP INTERACTIVE SPOTLIGHT TOUR (> 768px) === */
+    .tour-spotlight {
+      position: fixed;
+      z-index: 9990;
+      border-radius: 12px;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.65), 0 0 18px rgba(56, 189, 248, 0.6);
+      pointer-events: none;
+      transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+      display: none;
+      animation: tourPulse 1.8s infinite ease-in-out;
+    }
+    .tour-spotlight.active { display: block; }
+    @keyframes tourPulse {
+      0%, 100% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.65), 0 0 12px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.65), 0 0 26px rgba(56, 189, 248, 0.9); }
+    }
+    .tour-tooltip {
+      position: fixed;
+      z-index: 9995;
+      width: 360px;
+      max-width: calc(100vw - 24px);
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1.5px solid var(--primary);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.35);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tour-tooltip.active { display: flex; }
+    .tour-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tour-title { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .tour-close {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tour-body { font-size: 0.9rem; color: var(--text-muted); line-height: 1.55; }
+    .tour-steps-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tour-step-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .tour-step-dot.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tour-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    @media (max-width: 768px) {
+      .tour-spotlight, .tour-tooltip { display: none !important; }
+    }
+  </style>
 </head>
+
 <body>
 
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-icon">RSA</div>
-    <div>
-      <h1>Simulasi Interaktif Kriptografi RSA (Keamanan Jaringan)</h1>
-      <p>Visualisasi Pembuatan Kunci, Analogi Gembok Pelabuhan &amp; Mesin Square-and-Multiply (Offline)</p>
-    </div>
-  </div>
-  <nav class="nav-links" aria-label="Navigasi Halaman">
-    <button class="nav-pill active" data-view="viewSimulasi">🎮 Simulasi</button>
-    <button class="nav-pill" data-view="viewMateri">📘 Materi &amp; Konteks</button>
-    <button class="nav-pill" data-view="viewPanduan">🧭 Panduan Penggunaan</button>
-  </nav>
-  <div style="display:flex; gap:6px; align-items:center;">
-    <a class="btn btn-sm" href="../" style="text-decoration:none;">← Portal</a>
-    <button class="btn btn-sm" id="themeBtn">🌙 Gelap</button>
-  </div>
-</header>
-
-<main class="container page-view active" id="viewSimulasi">
-  <!-- PANEL PARAMETER -->
-  <section class="control-card">
-    <div class="control-header">
-      <h2>⚙️ Parameter RSA Mainan (Ubah Angka untuk Eksperimen)</h2>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-sm btn-primary" id="resetBtn">↺ Reset ke Nilai Soal (p=3, q=19, e=11, c=22)</button>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">RSA</div>
+      <div>
+        <h1>Simulasi Interaktif Kriptografi RSA (Keamanan Jaringan)</h1>
+        <p>Visualisasi Pembuatan Kunci, Analogi Gembok Pelabuhan &amp; Mesin Square-and-Multiply (Offline)</p>
       </div>
     </div>
-    <div class="inputs-row">
-      <div class="input-box">
-        <label><span>Prima Pertama</span><span>p</span></label>
-        <input type="number" id="inP" value="3" min="2" max="97" />
-        <span class="input-hint">Contoh prima: 3, 5, 7, 11, 13</span>
-      </div>
-      <div class="input-box">
-        <label><span>Prima Kedua</span><span>q</span></label>
-        <input type="number" id="inQ" value="19" min="2" max="97" />
-        <span class="input-hint">Harus prima &amp; berbeda dari p</span>
-      </div>
-      <div class="input-box">
-        <label><span>Kunci Publik</span><span>e</span></label>
-        <input type="number" id="inE" value="11" min="2" max="999" />
-        <span class="input-hint">Syarat: 1 &lt; e &lt; z dan FPB(e, z) = 1</span>
-      </div>
-      <div class="input-box">
-        <label><span>Ciphertext</span><span>c</span></label>
-        <input type="number" id="inC" value="22" min="0" max="9999" />
-        <span class="input-hint">Syarat: 0 ≤ c &lt; n</span>
-      </div>
-    </div>
-    <div class="error-banner" id="errorBanner"></div>
-  </section>
-
-  <!-- KARTU RINGKASAN -->
-  <section class="metrics-grid">
-    <div class="metric-card">
-      <div class="metric-label">Modulus (n = p × q)</div>
-      <div class="metric-val" id="valN">57</div>
-      <div class="metric-sub" id="subN">3 × 19</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">Totient Euler (z)</div>
-      <div class="metric-val" id="valZ">36</div>
-      <div class="metric-sub" id="subZ">(3−1)(19−1)</div>
-    </div>
-    <div class="metric-card purple">
-      <div class="metric-label">Kunci Publik (e, n)</div>
-      <div class="metric-val" id="valPub">(11, 57)</div>
-      <div class="metric-sub">Boleh dibagikan</div>
-    </div>
-    <div class="metric-card warning">
-      <div class="metric-label">Kunci Privat (d, n)</div>
-      <div class="metric-val" id="valPriv">(23, 57)</div>
-      <div class="metric-sub" id="subPriv">Ditemukan di k = 7</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">Ciphertext (c)</div>
-      <div class="metric-val" id="valC">22</div>
-      <div class="metric-sub">Pesan terenkripsi</div>
-    </div>
-    <div class="metric-card green">
-      <div class="metric-label">Hasil Plaintext (m)</div>
-      <div class="metric-val" id="valM">34</div>
-      <div class="metric-sub" id="subM">22^23 mod 57 = 34</div>
-    </div>
-  </section>
-
-  <!-- 3 TAB INTERAKTIF -->
-  <section class="tabs-card">
-    <nav class="tabs-nav">
-      <button class="tab-btn active" data-tab="tab1">
-        <span class="tab-badge">1</span> Pembuatan Kunci (Key Generation)
-      </button>
-      <button class="tab-btn" data-tab="tab2">
-        <span class="tab-badge">2</span> Enkripsi &amp; Dekripsi (Gembok Pelabuhan)
-      </button>
-      <button class="tab-btn" data-tab="tab3">
-        <span class="tab-badge">3</span> Mesin Step-by-Step Square-and-Multiply
-      </button>
+    <nav class="nav-links" aria-label="Navigasi Halaman">
+      <button class="nav-pill active" data-view="viewSimulasi">🎮 Simulasi</button>
+      <button class="nav-pill" data-view="viewMateri">📘 Materi &amp; Konteks</button>
+      <button class="nav-pill" data-view="viewPanduan">🧭 Panduan Penggunaan</button>
     </nav>
-
-    <!-- TAB 1: KEY GENERATION -->
-    <div class="tab-pane active" id="tab1">
-      <div class="flow-row">
-        <div class="flow-step">
-          <span class="flow-step-num">Langkah 1</span>
-          <div class="flow-step-title">Pilih 2 Prima Rahasia</div>
-          <div class="flow-step-eq" id="f1Eq">p = 3, q = 19</div>
-          <div class="flow-step-desc">Disimpan rahasia oleh penerima</div>
-        </div>
-        <div class="flow-step">
-          <span class="flow-step-num">Langkah 2</span>
-          <div class="flow-step-title">Hitung Modulus n</div>
-          <div class="flow-step-eq" id="f2Eq">n = 3 × 19 = 57</div>
-          <div class="flow-step-desc">Ukuran "jam dinding" modulo</div>
-        </div>
-        <div class="flow-step">
-          <span class="flow-step-num">Langkah 3</span>
-          <div class="flow-step-title">Hitung Totient z</div>
-          <div class="flow-step-eq" id="f3Eq">z = 2 × 18 = 36</div>
-          <div class="flow-step-desc">z = φ(n) = (p−1)(q−1)</div>
-        </div>
-        <div class="flow-step">
-          <span class="flow-step-num">Langkah 4</span>
-          <div class="flow-step-title">Pilih Kunci Publik e</div>
-          <div class="flow-step-eq" id="f4Eq">e = 11</div>
-          <div class="flow-step-desc" id="f4Desc">FPB(11, 36) = 1 (koprima ✓)</div>
-        </div>
-        <div class="flow-step">
-          <span class="flow-step-num">Langkah 5</span>
-          <div class="flow-step-title">Cari Kunci Privat d</div>
-          <div class="flow-step-eq" id="f5Eq">d = 23 (k = 7)</div>
-          <div class="flow-step-desc">d = (1 + k·z) / e bulat</div>
-        </div>
-      </div>
-
-      <div class="toolbar">
-        <div class="toolbar-group">
-          <strong style="font-size:13px;">🔍 Pencarian d = (1 + k × z) / e :</strong>
-          <button class="btn btn-sm btn-primary" id="t1AnimBtn">▶ Animasi Cari k</button>
-          <button class="btn btn-sm" id="t1ShowAllBtn">Tampilkan Semua</button>
-        </div>
-        <div style="font-size:12px; color:var(--text-soft);">
-          🔴 Merah = masih desimal (tolak) · 🟢 Hijau = bilangan bulat (ketemu!)
-        </div>
-      </div>
-
-      <div class="search-grid">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>k</th>
-                <th>Rumus (1 + k·z) / e</th>
-                <th>Hasil d</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="searchTableBody"></tbody>
-          </table>
-        </div>
-
-        <div class="key-cards">
-          <div class="key-card pub">
-            <h3>🔓 Kunci Publik (Public Key) — Boleh Dibagikan</h3>
-            <div class="key-pill" id="cardPubKey">(e, n) = (11, 57)</div>
-            <p>Diumumkan ke seluruh pelabuhan/pengirim. Siapa saja boleh memakai kunci ini untuk <strong>mengunci (enkripsi)</strong> pesan menuju penerima, tetapi tidak bisa memakainya untuk membuka kembali.</p>
-          </div>
-          <div class="key-card priv">
-            <h3>🔐 Kunci Privat (Private Key) — Wajib Rahasia!</h3>
-            <div class="key-pill" id="cardPrivKey">(d, n) = (23, 57)</div>
-            <p>Hanya dimiliki oleh penerima pesan. Digunakan untuk <strong>membuka (dekripsi)</strong> ciphertext yang datang. Penyadap tidak bisa menghitung <strong>d</strong> tanpa mengetahui faktor prima <strong>p</strong> dan <strong>q</strong>.</p>
-          </div>
-        </div>
-      </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <a class="btn btn-sm" href="../" style="text-decoration:none;">← Portal</a>
+      <button class="btn btn-sm" id="themeBtn">🌙 Gelap</button>
     </div>
+  </header>
 
-    <!-- TAB 2: ENKRIPSI & DEKRIPSI -->
-    <div class="tab-pane" id="tab2">
-      <div class="toolbar">
-        <div class="toolbar-group">
-          <div class="mode-pills">
-            <button id="t2ModeDec" class="active">1. Mode Dekripsi (Sesuai Soal)</button>
-            <button id="t2ModeFull">2. Mode Uji Balik (Enkripsi → Dekripsi)</button>
+  <main class="container page-view active" id="viewSimulasi">
+    <!-- PANEL PARAMETER -->
+    <section class="control-card">
+      <div class="control-header">
+        <h2>⚙️ Parameter RSA Mainan (Ubah Angka untuk Eksperimen)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" id="resetBtn">↺ Reset ke Nilai Soal (p=3, q=19, e=11, c=22)</button>
+        </div>
+      </div>
+      <div class="inputs-row">
+        <div class="input-box">
+          <label><span>Prima Pertama</span><span>p</span></label>
+          <input type="number" id="inP" value="3" min="2" max="97" />
+          <span class="input-hint">Contoh prima: 3, 5, 7, 11, 13</span>
+        </div>
+        <div class="input-box">
+          <label><span>Prima Kedua</span><span>q</span></label>
+          <input type="number" id="inQ" value="19" min="2" max="97" />
+          <span class="input-hint">Harus prima &amp; berbeda dari p</span>
+        </div>
+        <div class="input-box">
+          <label><span>Kunci Publik</span><span>e</span></label>
+          <input type="number" id="inE" value="11" min="2" max="999" />
+          <span class="input-hint">Syarat: 1 &lt; e &lt; z dan FPB(e, z) = 1</span>
+        </div>
+        <div class="input-box">
+          <label><span>Ciphertext</span><span>c</span></label>
+          <input type="number" id="inC" value="22" min="0" max="9999" />
+          <span class="input-hint">Syarat: 0 ≤ c &lt; n</span>
+        </div>
+      </div>
+      <div class="error-banner" id="errorBanner"></div>
+    </section>
+
+    <!-- KARTU RINGKASAN -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Modulus (n = p × q)</div>
+        <div class="metric-val" id="valN">57</div>
+        <div class="metric-sub" id="subN">3 × 19</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Totient Euler (z)</div>
+        <div class="metric-val" id="valZ">36</div>
+        <div class="metric-sub" id="subZ">(3−1)(19−1)</div>
+      </div>
+      <div class="metric-card purple">
+        <div class="metric-label">Kunci Publik (e, n)</div>
+        <div class="metric-val" id="valPub">(11, 57)</div>
+        <div class="metric-sub">Boleh dibagikan</div>
+      </div>
+      <div class="metric-card warning">
+        <div class="metric-label">Kunci Privat (d, n)</div>
+        <div class="metric-val" id="valPriv">(23, 57)</div>
+        <div class="metric-sub" id="subPriv">Ditemukan di k = 7</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Ciphertext (c)</div>
+        <div class="metric-val" id="valC">22</div>
+        <div class="metric-sub">Pesan terenkripsi</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Hasil Plaintext (m)</div>
+        <div class="metric-val" id="valM">34</div>
+        <div class="metric-sub" id="subM">22^23 mod 57 = 34</div>
+      </div>
+    </section>
+
+    <!-- 3 TAB INTERAKTIF -->
+    <section class="tabs-card">
+      <nav class="tabs-nav">
+        <button class="tab-btn active" data-tab="tab1">
+          <span class="tab-badge">1</span> Pembuatan Kunci (Key Generation)
+        </button>
+        <button class="tab-btn" data-tab="tab2">
+          <span class="tab-badge">2</span> Enkripsi &amp; Dekripsi (Gembok Pelabuhan)
+        </button>
+        <button class="tab-btn" data-tab="tab3">
+          <span class="tab-badge">3</span> Mesin Step-by-Step Square-and-Multiply
+        </button>
+      </nav>
+
+      <!-- TAB 1: KEY GENERATION -->
+      <div class="tab-pane active" id="tab1">
+        <div class="flow-row">
+          <div class="flow-step">
+            <span class="flow-step-num">Langkah 1</span>
+            <div class="flow-step-title">Pilih 2 Prima Rahasia</div>
+            <div class="flow-step-eq" id="f1Eq">p = 3, q = 19</div>
+            <div class="flow-step-desc">Disimpan rahasia oleh penerima</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-step-num">Langkah 2</span>
+            <div class="flow-step-title">Hitung Modulus n</div>
+            <div class="flow-step-eq" id="f2Eq">n = 3 × 19 = 57</div>
+            <div class="flow-step-desc">Ukuran "jam dinding" modulo</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-step-num">Langkah 3</span>
+            <div class="flow-step-title">Hitung Totient z</div>
+            <div class="flow-step-eq" id="f3Eq">z = 2 × 18 = 36</div>
+            <div class="flow-step-desc">z = φ(n) = (p−1)(q−1)</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-step-num">Langkah 4</span>
+            <div class="flow-step-title">Pilih Kunci Publik e</div>
+            <div class="flow-step-eq" id="f4Eq">e = 11</div>
+            <div class="flow-step-desc" id="f4Desc">FPB(11, 36) = 1 (koprima ✓)</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-step-num">Langkah 5</span>
+            <div class="flow-step-title">Cari Kunci Privat d</div>
+            <div class="flow-step-eq" id="f5Eq">d = 23 (k = 7)</div>
+            <div class="flow-step-desc">d = (1 + k·z) / e bulat</div>
           </div>
         </div>
-        <div class="toolbar-group">
-          <button class="btn btn-primary" id="t2PlayBtn">▶ Play Simulasi</button>
-          <button class="btn" id="t2PauseBtn">⏸ Pause</button>
-          <button class="btn" id="t2ResetBtn">↺ Reset</button>
-          <span style="font-size:12px; color:var(--text-soft); margin-left:4px;">Kecepatan:</span>
-          <button class="btn btn-sm t2-speed" data-speed="0.2">0.2x</button>
-          <button class="btn btn-sm t2-speed" data-speed="0.5">0.5x</button>
-          <button class="btn btn-sm t2-speed active" data-speed="1">1x</button>
-          <button class="btn btn-sm t2-speed" data-speed="2">2x</button>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <strong style="font-size:13px;">🔍 Pencarian d = (1 + k × z) / e :</strong>
+            <button class="btn btn-sm btn-primary" id="t1AnimBtn">▶ Animasi Cari k</button>
+            <button class="btn btn-sm" id="t1ShowAllBtn">Tampilkan Semua</button>
+          </div>
+          <div style="font-size:12px; color:var(--text-soft);">
+            🔴 Merah = masih desimal (tolak) · 🟢 Hijau = bilangan bulat (ketemu!)
+          </div>
+        </div>
+
+        <div class="search-grid">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>k</th>
+                  <th>Rumus (1 + k·z) / e</th>
+                  <th>Hasil d</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="searchTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="key-cards">
+            <div class="key-card pub">
+              <h3>🔓 Kunci Publik (Public Key) — Boleh Dibagikan</h3>
+              <div class="key-pill" id="cardPubKey">(e, n) = (11, 57)</div>
+              <p>Diumumkan ke seluruh pelabuhan/pengirim. Siapa saja boleh memakai kunci ini untuk <strong>mengunci
+                  (enkripsi)</strong> pesan menuju penerima, tetapi tidak bisa memakainya untuk membuka kembali.</p>
+            </div>
+            <div class="key-card priv">
+              <h3>🔐 Kunci Privat (Private Key) — Wajib Rahasia!</h3>
+              <div class="key-pill" id="cardPrivKey">(d, n) = (23, 57)</div>
+              <p>Hanya dimiliki oleh penerima pesan. Digunakan untuk <strong>membuka (dekripsi)</strong> ciphertext yang
+                datang. Penyadap tidak bisa menghitung <strong>d</strong> tanpa mengetahui faktor prima
+                <strong>p</strong> dan <strong>q</strong>.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="canvas-box">
-        <canvas id="canvasTab2" height="360"></canvas>
-      </div>
-
-      <div class="info-banner" id="t2Narration">
-        Klik <strong>Play Simulasi</strong> untuk menyaksikan bagaimana pesan melintasi jaringan publik pelabuhan dan tetap aman dari penyadap.
-      </div>
-    </div>
-
-    <!-- TAB 3: SQUARE-AND-MULTIPLY -->
-    <div class="tab-pane" id="tab3">
-      <div class="binary-panel">
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
-          <strong style="font-size:14px;" id="smTitle">Target Dekripsi: m = 22^23 mod 57</strong>
-          <span style="font-size:12.5px; color:var(--text-muted);" id="smBinSummary">23 = 10111₂ = 16 + 4 + 2 + 1</span>
+      <!-- TAB 2: ENKRIPSI & DEKRIPSI -->
+      <div class="tab-pane" id="tab2">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <div class="mode-pills">
+              <button id="t2ModeDec" class="active">1. Mode Dekripsi (Sesuai Soal)</button>
+              <button id="t2ModeFull">2. Mode Uji Balik (Enkripsi → Dekripsi)</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-primary" id="t2PlayBtn">▶ Play Simulasi</button>
+            <button class="btn" id="t2PauseBtn">⏸ Pause</button>
+            <button class="btn" id="t2ResetBtn">↺ Reset</button>
+            <span style="font-size:12px; color:var(--text-soft); margin-left:4px;">Kecepatan:</span>
+            <button class="btn btn-sm t2-speed" data-speed="0.2">0.2x</button>
+            <button class="btn btn-sm t2-speed" data-speed="0.5">0.5x</button>
+            <button class="btn btn-sm t2-speed active" data-speed="1">1x</button>
+            <button class="btn btn-sm t2-speed" data-speed="2">2x</button>
+          </div>
         </div>
-        <div class="binary-row" id="binaryRow"></div>
-      </div>
 
-      <div class="toolbar">
-        <div class="toolbar-group">
-          <button class="btn" id="smPrevBtn">◀ Langkah Sebelumnya</button>
-          <button class="btn btn-primary" id="smNextBtn">Langkah Berikutnya ▶</button>
-          <button class="btn btn-success" id="smAutoBtn">▶ Putar Otomatis</button>
-          <button class="btn" id="smResetBtn">↺ Reset</button>
+        <div class="canvas-box">
+          <canvas id="canvasTab2" height="360"></canvas>
         </div>
-        <div style="font-size:13px; font-weight:700; font-family:ui-monospace, monospace;" id="smCounter">
-          Langkah 1 / 8
-        </div>
-      </div>
 
-      <div class="sm-grid">
-        <div class="sm-stage">
-          <h3>⚡ Tahap A: Squaring (Kuadrat Berulang)</h3>
-          <div class="sm-steps" id="smStageA"></div>
-        </div>
-        <div class="sm-stage">
-          <h3>🎯 Tahap B: Multiplying (Kalikan Bit = 1)</h3>
-          <div class="sm-steps" id="smStageB"></div>
+        <div class="info-banner" id="t2Narration">
+          Klik <strong>Play Simulasi</strong> untuk menyaksikan bagaimana pesan melintasi jaringan publik pelabuhan dan
+          tetap aman dari penyadap.
         </div>
       </div>
 
-      <div class="sm-explain-box" id="smExplainBox">
-        <h4 id="smExplainTitle">💡 Mengapa Harus Reduksi mod 57 di Setiap Langkah?</h4>
-        <p id="smExplainText"></p>
+      <!-- TAB 3: SQUARE-AND-MULTIPLY -->
+      <div class="tab-pane" id="tab3">
+        <div class="binary-panel">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+            <strong style="font-size:14px;" id="smTitle">Target Dekripsi: m = 22^23 mod 57</strong>
+            <span style="font-size:12.5px; color:var(--text-muted);" id="smBinSummary">23 = 10111₂ = 16 + 4 + 2 +
+              1</span>
+          </div>
+          <div class="binary-row" id="binaryRow"></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn" id="smPrevBtn">◀ Langkah Sebelumnya</button>
+            <button class="btn btn-primary" id="smNextBtn">Langkah Berikutnya ▶</button>
+            <button class="btn btn-success" id="smAutoBtn">▶ Putar Otomatis</button>
+            <button class="btn" id="smResetBtn">↺ Reset</button>
+          </div>
+          <div style="font-size:13px; font-weight:700; font-family:ui-monospace, monospace;" id="smCounter">
+            Langkah 1 / 8
+          </div>
+        </div>
+
+        <div class="sm-grid">
+          <div class="sm-stage">
+            <h3>⚡ Tahap A: Squaring (Kuadrat Berulang)</h3>
+            <div class="sm-steps" id="smStageA"></div>
+          </div>
+          <div class="sm-stage">
+            <h3>🎯 Tahap B: Multiplying (Kalikan Bit = 1)</h3>
+            <div class="sm-steps" id="smStageB"></div>
+          </div>
+        </div>
+
+        <div class="sm-explain-box" id="smExplainBox">
+          <h4 id="smExplainTitle">💡 Mengapa Harus Reduksi mod 57 di Setiap Langkah?</h4>
+          <p id="smExplainText"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HALAMAN MATERI & KONTEKS -->
+  <section class="page-view" id="viewMateri">
+    <div class="doc-wrap">
+      <div class="doc-hero">
+        <div class="tag-row">
+          <span class="tag tag-blue">🔐 Keamanan Jaringan</span>
+          <span class="tag tag-purple">Kriptografi Asimetris (RSA)</span>
+          <span class="tag tag-amber">🚢 Studi Kasus Pelabuhan</span>
+          <span class="tag tag-green">Square-and-Multiply</span>
+        </div>
+        <h2>Konteks Materi: Bagaimana Pesan Rahasia Tetap Aman di Jalur Publik?</h2>
+        <p>Pada jaringan publik seperti Internet atau jalur komunikasi pelabuhan, siapa saja bisa menyadap paket yang
+          lewat. <strong>Kriptografi RSA</strong> menyelesaikan masalah ini tanpa mengharuskan pengirim dan penerima
+          bertemu untuk bertukar kunci rahasia—cukup menggunakan pasangan <strong>Kunci Publik (e, n)</strong> untuk
+          mengunci dan <strong>Kunci Privat (d, n)</strong> untuk membuka.</p>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>💡 1. Dua Analogi Utama agar RSA Mudah Dipahami</h2>
+          <span class="tag tag-amber">Konsep Inti</span>
+        </div>
+        <div class="doc-grid">
+          <div class="doc-mini">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <strong>🔓 Analogi Gembok Pelabuhan</strong>
+              <span class="tag tag-blue">Asimetris</span>
+            </div>
+            <p><strong>Kunci Publik (e, n)</strong> ibarat <em>gembok terbuka</em> yang dibagikan ke seluruh
+              pelabuhan—siapa saja boleh mengunci peti pesan. <strong>Kunci Privat (d, n)</strong> adalah <em>anak kunci
+                asli</em> yang hanya dipegang penerima untuk membuka peti tersebut.</p>
+          </div>
+          <div class="doc-mini">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <strong>🕒 Analogi Jam Dinding (Modulo n)</strong>
+              <span class="tag tag-purple">Aritmetika</span>
+            </div>
+            <p>Operasi <code>mod n</code> bekerja seperti jam dinding: setelah mencapai angka <strong>n = 57</strong>,
+              hitungan kembali berputar dari 0. Semua hasil enkripsi dan dekripsi selalu berada di rentang
+              <code>0 – 56</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>🧮 2. Pembahasan Matematis Lengkap (p=3, q=19, e=11, c=22)</h2>
+          <span class="tag tag-green">Jawaban: m = 34</span>
+        </div>
+        <h3>Langkah 1: Hitung Modulus (n) dan Totient Euler (z)</h3>
+        <div class="doc-formula">n = p × q = 3 × 19 = 57<br />z = (p − 1)(q − 1) = 2 × 18 = 36</div>
+
+        <h3>Langkah 2: Cari Kunci Privat (d)</h3>
+        <p>Syarat kunci privat adalah <code>(e × d) mod z = 1</code>, sehingga kita cari bilangan bulat pertama dari
+          <code>d = (1 + k × z) / e</code>:
+        </p>
+        <div class="doc-formula">d = (1 + 36k) / 11 → k = 1..6 menghasilkan desimal → k = 7 menghasilkan 253 / 11 =
+          <strong>23 (BULAT!)</strong>
+        </div>
+
+        <h3>Langkah 3: Dekripsi m = 22^23 mod 57 dengan Square-and-Multiply</h3>
+        <p>Jika dihitung langsung, <code>22^23 ≈ 7,05 × 10^30</code> (terlalu besar / <em>overflow</em>). Oleh karena
+          itu, pangkat <strong>23</strong> dipecah ke bentuk biner: <code>23 = 10111₂ = 16 + 4 + 2 + 1</code>.</p>
+        <div class="doc-formula">
+          <strong>Tahap A (Squaring + reduksi mod 57 tiap langkah):</strong><br />
+          22^1 mod 57 = 22 → 22^2 mod 57 = 28 → 22^4 mod 57 = 43 → 22^8 mod 57 = 25 → 22^16 mod 57 = 55<br /><br />
+          <strong>Tahap B (Multiplying pangkat yang bit-nya 1: 16, 4, 2, 1):</strong><br />
+          55 × 43 mod 57 = 28 → 28 × 28 mod 57 = 43 → 43 × 22 mod 57 = <strong>34</strong>
+        </div>
+        <div class="doc-callout">✅ <strong>Hasil Akhir:</strong> Plaintext asli adalah <strong>m = 34</strong>. Uji
+          balik enkripsi: <code>34^11 mod 57 = 22</code> (cocok dengan ciphertext soal!).</div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>📚 3. Glosarium Istilah Penting</h2>
+          <span class="tag tag-blue">Referensi Cepat</span>
+        </div>
+        <div class="glos-search-bar">
+          <input type="search" id="glosSearchInput"
+            placeholder="🔍 Cari istilah atau kata kunci (misal: Plaintext, Totient, Square)..." autocomplete="off" />
+          <button class="btn btn-sm" id="glosClearBtn" type="button">✕ Reset</button>
+          <span class="glos-count" id="glosCount"></span>
+        </div>
+        <table class="doc-table" id="glosTable">
+          <thead>
+            <tr>
+              <th>Istilah &amp; Label</th>
+              <th>Penjelasan Singkat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Plaintext (m)</strong> <span class="tag tag-green">Input/Output</span></td>
+              <td>Pesan asli sebelum dienkripsi (pada soal: 34).</td>
+            </tr>
+            <tr>
+              <td><strong>Ciphertext (c)</strong> <span class="tag tag-amber">Terenkripsi</span></td>
+              <td>Pesan acak/terkunci hasil enkripsi yang melintasi jaringan publik (pada soal: 22).</td>
+            </tr>
+            <tr>
+              <td><strong>Public Key (e, n)</strong> <span class="tag tag-blue">Publik</span></td>
+              <td>Kunci publik untuk mengenkripsi pesan, boleh dibagikan ke siapa saja.</td>
+            </tr>
+            <tr>
+              <td><strong>Private Key (d, n)</strong> <span class="tag tag-red">Rahasia</span></td>
+              <td>Kunci rahasia milik penerima untuk mendekripsi pesan.</td>
+            </tr>
+            <tr>
+              <td><strong>Totient Euler (z)</strong> <span class="tag tag-purple">Matematika</span></td>
+              <td>Jumlah bilangan koprima dengan n, dihitung dengan <code>(p−1)(q−1)</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Square-and-Multiply</strong> <span class="tag tag-green">Algoritma</span></td>
+              <td>Pemangkatan modular cepat memakai biner &amp; reduksi <code>mod n</code> di tiap langkah agar tidak
+                <em>overflow</em>.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Toy RSA vs RSA Nyata</strong> <span class="tag tag-amber">Skala</span></td>
+              <td><em>Toy RSA</em> memakai prima kecil agar mudah dihitung manual. RSA nyata (HTTPS/TLS) memakai prima
+                2048–4096 bit sehingga mustahil difaktorkan.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="glos-empty" id="glosEmpty">Istilah tidak ditemukan. Coba kata kunci lain.</div>
       </div>
     </div>
   </section>
-</main>
 
-<!-- HALAMAN MATERI & KONTEKS -->
-<section class="page-view" id="viewMateri">
-  <div class="doc-wrap">
-    <div class="doc-hero">
-      <div class="tag-row">
-        <span class="tag tag-blue">🔐 Keamanan Jaringan</span>
-        <span class="tag tag-purple">Kriptografi Asimetris (RSA)</span>
-        <span class="tag tag-amber">🚢 Studi Kasus Pelabuhan</span>
-        <span class="tag tag-green">Square-and-Multiply</span>
-      </div>
-      <h2>Konteks Materi: Bagaimana Pesan Rahasia Tetap Aman di Jalur Publik?</h2>
-      <p>Pada jaringan publik seperti Internet atau jalur komunikasi pelabuhan, siapa saja bisa menyadap paket yang lewat. <strong>Kriptografi RSA</strong> menyelesaikan masalah ini tanpa mengharuskan pengirim dan penerima bertemu untuk bertukar kunci rahasia—cukup menggunakan pasangan <strong>Kunci Publik (e, n)</strong> untuk mengunci dan <strong>Kunci Privat (d, n)</strong> untuk membuka.</p>
-    </div>
+  <!-- HALAMAN PANDUAN PENGGUNAAN -->
+  <section class="page-view" id="viewPanduan">
+    <div class="doc-wrap">
+      <div class="doc-card">
+        <h2>🧭 Panduan Langkah demi Langkah Menggunakan Simulasi</h2>
+        <p>Ikuti urutan berikut di halaman <strong>🎮 Simulasi</strong> agar alur kerja Kriptografi RSA langsung
+          terbayang secara visual:</p>
 
-    <div class="doc-card">
-      <div class="doc-card-head">
-        <h2>💡 1. Dua Analogi Utama agar RSA Mudah Dipahami</h2>
-        <span class="tag tag-amber">Konsep Inti</span>
+        <h3>Step 1 — Panel Parameter &amp; Kartu Ringkasan (Bagian Atas)</h3>
+        <ul>
+          <li>Secara default, angka sudah terisi sesuai soal (<code>p=3, q=19, e=11, c=22</code>) dan langsung
+            menampilkan hasil <code>n=57, z=36, d=23, m=34</code>.</li>
+          <li>Anda bebas mengubah angka untuk bereksperimen—aplikasi akan otomatis mengecek syarat prima &amp; koprima.
+            Klik <strong>Reset ke Nilai Soal</strong> kapan saja untuk kembali ke angka asli.</li>
+        </ul>
+
+        <h3>Step 2 — Tab 1: Pembuatan Kunci (Key Generation)</h3>
+        <ul>
+          <li>Baca 5 kotak diagram alur dari kiri ke kanan (<code>p, q → n → z → e → d</code>).</li>
+          <li>Klik tombol <strong>▶ Animasi Cari k</strong> untuk menyaksikan pencarian <code>d = (1 + k·z)/e</code>.
+            Baris <strong>merah</strong> berarti masih desimal, lalu berhenti di baris <strong>hijau</strong> pada
+            <code>k = 7</code> (<code>d = 23</code>).
+          </li>
+          <li>Bandingkan kartu <strong>🔓 Kunci Publik</strong> (biru) dan <strong>🔐 Kunci Privat</strong> (merah) di
+            sisi kanan.</li>
+        </ul>
+
+        <h3>Step 3 — Tab 2: Simulasi Enkripsi &amp; Dekripsi (Gembok Pelabuhan)</h3>
+        <ul>
+          <li>Mulai dengan <strong>1. Mode Dekripsi (Sesuai Soal)</strong> lalu klik <strong>▶ Play Simulasi</strong>.
+            Amati bagaimana Penyadap di tengah jalur hanya melihat angka <code>22</code>, sementara Penerima berhasil
+            membukanya dengan Kunci Privat menjadi <code>34</code>.</li>
+          <li>Pindah ke <strong>2. Mode Uji Balik (Enkripsi → Dekripsi)</strong> lalu klik Play untuk membuktikan bahwa
+            <code>34^11 mod 57</code> benar-benar menghasilkan <code>22</code> lalu kembali menjadi <code>34</code>.
+          </li>
+        </ul>
+
+        <h3>Step 4 — Tab 3: Mesin Step-by-Step Square-and-Multiply</h3>
+        <ul>
+          <li>Lihat kotak <strong>Biner</strong> di atas: bit bernilai <strong>1 (hijau)</strong> adalah pangkat yang
+            dikalikan di Tahap B, sedangkan bit <strong>0</strong> dilewati.</li>
+          <li>Klik <strong>Langkah Berikutnya ▶</strong> satu per satu (atau <strong>▶ Putar Otomatis</strong>) sambil
+            membaca kotak penjelasan kuning di bawahnya untuk memahami peran reduksi <code>mod 57</code> di setiap
+            langkah.</li>
+        </ul>
       </div>
-      <div class="doc-grid">
-        <div class="doc-mini">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong>🔓 Analogi Gembok Pelabuhan</strong>
-            <span class="tag tag-blue">Asimetris</span>
+
+      <div class="doc-card">
+        <h2>🧪 Ide Eksperimen Mandiri</h2>
+        <p>Coba masukkan pasangan angka berikut pada Panel Parameter di halaman Simulasi:</p>
+        <div class="doc-grid">
+          <div class="doc-mini">
+            <strong>Eksperimen 1 (Cepat)</strong>
+            <p><code>p = 3, q = 11, e = 7, c = 29</code><br />Hasil: <code>n = 33, z = 20, d = 3, m = 2</code></p>
           </div>
-          <p><strong>Kunci Publik (e, n)</strong> ibarat <em>gembok terbuka</em> yang dibagikan ke seluruh pelabuhan—siapa saja boleh mengunci peti pesan. <strong>Kunci Privat (d, n)</strong> adalah <em>anak kunci asli</em> yang hanya dipegang penerima untuk membuka peti tersebut.</p>
-        </div>
-        <div class="doc-mini">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong>🕒 Analogi Jam Dinding (Modulo n)</strong>
-            <span class="tag tag-purple">Aritmetika</span>
+          <div class="doc-mini">
+            <strong>Eksperimen 2 (Pencarian d Menengah)</strong>
+            <p><code>p = 5, q = 11, e = 3, c = 23</code><br />Hasil: <code>n = 55, z = 40, d = 27, m = 12</code></p>
           </div>
-          <p>Operasi <code>mod n</code> bekerja seperti jam dinding: setelah mencapai angka <strong>n = 57</strong>, hitungan kembali berputar dari 0. Semua hasil enkripsi dan dekripsi selalu berada di rentang <code>0 – 56</code>.</p>
+          <div class="doc-mini">
+            <strong>Eksperimen 3 (Pangkat Biner Panjang)</strong>
+            <p><code>p = 7, q = 11, e = 13, c = 26</code><br />Hasil: <code>n = 77, z = 60, d = 37, m = 5</code></p>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" id="backToSimBtn">🎮 Kembali ke Halaman Simulasi</button>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="doc-card">
-      <div class="doc-card-head">
-        <h2>🧮 2. Pembahasan Matematis Lengkap (p=3, q=19, e=11, c=22)</h2>
-        <span class="tag tag-green">Jawaban: m = 34</span>
-      </div>
-      <h3>Langkah 1: Hitung Modulus (n) dan Totient Euler (z)</h3>
-      <div class="doc-formula">n = p × q = 3 × 19 = 57<br />z = (p − 1)(q − 1) = 2 × 18 = 36</div>
+  <script>
+    (function () {
+      "use strict";
 
-      <h3>Langkah 2: Cari Kunci Privat (d)</h3>
-      <p>Syarat kunci privat adalah <code>(e × d) mod z = 1</code>, sehingga kita cari bilangan bulat pertama dari <code>d = (1 + k × z) / e</code>:</p>
-      <div class="doc-formula">d = (1 + 36k) / 11 → k = 1..6 menghasilkan desimal → k = 7 menghasilkan 253 / 11 = <strong>23 (BULAT!)</strong></div>
+      // =========================================================
+      // 1. MATH UTILITIES & STATE
+      // =========================================================
+      const DEFAULTS = { p: 3, q: 19, e: 11, c: 22 };
+      const state = {
+        ...DEFAULTS,
+        valid: true,
+        n: 57,
+        z: 36,
+        d: 23,
+        kFound: 7,
+        m: 34,
+        searchRows: [],
+        smSteps: [],
+        bits: []
+      };
 
-      <h3>Langkah 3: Dekripsi m = 22^23 mod 57 dengan Square-and-Multiply</h3>
-      <p>Jika dihitung langsung, <code>22^23 ≈ 7,05 × 10^30</code> (terlalu besar / <em>overflow</em>). Oleh karena itu, pangkat <strong>23</strong> dipecah ke bentuk biner: <code>23 = 10111₂ = 16 + 4 + 2 + 1</code>.</p>
-      <div class="doc-formula">
-        <strong>Tahap A (Squaring + reduksi mod 57 tiap langkah):</strong><br />
-        22^1 mod 57 = 22 → 22^2 mod 57 = 28 → 22^4 mod 57 = 43 → 22^8 mod 57 = 25 → 22^16 mod 57 = 55<br /><br />
-        <strong>Tahap B (Multiplying pangkat yang bit-nya 1: 16, 4, 2, 1):</strong><br />
-        55 × 43 mod 57 = 28 → 28 × 28 mod 57 = 43 → 43 × 22 mod 57 = <strong>34</strong>
-      </div>
-      <div class="doc-callout">✅ <strong>Hasil Akhir:</strong> Plaintext asli adalah <strong>m = 34</strong>. Uji balik enkripsi: <code>34^11 mod 57 = 22</code> (cocok dengan ciphertext soal!).</div>
-    </div>
+      let activeTab = "tab1";
 
-    <div class="doc-card">
-      <div class="doc-card-head">
-        <h2>📚 3. Glosarium Istilah Penting</h2>
-        <span class="tag tag-blue">Referensi Cepat</span>
-      </div>
-      <div class="glos-search-bar">
-        <input type="search" id="glosSearchInput" placeholder="🔍 Cari istilah atau kata kunci (misal: Plaintext, Totient, Square)..." autocomplete="off" />
-        <button class="btn btn-sm" id="glosClearBtn" type="button">✕ Reset</button>
-        <span class="glos-count" id="glosCount"></span>
-      </div>
-      <table class="doc-table" id="glosTable">
-        <thead>
-          <tr><th>Istilah &amp; Label</th><th>Penjelasan Singkat</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Plaintext (m)</strong> <span class="tag tag-green">Input/Output</span></td><td>Pesan asli sebelum dienkripsi (pada soal: 34).</td></tr>
-          <tr><td><strong>Ciphertext (c)</strong> <span class="tag tag-amber">Terenkripsi</span></td><td>Pesan acak/terkunci hasil enkripsi yang melintasi jaringan publik (pada soal: 22).</td></tr>
-          <tr><td><strong>Public Key (e, n)</strong> <span class="tag tag-blue">Publik</span></td><td>Kunci publik untuk mengenkripsi pesan, boleh dibagikan ke siapa saja.</td></tr>
-          <tr><td><strong>Private Key (d, n)</strong> <span class="tag tag-red">Rahasia</span></td><td>Kunci rahasia milik penerima untuk mendekripsi pesan.</td></tr>
-          <tr><td><strong>Totient Euler (z)</strong> <span class="tag tag-purple">Matematika</span></td><td>Jumlah bilangan koprima dengan n, dihitung dengan <code>(p−1)(q−1)</code>.</td></tr>
-          <tr><td><strong>Square-and-Multiply</strong> <span class="tag tag-green">Algoritma</span></td><td>Pemangkatan modular cepat memakai biner &amp; reduksi <code>mod n</code> di tiap langkah agar tidak <em>overflow</em>.</td></tr>
-          <tr><td><strong>Toy RSA vs RSA Nyata</strong> <span class="tag tag-amber">Skala</span></td><td><em>Toy RSA</em> memakai prima kecil agar mudah dihitung manual. RSA nyata (HTTPS/TLS) memakai prima 2048–4096 bit sehingga mustahil difaktorkan.</td></tr>
-        </tbody>
-      </table>
-      <div class="glos-empty" id="glosEmpty">Istilah tidak ditemukan. Coba kata kunci lain.</div>
-    </div>
-  </div>
-</section>
-
-<!-- HALAMAN PANDUAN PENGGUNAAN -->
-<section class="page-view" id="viewPanduan">
-  <div class="doc-wrap">
-    <div class="doc-card">
-      <h2>🧭 Panduan Langkah demi Langkah Menggunakan Simulasi</h2>
-      <p>Ikuti urutan berikut di halaman <strong>🎮 Simulasi</strong> agar alur kerja Kriptografi RSA langsung terbayang secara visual:</p>
-
-      <h3>Step 1 — Panel Parameter &amp; Kartu Ringkasan (Bagian Atas)</h3>
-      <ul>
-        <li>Secara default, angka sudah terisi sesuai soal (<code>p=3, q=19, e=11, c=22</code>) dan langsung menampilkan hasil <code>n=57, z=36, d=23, m=34</code>.</li>
-        <li>Anda bebas mengubah angka untuk bereksperimen—aplikasi akan otomatis mengecek syarat prima &amp; koprima. Klik <strong>Reset ke Nilai Soal</strong> kapan saja untuk kembali ke angka asli.</li>
-      </ul>
-
-      <h3>Step 2 — Tab 1: Pembuatan Kunci (Key Generation)</h3>
-      <ul>
-        <li>Baca 5 kotak diagram alur dari kiri ke kanan (<code>p, q → n → z → e → d</code>).</li>
-        <li>Klik tombol <strong>▶ Animasi Cari k</strong> untuk menyaksikan pencarian <code>d = (1 + k·z)/e</code>. Baris <strong>merah</strong> berarti masih desimal, lalu berhenti di baris <strong>hijau</strong> pada <code>k = 7</code> (<code>d = 23</code>).</li>
-        <li>Bandingkan kartu <strong>🔓 Kunci Publik</strong> (biru) dan <strong>🔐 Kunci Privat</strong> (merah) di sisi kanan.</li>
-      </ul>
-
-      <h3>Step 3 — Tab 2: Simulasi Enkripsi &amp; Dekripsi (Gembok Pelabuhan)</h3>
-      <ul>
-        <li>Mulai dengan <strong>1. Mode Dekripsi (Sesuai Soal)</strong> lalu klik <strong>▶ Play Simulasi</strong>. Amati bagaimana Penyadap di tengah jalur hanya melihat angka <code>22</code>, sementara Penerima berhasil membukanya dengan Kunci Privat menjadi <code>34</code>.</li>
-        <li>Pindah ke <strong>2. Mode Uji Balik (Enkripsi → Dekripsi)</strong> lalu klik Play untuk membuktikan bahwa <code>34^11 mod 57</code> benar-benar menghasilkan <code>22</code> lalu kembali menjadi <code>34</code>.</li>
-      </ul>
-
-      <h3>Step 4 — Tab 3: Mesin Step-by-Step Square-and-Multiply</h3>
-      <ul>
-        <li>Lihat kotak <strong>Biner</strong> di atas: bit bernilai <strong>1 (hijau)</strong> adalah pangkat yang dikalikan di Tahap B, sedangkan bit <strong>0</strong> dilewati.</li>
-        <li>Klik <strong>Langkah Berikutnya ▶</strong> satu per satu (atau <strong>▶ Putar Otomatis</strong>) sambil membaca kotak penjelasan kuning di bawahnya untuk memahami peran reduksi <code>mod 57</code> di setiap langkah.</li>
-      </ul>
-    </div>
-
-    <div class="doc-card">
-      <h2>🧪 Ide Eksperimen Mandiri</h2>
-      <p>Coba masukkan pasangan angka berikut pada Panel Parameter di halaman Simulasi:</p>
-      <div class="doc-grid">
-        <div class="doc-mini">
-          <strong>Eksperimen 1 (Cepat)</strong>
-          <p><code>p = 3, q = 11, e = 7, c = 29</code><br />Hasil: <code>n = 33, z = 20, d = 3, m = 2</code></p>
-        </div>
-        <div class="doc-mini">
-          <strong>Eksperimen 2 (Pencarian d Menengah)</strong>
-          <p><code>p = 5, q = 11, e = 3, c = 23</code><br />Hasil: <code>n = 55, z = 40, d = 27, m = 12</code></p>
-        </div>
-        <div class="doc-mini">
-          <strong>Eksperimen 3 (Pangkat Biner Panjang)</strong>
-          <p><code>p = 7, q = 11, e = 13, c = 26</code><br />Hasil: <code>n = 77, z = 60, d = 37, m = 5</code></p>
-        </div>
-      </div>
-      <div style="margin-top:16px;">
-        <button class="btn btn-primary" id="backToSimBtn">🎮 Kembali ke Halaman Simulasi</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<script>
-(function () {
-  "use strict";
-
-  // =========================================================
-  // 1. MATH UTILITIES & STATE
-  // =========================================================
-  const DEFAULTS = { p: 3, q: 19, e: 11, c: 22 };
-  const state = {
-    ...DEFAULTS,
-    valid: true,
-    n: 57,
-    z: 36,
-    d: 23,
-    kFound: 7,
-    m: 34,
-    searchRows: [],
-    smSteps: [],
-    bits: []
-  };
-
-  let activeTab = "tab1";
-
-  function isPrime(num) {
-    if (!Number.isInteger(num) || num < 2) return false;
-    if (num === 2) return true;
-    if (num % 2 === 0) return false;
-    for (let i = 3; i * i <= num; i += 2) {
-      if (num % i === 0) return false;
-    }
-    return true;
-  }
-
-  function gcd(a, b) {
-    let x = Math.abs(a), y = Math.abs(b);
-    while (y !== 0) {
-      const t = x % y;
-      x = y;
-      y = t;
-    }
-    return x;
-  }
-
-  function modPow(base, exp, mod) {
-    if (mod === 1) return 0;
-    let res = 1n;
-    let b = BigInt(base) % BigInt(mod);
-    let e = BigInt(exp);
-    const m = BigInt(mod);
-    while (e > 0n) {
-      if (e & 1n) res = (res * b) % m;
-      b = (b * b) % m;
-      e >>= 1n;
-    }
-    return Number(res);
-  }
-
-  function validateAndCompute() {
-    const p = parseInt(document.getElementById("inP").value, 10);
-    const q = parseInt(document.getElementById("inQ").value, 10);
-    const e = parseInt(document.getElementById("inE").value, 10);
-    const c = parseInt(document.getElementById("inC").value, 10);
-    const errEl = document.getElementById("errorBanner");
-
-    let err = "";
-    if (!isPrime(p)) err = `Nilai p = ${isNaN(p) ? "?" : p} bukan bilangan prima.`;
-    else if (!isPrime(q)) err = `Nilai q = ${isNaN(q) ? "?" : q} bukan bilangan prima.`;
-    else if (p === q) err = `Nilai p dan q harus berbeda (p ≠ q).`;
-    else {
-      const n = p * q;
-      const z = (p - 1) * (q - 1);
-      if (!Number.isInteger(e) || e <= 1 || e >= z) {
-        err = `Kunci publik e harus memenuhi 1 < e < z (${z}).`;
-      } else if (gcd(e, z) !== 1) {
-        err = `FPB(e=${e}, z=${z}) = ${gcd(e, z)} ≠ 1. Pilih e yang koprima dengan z.`;
-      } else if (!Number.isInteger(c) || c < 0 || c >= n) {
-        err = `Ciphertext c harus memenuhi 0 ≤ c < n (${n}).`;
+      function isPrime(num) {
+        if (!Number.isInteger(num) || num < 2) return false;
+        if (num === 2) return true;
+        if (num % 2 === 0) return false;
+        for (let i = 3; i * i <= num; i += 2) {
+          if (num % i === 0) return false;
+        }
+        return true;
       }
-    }
 
-    if (err) {
-      state.valid = false;
-      errEl.style.display = "block";
-      errEl.textContent = "⚠️ Parameter tidak valid: " + err;
-      return;
-    }
-
-    errEl.style.display = "none";
-    state.valid = true;
-    state.p = p;
-    state.q = q;
-    state.e = e;
-    state.c = c;
-    state.n = p * q;
-    state.z = (p - 1) * (q - 1);
-
-    // Search d = (1 + k * z) / e
-    const rows = [];
-    let dFound = null;
-    let kFound = 1;
-    for (let k = 1; k <= state.e + 2; k++) {
-      const num = 1 + k * state.z;
-      const exact = num % state.e === 0;
-      const val = exact ? num / state.e : (num / state.e);
-      rows.push({ k, num, val, exact });
-      if (exact) {
-        dFound = val;
-        kFound = k;
-        break;
+      function gcd(a, b) {
+        let x = Math.abs(a), y = Math.abs(b);
+        while (y !== 0) {
+          const t = x % y;
+          x = y;
+          y = t;
+        }
+        return x;
       }
-    }
-    state.d = dFound;
-    state.kFound = kFound;
-    state.searchRows = rows;
-    state.m = modPow(state.c, state.d, state.n);
 
-    buildSquareAndMultiplySteps();
-    renderAllStatic();
-  }
-
-  function buildSquareAndMultiplySteps() {
-    const base = state.c;
-    const exp = state.d;
-    const mod = state.n;
-
-    // Binary decomposition (MSB -> LSB)
-    const binStr = exp.toString(2);
-    const len = binStr.length;
-    const bits = [];
-    for (let i = 0; i < len; i++) {
-      const bit = parseInt(binStr[i], 10);
-      const power = 1 << (len - 1 - i);
-      bits.push({ bit, power });
-    }
-    state.bits = bits;
-
-    // Stage A: Squaring from power 1 up to 2^(len-1)
-    const stageA = [];
-    let curVal = base % mod;
-    for (let i = 0; i < len; i++) {
-      const pow = 1 << i;
-      if (i === 0) {
-        stageA.push({
-          stage: "A",
-          pow,
-          eq: `${base}^1 mod ${mod} = ${curVal}`,
-          detail: `Nilai awal pangkat 1. Sisa pembagian ${base} dibagi ${mod} adalah ${curVal}.`,
-          val: curVal
-        });
-      } else {
-        const prev = curVal;
-        const rawSq = prev * prev;
-        curVal = rawSq % mod;
-        stageA.push({
-          stage: "A",
-          pow,
-          eq: `${base}^${pow} mod ${mod} = ${prev}² mod ${mod} = ${rawSq} mod ${mod} = ${curVal}`,
-          detail: `Kuadratkan hasil sebelumnya (${prev}² = ${rawSq}), lalu langsung ambil sisa bagi ${mod} → ${curVal}. Dengan reduksi langsung, angka tetap kecil dan tidak meluap (overflow)!`,
-          val: curVal
-        });
+      function modPow(base, exp, mod) {
+        if (mod === 1) return 0;
+        let res = 1n;
+        let b = BigInt(base) % BigInt(mod);
+        let e = BigInt(exp);
+        const m = BigInt(mod);
+        while (e > 0n) {
+          if (e & 1n) res = (res * b) % m;
+          b = (b * b) % m;
+          e >>= 1n;
+        }
+        return Number(res);
       }
-    }
 
-    // Lookup map power -> value
-    const powMap = {};
-    stageA.forEach(s => { powMap[s.pow] = s.val; });
+      function validateAndCompute() {
+        const p = parseInt(document.getElementById("inP").value, 10);
+        const q = parseInt(document.getElementById("inQ").value, 10);
+        const e = parseInt(document.getElementById("inE").value, 10);
+        const c = parseInt(document.getElementById("inC").value, 10);
+        const errEl = document.getElementById("errorBanner");
 
-    // Stage B: Multiply powers with bit === 1 (from highest power to lowest, matching 55*43 -> *28 -> *22)
-    const activePowers = bits.filter(b => b.bit === 1).map(b => b.power);
-    const stageB = [];
-    if (activePowers.length === 1) {
-      const p0 = activePowers[0];
-      stageB.push({
-        stage: "B",
-        eq: `Hasil = ${powMap[p0]} (hanya 1 bit bernilai 1: 2^${Math.log2(p0)})`,
-        detail: `Karena hanya ada satu bit bernilai 1, hasil akhirnya langsung ${powMap[p0]}.`,
-        val: powMap[p0]
-      });
-    } else {
-      let acc = powMap[activePowers[0]];
-      let accPow = activePowers[0];
-      for (let i = 1; i < activePowers.length; i++) {
-        const nextPow = activePowers[i];
-        const nextVal = powMap[nextPow];
-        const rawProd = acc * nextVal;
-        const nextAcc = rawProd % mod;
-        const isLast = i === activePowers.length - 1;
-        stageB.push({
-          stage: "B",
-          eq: `${acc} × ${nextVal} mod ${mod} = ${rawProd} mod ${mod} = ${nextAcc}`,
-          detail: `Kalikan akumulator (${base}^${accPow} ≡ ${acc}) dengan ${base}^${nextPow} ≡ ${nextVal} → ${rawProd}, lalu langsung direduksi mod ${mod} menjadi ${nextAcc}.${isLast ? ` Selesai! Plaintext m = ${nextAcc}.` : ""}`,
-          val: nextAcc
-        });
-        acc = nextAcc;
-        accPow += nextPow;
+        let err = "";
+        if (!isPrime(p)) err = `Nilai p = ${isNaN(p) ? "?" : p} bukan bilangan prima.`;
+        else if (!isPrime(q)) err = `Nilai q = ${isNaN(q) ? "?" : q} bukan bilangan prima.`;
+        else if (p === q) err = `Nilai p dan q harus berbeda (p ≠ q).`;
+        else {
+          const n = p * q;
+          const z = (p - 1) * (q - 1);
+          if (!Number.isInteger(e) || e <= 1 || e >= z) {
+            err = `Kunci publik e harus memenuhi 1 < e < z (${z}).`;
+          } else if (gcd(e, z) !== 1) {
+            err = `FPB(e=${e}, z=${z}) = ${gcd(e, z)} ≠ 1. Pilih e yang koprima dengan z.`;
+          } else if (!Number.isInteger(c) || c < 0 || c >= n) {
+            err = `Ciphertext c harus memenuhi 0 ≤ c < n (${n}).`;
+          }
+        }
+
+        if (err) {
+          state.valid = false;
+          errEl.style.display = "block";
+          errEl.textContent = "⚠️ Parameter tidak valid: " + err;
+          return;
+        }
+
+        errEl.style.display = "none";
+        state.valid = true;
+        state.p = p;
+        state.q = q;
+        state.e = e;
+        state.c = c;
+        state.n = p * q;
+        state.z = (p - 1) * (q - 1);
+
+        // Search d = (1 + k * z) / e
+        const rows = [];
+        let dFound = null;
+        let kFound = 1;
+        for (let k = 1; k <= state.e + 2; k++) {
+          const num = 1 + k * state.z;
+          const exact = num % state.e === 0;
+          const val = exact ? num / state.e : (num / state.e);
+          rows.push({ k, num, val, exact });
+          if (exact) {
+            dFound = val;
+            kFound = k;
+            break;
+          }
+        }
+        state.d = dFound;
+        state.kFound = kFound;
+        state.searchRows = rows;
+        state.m = modPow(state.c, state.d, state.n);
+
+        buildSquareAndMultiplySteps();
+        renderAllStatic();
       }
-    }
 
-    state.smSteps = [...stageA, ...stageB];
-    sm.currentStep = 0;
-    sm.stopAuto();
-  }
+      function buildSquareAndMultiplySteps() {
+        const base = state.c;
+        const exp = state.d;
+        const mod = state.n;
 
-  // =========================================================
-  // 2. RENDER STATIC UI & TAB 1 / TAB 3
-  // =========================================================
-  let t1VisibleCount = 999;
-  let t1Timer = null;
+        // Binary decomposition (MSB -> LSB)
+        const binStr = exp.toString(2);
+        const len = binStr.length;
+        const bits = [];
+        for (let i = 0; i < len; i++) {
+          const bit = parseInt(binStr[i], 10);
+          const power = 1 << (len - 1 - i);
+          bits.push({ bit, power });
+        }
+        state.bits = bits;
 
-  function renderAllStatic() {
-    // Summary cards
-    document.getElementById("valN").textContent = state.n;
-    document.getElementById("subN").textContent = `${state.p} × ${state.q}`;
-    document.getElementById("valZ").textContent = state.z;
-    document.getElementById("subZ").textContent = `(${state.p}−1)(${state.q}−1)`;
-    document.getElementById("valPub").textContent = `(${state.e}, ${state.n})`;
-    document.getElementById("valPriv").textContent = `(${state.d}, ${state.n})`;
-    document.getElementById("subPriv").textContent = `Ditemukan di k = ${state.kFound}`;
-    document.getElementById("valC").textContent = state.c;
-    document.getElementById("valM").textContent = state.m;
-    document.getElementById("subM").textContent = `${state.c}^${state.d} mod ${state.n} = ${state.m}`;
+        // Stage A: Squaring from power 1 up to 2^(len-1)
+        const stageA = [];
+        let curVal = base % mod;
+        for (let i = 0; i < len; i++) {
+          const pow = 1 << i;
+          if (i === 0) {
+            stageA.push({
+              stage: "A",
+              pow,
+              eq: `${base}^1 mod ${mod} = ${curVal}`,
+              detail: `Nilai awal pangkat 1. Sisa pembagian ${base} dibagi ${mod} adalah ${curVal}.`,
+              val: curVal
+            });
+          } else {
+            const prev = curVal;
+            const rawSq = prev * prev;
+            curVal = rawSq % mod;
+            stageA.push({
+              stage: "A",
+              pow,
+              eq: `${base}^${pow} mod ${mod} = ${prev}² mod ${mod} = ${rawSq} mod ${mod} = ${curVal}`,
+              detail: `Kuadratkan hasil sebelumnya (${prev}² = ${rawSq}), lalu langsung ambil sisa bagi ${mod} → ${curVal}. Dengan reduksi langsung, angka tetap kecil dan tidak meluap (overflow)!`,
+              val: curVal
+            });
+          }
+        }
 
-    // Tab 1 flowchart
-    document.getElementById("f1Eq").textContent = `p = ${state.p}, q = ${state.q}`;
-    document.getElementById("f2Eq").textContent = `n = ${state.p} × ${state.q} = ${state.n}`;
-    document.getElementById("f3Eq").textContent = `z = ${state.p - 1} × ${state.q - 1} = ${state.z}`;
-    document.getElementById("f4Eq").textContent = `e = ${state.e}`;
-    document.getElementById("f4Desc").textContent = `FPB(${state.e}, ${state.z}) = 1 (koprima ✓)`;
-    document.getElementById("f5Eq").textContent = `d = ${state.d} (k = ${state.kFound})`;
-    document.getElementById("cardPubKey").textContent = `(e, n) = (${state.e}, ${state.n})`;
-    document.getElementById("cardPrivKey").textContent = `(d, n) = (${state.d}, ${state.n})`;
+        // Lookup map power -> value
+        const powMap = {};
+        stageA.forEach(s => { powMap[s.pow] = s.val; });
 
-    t1VisibleCount = state.searchRows.length;
-    renderSearchTable();
-    renderSquareAndMultiply();
-    tab2.reset();
-  }
+        // Stage B: Multiply powers with bit === 1 (from highest power to lowest, matching 55*43 -> *28 -> *22)
+        const activePowers = bits.filter(b => b.bit === 1).map(b => b.power);
+        const stageB = [];
+        if (activePowers.length === 1) {
+          const p0 = activePowers[0];
+          stageB.push({
+            stage: "B",
+            eq: `Hasil = ${powMap[p0]} (hanya 1 bit bernilai 1: 2^${Math.log2(p0)})`,
+            detail: `Karena hanya ada satu bit bernilai 1, hasil akhirnya langsung ${powMap[p0]}.`,
+            val: powMap[p0]
+          });
+        } else {
+          let acc = powMap[activePowers[0]];
+          let accPow = activePowers[0];
+          for (let i = 1; i < activePowers.length; i++) {
+            const nextPow = activePowers[i];
+            const nextVal = powMap[nextPow];
+            const rawProd = acc * nextVal;
+            const nextAcc = rawProd % mod;
+            const isLast = i === activePowers.length - 1;
+            stageB.push({
+              stage: "B",
+              eq: `${acc} × ${nextVal} mod ${mod} = ${rawProd} mod ${mod} = ${nextAcc}`,
+              detail: `Kalikan akumulator (${base}^${accPow} ≡ ${acc}) dengan ${base}^${nextPow} ≡ ${nextVal} → ${rawProd}, lalu langsung direduksi mod ${mod} menjadi ${nextAcc}.${isLast ? ` Selesai! Plaintext m = ${nextAcc}.` : ""}`,
+              val: nextAcc
+            });
+            acc = nextAcc;
+            accPow += nextPow;
+          }
+        }
 
-  function renderSearchTable() {
-    const tbody = document.getElementById("searchTableBody");
-    tbody.innerHTML = "";
-    const limit = Math.min(t1VisibleCount, state.searchRows.length);
-    for (let i = 0; i < limit; i++) {
-      const r = state.searchRows[i];
-      const tr = document.createElement("tr");
-      tr.className = r.exact ? "row-found" : "row-decimal";
-      if (i === limit - 1 && t1Timer) tr.classList.add("row-active");
+        state.smSteps = [...stageA, ...stageB];
+        sm.currentStep = 0;
+        sm.stopAuto();
+      }
 
-      const valStr = r.exact ? `${r.val}` : r.val.toFixed(4);
-      const statusStr = r.exact ? `✅ BULAT! d = ${r.val}` : `❌ Desimal (lanjut)`;
-      tr.innerHTML = `
+      // =========================================================
+      // 2. RENDER STATIC UI & TAB 1 / TAB 3
+      // =========================================================
+      let t1VisibleCount = 999;
+      let t1Timer = null;
+
+      function renderAllStatic() {
+        // Summary cards
+        document.getElementById("valN").textContent = state.n;
+        document.getElementById("subN").textContent = `${state.p} × ${state.q}`;
+        document.getElementById("valZ").textContent = state.z;
+        document.getElementById("subZ").textContent = `(${state.p}−1)(${state.q}−1)`;
+        document.getElementById("valPub").textContent = `(${state.e}, ${state.n})`;
+        document.getElementById("valPriv").textContent = `(${state.d}, ${state.n})`;
+        document.getElementById("subPriv").textContent = `Ditemukan di k = ${state.kFound}`;
+        document.getElementById("valC").textContent = state.c;
+        document.getElementById("valM").textContent = state.m;
+        document.getElementById("subM").textContent = `${state.c}^${state.d} mod ${state.n} = ${state.m}`;
+
+        // Tab 1 flowchart
+        document.getElementById("f1Eq").textContent = `p = ${state.p}, q = ${state.q}`;
+        document.getElementById("f2Eq").textContent = `n = ${state.p} × ${state.q} = ${state.n}`;
+        document.getElementById("f3Eq").textContent = `z = ${state.p - 1} × ${state.q - 1} = ${state.z}`;
+        document.getElementById("f4Eq").textContent = `e = ${state.e}`;
+        document.getElementById("f4Desc").textContent = `FPB(${state.e}, ${state.z}) = 1 (koprima ✓)`;
+        document.getElementById("f5Eq").textContent = `d = ${state.d} (k = ${state.kFound})`;
+        document.getElementById("cardPubKey").textContent = `(e, n) = (${state.e}, ${state.n})`;
+        document.getElementById("cardPrivKey").textContent = `(d, n) = (${state.d}, ${state.n})`;
+
+        t1VisibleCount = state.searchRows.length;
+        renderSearchTable();
+        renderSquareAndMultiply();
+        tab2.reset();
+      }
+
+      function renderSearchTable() {
+        const tbody = document.getElementById("searchTableBody");
+        tbody.innerHTML = "";
+        const limit = Math.min(t1VisibleCount, state.searchRows.length);
+        for (let i = 0; i < limit; i++) {
+          const r = state.searchRows[i];
+          const tr = document.createElement("tr");
+          tr.className = r.exact ? "row-found" : "row-decimal";
+          if (i === limit - 1 && t1Timer) tr.classList.add("row-active");
+
+          const valStr = r.exact ? `${r.val}` : r.val.toFixed(4);
+          const statusStr = r.exact ? `✅ BULAT! d = ${r.val}` : `❌ Desimal (lanjut)`;
+          tr.innerHTML = `
         <td>k = ${r.k}</td>
         <td>(1 + ${r.k} × ${state.z}) / ${state.e} = ${r.num} / ${state.e}</td>
         <td>${valStr}</td>
         <td>${statusStr}</td>
       `;
-      tbody.appendChild(tr);
-    }
-  }
+          tbody.appendChild(tr);
+        }
+      }
 
-  document.getElementById("t1AnimBtn").addEventListener("click", () => {
-    if (!state.valid) return;
-    if (t1Timer) clearInterval(t1Timer);
-    t1VisibleCount = 1;
-    renderSearchTable();
-    t1Timer = setInterval(() => {
-      if (t1VisibleCount < state.searchRows.length) {
-        t1VisibleCount++;
+      document.getElementById("t1AnimBtn").addEventListener("click", () => {
+        if (!state.valid) return;
+        if (t1Timer) clearInterval(t1Timer);
+        t1VisibleCount = 1;
         renderSearchTable();
-      } else {
-        clearInterval(t1Timer);
-        t1Timer = null;
+        t1Timer = setInterval(() => {
+          if (t1VisibleCount < state.searchRows.length) {
+            t1VisibleCount++;
+            renderSearchTable();
+          } else {
+            clearInterval(t1Timer);
+            t1Timer = null;
+            renderSearchTable();
+          }
+        }, 550);
+      });
+
+      document.getElementById("t1ShowAllBtn").addEventListener("click", () => {
+        if (t1Timer) { clearInterval(t1Timer); t1Timer = null; }
+        t1VisibleCount = state.searchRows.length;
         renderSearchTable();
+      });
+
+      // =========================================================
+      // 3. TAB 2 ANIMATION: ANALOGI GEMBOK PELABUHAN
+      // =========================================================
+      function getTheme() {
+        const dark = document.documentElement.getAttribute("data-theme") === "dark";
+        return {
+          dark,
+          bg: dark ? "#0f172a" : "#ffffff",
+          subtle: dark ? "#1e293b" : "#f8fafc",
+          border: dark ? "#334155" : "#cbd5e1",
+          text: dark ? "#f8fafc" : "#0f172a",
+          muted: dark ? "#94a3b8" : "#475569",
+          blue: dark ? "#60a5fa" : "#2563eb",
+          blueSoft: dark ? "rgba(59,130,246,0.22)" : "rgba(37,99,235,0.12)",
+          green: dark ? "#34d399" : "#059669",
+          greenSoft: dark ? "rgba(16,185,129,0.22)" : "rgba(5,150,105,0.12)",
+          red: dark ? "#f87171" : "#dc2626",
+          redSoft: dark ? "rgba(239,68,68,0.22)" : "rgba(220,38,38,0.12)",
+          amber: dark ? "#fbbf24" : "#d97706",
+          amberSoft: dark ? "rgba(245,158,11,0.22)" : "rgba(217,119,6,0.12)"
+        };
       }
-    }, 550);
-  });
 
-  document.getElementById("t1ShowAllBtn").addEventListener("click", () => {
-    if (t1Timer) { clearInterval(t1Timer); t1Timer = null; }
-    t1VisibleCount = state.searchRows.length;
-    renderSearchTable();
-  });
+      function roundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
 
-  // =========================================================
-  // 3. TAB 2 ANIMATION: ANALOGI GEMBOK PELABUHAN
-  // =========================================================
-  function getTheme() {
-    const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    return {
-      dark,
-      bg: dark ? "#0f172a" : "#ffffff",
-      subtle: dark ? "#1e293b" : "#f8fafc",
-      border: dark ? "#334155" : "#cbd5e1",
-      text: dark ? "#f8fafc" : "#0f172a",
-      muted: dark ? "#94a3b8" : "#475569",
-      blue: dark ? "#60a5fa" : "#2563eb",
-      blueSoft: dark ? "rgba(59,130,246,0.22)" : "rgba(37,99,235,0.12)",
-      green: dark ? "#34d399" : "#059669",
-      greenSoft: dark ? "rgba(16,185,129,0.22)" : "rgba(5,150,105,0.12)",
-      red: dark ? "#f87171" : "#dc2626",
-      redSoft: dark ? "rgba(239,68,68,0.22)" : "rgba(220,38,38,0.12)",
-      amber: dark ? "#fbbf24" : "#d97706",
-      amberSoft: dark ? "rgba(245,158,11,0.22)" : "rgba(217,119,6,0.12)"
-    };
-  }
+      const tab2 = {
+        canvas: document.getElementById("canvasTab2"),
+        ctx: null, w: 800, h: 360,
+        mode: "dec", // "dec" | "full"
+        running: false,
+        speed: 1,
+        progress: 0, // 0 .. 1
 
-  function roundRect(ctx, x, y, w, h, r) {
-    const rad = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + rad, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rad);
-    ctx.arcTo(x + w, y + h, x, y + h, rad);
-    ctx.arcTo(x, y + h, x, y, rad);
-    ctx.arcTo(x, y, x + w, y, rad);
-    ctx.closePath();
-  }
+        reset() {
+          this.progress = 0;
+          this.running = false;
+          this.updateNarration();
+        },
 
-  const tab2 = {
-    canvas: document.getElementById("canvasTab2"),
-    ctx: null, w: 800, h: 360,
-    mode: "dec", // "dec" | "full"
-    running: false,
-    speed: 1,
-    progress: 0, // 0 .. 1
+        update(dt) {
+          if (!this.running) return;
+          const speed = (this.mode === "dec" ? 0.19 : 0.14) * this.speed;
+          this.progress = Math.min(1, this.progress + dt * speed);
+          if (this.progress >= 1) this.running = false;
+          this.updateNarration();
+        },
 
-    reset() {
-      this.progress = 0;
-      this.running = false;
-      this.updateNarration();
-    },
+        updateNarration() {
+          const el = document.getElementById("t2Narration");
+          const p = this.progress;
+          if (this.mode === "dec") {
+            if (p === 0) {
+              el.innerHTML = `<strong>Mode Dekripsi (Sesuai Soal):</strong> Ciphertext <strong>c = ${state.c}</strong> siap dikirim dari pelabuhan asal menuju penerima. Klik <strong>Play Simulasi</strong>.`;
+            } else if (p < 0.48) {
+              el.innerHTML = `<strong>1. Pengiriman di Jalur Publik:</strong> Peti terkunci berisi ciphertext <strong>c = ${state.c}</strong> melintasi jaringan publik. Penyadap hanya melihat angka <strong>${state.c}</strong> yang tidak bisa dibaca tanpa kunci privat!`;
+            } else if (p < 0.82) {
+              el.innerHTML = `<strong>2. Proses Dekripsi di Penerima:</strong> Penerima memasukkan <strong>Kunci Privat (d=${state.d}, n=${state.n})</strong> untuk menghitung <code>m = ${state.c}^${state.d} mod ${state.n}</code>.`;
+            } else {
+              el.innerHTML = `<strong>3. Gembok Terbuka!</strong> Ciphertext <strong>c = ${state.c}</strong> berhasil diubah kembali menjadi Plaintext asli <strong>m = ${state.m}</strong>.`;
+            }
+          } else {
+            if (p === 0) {
+              el.innerHTML = `<strong>Mode Uji Balik (Enkripsi → Dekripsi):</strong> Pengirim memiliki pesan asli <strong>m = ${state.m}</strong> dan Gembok Publik penerima <strong>(e=${state.e}, n=${state.n})</strong>.`;
+            } else if (p < 0.28) {
+              el.innerHTML = `<strong>1. Penguncian (Enkripsi):</strong> Pengirim mengunci <strong>m = ${state.m}</strong> dengan Gembok Publik: <code>c = ${state.m}^${state.e} mod ${state.n} = ${state.c}</code>.`;
+            } else if (p < 0.68) {
+              el.innerHTML = `<strong>2. Melintasi Penyadap di Jaringan Publik:</strong> Penyadap mencegat paket, tetapi ia hanya melihat <strong>c = ${state.c}</strong>. Gembok publik tidak bisa dipakai untuk membuka kunci!`;
+            } else if (p < 0.90) {
+              el.innerHTML = `<strong>3. Pembukaan (Dekripsi):</strong> Penerima memakai <strong>Kunci Privat (d=${state.d}, n=${state.n})</strong> untuk menghitung <code>${state.c}^${state.d} mod ${state.n}</code>.`;
+            } else {
+              el.innerHTML = `<strong>4. Uji Balik Terbukti!</strong> Pesan kembali utuh menjadi <strong>m = ${state.m}</strong>. Enkripsi dan dekripsi RSA saling membalikkan dengan sempurna.`;
+            }
+          }
+        },
 
-    update(dt) {
-      if (!this.running) return;
-      const speed = (this.mode === "dec" ? 0.19 : 0.14) * this.speed;
-      this.progress = Math.min(1, this.progress + dt * speed);
-      if (this.progress >= 1) this.running = false;
-      this.updateNarration();
-    },
+        draw() {
+          const ctx = this.ctx;
+          if (!ctx) return;
+          const th = getTheme();
+          ctx.clearRect(0, 0, this.w, this.h);
+          ctx.fillStyle = th.bg;
+          ctx.fillRect(0, 0, this.w, this.h);
 
-    updateNarration() {
-      const el = document.getElementById("t2Narration");
-      const p = this.progress;
-      if (this.mode === "dec") {
-        if (p === 0) {
-          el.innerHTML = `<strong>Mode Dekripsi (Sesuai Soal):</strong> Ciphertext <strong>c = ${state.c}</strong> siap dikirim dari pelabuhan asal menuju penerima. Klik <strong>Play Simulasi</strong>.`;
-        } else if (p < 0.48) {
-          el.innerHTML = `<strong>1. Pengiriman di Jalur Publik:</strong> Peti terkunci berisi ciphertext <strong>c = ${state.c}</strong> melintasi jaringan publik. Penyadap hanya melihat angka <strong>${state.c}</strong> yang tidak bisa dibaca tanpa kunci privat!`;
-        } else if (p < 0.82) {
-          el.innerHTML = `<strong>2. Proses Dekripsi di Penerima:</strong> Penerima memasukkan <strong>Kunci Privat (d=${state.d}, n=${state.n})</strong> untuk menghitung <code>m = ${state.c}^${state.d} mod ${state.n}</code>.`;
-        } else {
-          el.innerHTML = `<strong>3. Gembok Terbuka!</strong> Ciphertext <strong>c = ${state.c}</strong> berhasil diubah kembali menjadi Plaintext asli <strong>m = ${state.m}</strong>.`;
+          const senderX = this.w * 0.14;
+          const spyX = this.w * 0.50;
+          const recvX = this.w * 0.86;
+          const laneY = 175;
+
+          // Public channel line
+          ctx.strokeStyle = th.border;
+          ctx.lineWidth = 5;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.moveTo(senderX + 68, laneY);
+          ctx.lineTo(recvX - 68, laneY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = th.muted;
+          ctx.font = "700 11.5px 'Segoe UI', system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("🌊 Jalur Jaringan Publik (Rawan Penyadapan)", spyX, laneY - 22);
+
+          // Sender Node
+          this.drawBox(ctx, senderX, laneY, 134, 96, "🚢", "Pengirim", `Gembok Publik (${state.e}, ${state.n})`, th.blue, th);
+
+          // Receiver Node
+          this.drawBox(ctx, recvX, laneY, 134, 96, "🏢", "Penerima", `Kunci Privat (${state.d}, ${state.n})`, th.green, th);
+
+          // Eavesdropper Node (below center)
+          const spyY = 292;
+          ctx.strokeStyle = th.red;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(spyX, laneY + 8);
+          ctx.lineTo(spyX, spyY - 38);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          this.drawBox(ctx, spyX, spyY, 176, 74, "🕵️", "Penyadap (Eve)", "Tidak punya kunci privat d", th.red, th);
+
+          // Compute packet state & position
+          const p = this.progress;
+          let pktX = senderX;
+          let pktY = laneY;
+          let locked = true;
+          let pktText = `c = ${state.c}`;
+          let pktColor = th.amber;
+          let statusBadge = "";
+          let spyAlert = false;
+
+          if (this.mode === "dec") {
+            if (p < 0.55) {
+              const f = p / 0.55;
+              pktX = (senderX + 68) + f * ((recvX - 68) - (senderX + 68));
+              locked = true;
+              pktText = `🔒 c = ${state.c}`;
+              pktColor = th.amber;
+              if (f > 0.3 && f < 0.72) spyAlert = true;
+            } else if (p < 0.85) {
+              pktX = recvX;
+              pktY = laneY - 76;
+              locked = true;
+              pktText = `🔑 ${state.c}^${state.d} mod ${state.n}`;
+              pktColor = th.blue;
+              statusBadge = "Membuka dengan Kunci Privat...";
+            } else {
+              pktX = recvX;
+              pktY = laneY - 76;
+              locked = false;
+              pktText = `🔓 m = ${state.m}`;
+              pktColor = th.green;
+              statusBadge = "✅ Dekripsi Berhasil!";
+            }
+          } else {
+            if (p < 0.26) {
+              pktX = senderX;
+              pktY = laneY - 76;
+              locked = p > 0.14;
+              pktText = locked ? `🔒 c = ${state.c}` : `📄 m = ${state.m}`;
+              pktColor = locked ? th.amber : th.blue;
+              statusBadge = `Enkripsi: ${state.m}^${state.e} mod ${state.n} = ${state.c}`;
+            } else if (p < 0.68) {
+              const f = (p - 0.26) / 0.42;
+              pktX = (senderX + 68) + f * ((recvX - 68) - (senderX + 68));
+              locked = true;
+              pktText = `🔒 c = ${state.c}`;
+              pktColor = th.amber;
+              if (f > 0.28 && f < 0.72) spyAlert = true;
+            } else if (p < 0.90) {
+              pktX = recvX;
+              pktY = laneY - 76;
+              locked = true;
+              pktText = `🔑 ${state.c}^${state.d} mod ${state.n}`;
+              pktColor = th.blue;
+              statusBadge = "Membuka dengan Kunci Privat...";
+            } else {
+              pktX = recvX;
+              pktY = laneY - 76;
+              locked = false;
+              pktText = `🔓 m = ${state.m}`;
+              pktColor = th.green;
+              statusBadge = "✅ Pesan Kembali Utuh (m = " + state.m + ")!";
+            }
+          }
+
+          // Draw moving packet pill
+          ctx.font = "800 13px ui-monospace, monospace";
+          const pw = Math.max(106, ctx.measureText(pktText).width + 26);
+          ctx.fillStyle = pktColor;
+          roundRect(ctx, pktX - pw / 2, pktY - 19, pw, 38, 10);
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.textAlign = "center";
+          ctx.fillText(pktText, pktX, pktY + 5);
+
+          if (statusBadge) {
+            ctx.fillStyle = th.text;
+            ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
+            ctx.fillText(statusBadge, pktX, pktY - 28);
+          }
+
+          // Spy speech bubble when packet passes
+          if (spyAlert) {
+            const bx = spyX + 105;
+            const by = spyY - 56;
+            ctx.fillStyle = th.redSoft;
+            roundRect(ctx, bx, by, 185, 42, 8);
+            ctx.fill();
+            ctx.strokeStyle = th.red;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = th.red;
+            ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(`"Cuma lihat c = ${state.c}!"`, bx + 92, by + 17);
+            ctx.fillText("Terkunci, tak bisa dibuka!", bx + 92, by + 33);
+          }
+        },
+
+        drawBox(ctx, cx, cy, w, h, icon, title, sub, color, th) {
+          ctx.fillStyle = th.subtle;
+          roundRect(ctx, cx - w / 2, cy - h / 2, w, h, 12);
+          ctx.fill();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.font = "22px 'Segoe UI Emoji', sans-serif";
+          ctx.fillText(icon, cx, cy - 12);
+          ctx.fillStyle = th.text;
+          ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
+          ctx.fillText(title, cx, cy + 12);
+          ctx.fillStyle = th.muted;
+          ctx.font = "600 10.5px ui-monospace, monospace";
+          ctx.fillText(sub, cx, cy + 29);
         }
-      } else {
-        if (p === 0) {
-          el.innerHTML = `<strong>Mode Uji Balik (Enkripsi → Dekripsi):</strong> Pengirim memiliki pesan asli <strong>m = ${state.m}</strong> dan Gembok Publik penerima <strong>(e=${state.e}, n=${state.n})</strong>.`;
-        } else if (p < 0.28) {
-          el.innerHTML = `<strong>1. Penguncian (Enkripsi):</strong> Pengirim mengunci <strong>m = ${state.m}</strong> dengan Gembok Publik: <code>c = ${state.m}^${state.e} mod ${state.n} = ${state.c}</code>.`;
-        } else if (p < 0.68) {
-          el.innerHTML = `<strong>2. Melintasi Penyadap di Jaringan Publik:</strong> Penyadap mencegat paket, tetapi ia hanya melihat <strong>c = ${state.c}</strong>. Gembok publik tidak bisa dipakai untuk membuka kunci!`;
-        } else if (p < 0.90) {
-          el.innerHTML = `<strong>3. Pembukaan (Dekripsi):</strong> Penerima memakai <strong>Kunci Privat (d=${state.d}, n=${state.n})</strong> untuk menghitung <code>${state.c}^${state.d} mod ${state.n}</code>.`;
-        } else {
-          el.innerHTML = `<strong>4. Uji Balik Terbukti!</strong> Pesan kembali utuh menjadi <strong>m = ${state.m}</strong>. Enkripsi dan dekripsi RSA saling membalikkan dengan sempurna.`;
+      };
+
+      document.getElementById("t2ModeDec").addEventListener("click", (e) => {
+        tab2.mode = "dec";
+        e.target.classList.add("active");
+        document.getElementById("t2ModeFull").classList.remove("active");
+        tab2.reset();
+      });
+      document.getElementById("t2ModeFull").addEventListener("click", (e) => {
+        tab2.mode = "full";
+        e.target.classList.add("active");
+        document.getElementById("t2ModeDec").classList.remove("active");
+        tab2.reset();
+      });
+      document.getElementById("t2PlayBtn").addEventListener("click", () => {
+        if (tab2.progress >= 1) tab2.progress = 0;
+        tab2.running = true;
+      });
+      document.getElementById("t2PauseBtn").addEventListener("click", () => { tab2.running = false; });
+      document.getElementById("t2ResetBtn").addEventListener("click", () => { tab2.reset(); });
+      document.querySelectorAll(".t2-speed").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".t2-speed").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          tab2.speed = parseFloat(btn.dataset.speed);
+        });
+      });
+
+      // =========================================================
+      // 4. TAB 3: SQUARE-AND-MULTIPLY ENGINE
+      // =========================================================
+      const sm = {
+        currentStep: 0,
+        autoTimer: null,
+
+        stopAuto() {
+          if (this.autoTimer) {
+            clearInterval(this.autoTimer);
+            this.autoTimer = null;
+            document.getElementById("smAutoBtn").textContent = "▶ Putar Otomatis";
+          }
         }
-      }
-    },
+      };
 
-    draw() {
-      const ctx = this.ctx;
-      if (!ctx) return;
-      const th = getTheme();
-      ctx.clearRect(0, 0, this.w, this.h);
-      ctx.fillStyle = th.bg;
-      ctx.fillRect(0, 0, this.w, this.h);
+      function renderSquareAndMultiply() {
+        document.getElementById("smTitle").textContent = `Target Dekripsi: m = ${state.c}^${state.d} mod ${state.n}`;
+        const binStr = state.d.toString(2);
+        const activePows = state.bits.filter(b => b.bit === 1).map(b => b.power);
+        document.getElementById("smBinSummary").textContent =
+          `d = ${state.d} = ${binStr}₂ = ${activePows.join(" + ")}`;
 
-      const senderX = this.w * 0.14;
-      const spyX = this.w * 0.50;
-      const recvX = this.w * 0.86;
-      const laneY = 175;
-
-      // Public channel line
-      ctx.strokeStyle = th.border;
-      ctx.lineWidth = 5;
-      ctx.setLineDash([10, 8]);
-      ctx.beginPath();
-      ctx.moveTo(senderX + 68, laneY);
-      ctx.lineTo(recvX - 68, laneY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = th.muted;
-      ctx.font = "700 11.5px 'Segoe UI', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("🌊 Jalur Jaringan Publik (Rawan Penyadapan)", spyX, laneY - 22);
-
-      // Sender Node
-      this.drawBox(ctx, senderX, laneY, 134, 96, "🚢", "Pengirim", `Gembok Publik (${state.e}, ${state.n})`, th.blue, th);
-
-      // Receiver Node
-      this.drawBox(ctx, recvX, laneY, 134, 96, "🏢", "Penerima", `Kunci Privat (${state.d}, ${state.n})`, th.green, th);
-
-      // Eavesdropper Node (below center)
-      const spyY = 292;
-      ctx.strokeStyle = th.red;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(spyX, laneY + 8);
-      ctx.lineTo(spyX, spyY - 38);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      this.drawBox(ctx, spyX, spyY, 176, 74, "🕵️", "Penyadap (Eve)", "Tidak punya kunci privat d", th.red, th);
-
-      // Compute packet state & position
-      const p = this.progress;
-      let pktX = senderX;
-      let pktY = laneY;
-      let locked = true;
-      let pktText = `c = ${state.c}`;
-      let pktColor = th.amber;
-      let statusBadge = "";
-      let spyAlert = false;
-
-      if (this.mode === "dec") {
-        if (p < 0.55) {
-          const f = p / 0.55;
-          pktX = (senderX + 68) + f * ((recvX - 68) - (senderX + 68));
-          locked = true;
-          pktText = `🔒 c = ${state.c}`;
-          pktColor = th.amber;
-          if (f > 0.3 && f < 0.72) spyAlert = true;
-        } else if (p < 0.85) {
-          pktX = recvX;
-          pktY = laneY - 76;
-          locked = true;
-          pktText = `🔑 ${state.c}^${state.d} mod ${state.n}`;
-          pktColor = th.blue;
-          statusBadge = "Membuka dengan Kunci Privat...";
-        } else {
-          pktX = recvX;
-          pktY = laneY - 76;
-          locked = false;
-          pktText = `🔓 m = ${state.m}`;
-          pktColor = th.green;
-          statusBadge = "✅ Dekripsi Berhasil!";
-        }
-      } else {
-        if (p < 0.26) {
-          pktX = senderX;
-          pktY = laneY - 76;
-          locked = p > 0.14;
-          pktText = locked ? `🔒 c = ${state.c}` : `📄 m = ${state.m}`;
-          pktColor = locked ? th.amber : th.blue;
-          statusBadge = `Enkripsi: ${state.m}^${state.e} mod ${state.n} = ${state.c}`;
-        } else if (p < 0.68) {
-          const f = (p - 0.26) / 0.42;
-          pktX = (senderX + 68) + f * ((recvX - 68) - (senderX + 68));
-          locked = true;
-          pktText = `🔒 c = ${state.c}`;
-          pktColor = th.amber;
-          if (f > 0.28 && f < 0.72) spyAlert = true;
-        } else if (p < 0.90) {
-          pktX = recvX;
-          pktY = laneY - 76;
-          locked = true;
-          pktText = `🔑 ${state.c}^${state.d} mod ${state.n}`;
-          pktColor = th.blue;
-          statusBadge = "Membuka dengan Kunci Privat...";
-        } else {
-          pktX = recvX;
-          pktY = laneY - 76;
-          locked = false;
-          pktText = `🔓 m = ${state.m}`;
-          pktColor = th.green;
-          statusBadge = "✅ Pesan Kembali Utuh (m = " + state.m + ")!";
-        }
-      }
-
-      // Draw moving packet pill
-      ctx.font = "800 13px ui-monospace, monospace";
-      const pw = Math.max(106, ctx.measureText(pktText).width + 26);
-      ctx.fillStyle = pktColor;
-      roundRect(ctx, pktX - pw / 2, pktY - 19, pw, 38, 10);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.textAlign = "center";
-      ctx.fillText(pktText, pktX, pktY + 5);
-
-      if (statusBadge) {
-        ctx.fillStyle = th.text;
-        ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
-        ctx.fillText(statusBadge, pktX, pktY - 28);
-      }
-
-      // Spy speech bubble when packet passes
-      if (spyAlert) {
-        const bx = spyX + 105;
-        const by = spyY - 56;
-        ctx.fillStyle = th.redSoft;
-        roundRect(ctx, bx, by, 185, 42, 8);
-        ctx.fill();
-        ctx.strokeStyle = th.red;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.fillStyle = th.red;
-        ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`"Cuma lihat c = ${state.c}!"`, bx + 92, by + 17);
-        ctx.fillText("Terkunci, tak bisa dibuka!", bx + 92, by + 33);
-      }
-    },
-
-    drawBox(ctx, cx, cy, w, h, icon, title, sub, color, th) {
-      ctx.fillStyle = th.subtle;
-      roundRect(ctx, cx - w / 2, cy - h / 2, w, h, 12);
-      ctx.fill();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.font = "22px 'Segoe UI Emoji', sans-serif";
-      ctx.fillText(icon, cx, cy - 12);
-      ctx.fillStyle = th.text;
-      ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillText(title, cx, cy + 12);
-      ctx.fillStyle = th.muted;
-      ctx.font = "600 10.5px ui-monospace, monospace";
-      ctx.fillText(sub, cx, cy + 29);
-    }
-  };
-
-  document.getElementById("t2ModeDec").addEventListener("click", (e) => {
-    tab2.mode = "dec";
-    e.target.classList.add("active");
-    document.getElementById("t2ModeFull").classList.remove("active");
-    tab2.reset();
-  });
-  document.getElementById("t2ModeFull").addEventListener("click", (e) => {
-    tab2.mode = "full";
-    e.target.classList.add("active");
-    document.getElementById("t2ModeDec").classList.remove("active");
-    tab2.reset();
-  });
-  document.getElementById("t2PlayBtn").addEventListener("click", () => {
-    if (tab2.progress >= 1) tab2.progress = 0;
-    tab2.running = true;
-  });
-  document.getElementById("t2PauseBtn").addEventListener("click", () => { tab2.running = false; });
-  document.getElementById("t2ResetBtn").addEventListener("click", () => { tab2.reset(); });
-  document.querySelectorAll(".t2-speed").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".t2-speed").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      tab2.speed = parseFloat(btn.dataset.speed);
-    });
-  });
-
-  // =========================================================
-  // 4. TAB 3: SQUARE-AND-MULTIPLY ENGINE
-  // =========================================================
-  const sm = {
-    currentStep: 0,
-    autoTimer: null,
-
-    stopAuto() {
-      if (this.autoTimer) {
-        clearInterval(this.autoTimer);
-        this.autoTimer = null;
-        document.getElementById("smAutoBtn").textContent = "▶ Putar Otomatis";
-      }
-    }
-  };
-
-  function renderSquareAndMultiply() {
-    document.getElementById("smTitle").textContent = `Target Dekripsi: m = ${state.c}^${state.d} mod ${state.n}`;
-    const binStr = state.d.toString(2);
-    const activePows = state.bits.filter(b => b.bit === 1).map(b => b.power);
-    document.getElementById("smBinSummary").textContent =
-      `d = ${state.d} = ${binStr}₂ = ${activePows.join(" + ")}`;
-
-    // Binary boxes
-    const binRow = document.getElementById("binaryRow");
-    binRow.innerHTML = "";
-    state.bits.forEach(b => {
-      const div = document.createElement("div");
-      div.className = "bit-box" + (b.bit === 1 ? " bit-on" : "");
-      div.innerHTML = `
+        // Binary boxes
+        const binRow = document.getElementById("binaryRow");
+        binRow.innerHTML = "";
+        state.bits.forEach(b => {
+          const div = document.createElement("div");
+          div.className = "bit-box" + (b.bit === 1 ? " bit-on" : "");
+          div.innerHTML = `
         <div class="bit-val">${b.bit}</div>
         <div class="bit-pow">2^${Math.round(Math.log2(b.power))} = ${b.power}</div>
         <div class="bit-pow">${b.bit === 1 ? "✓ Dipakai" : "✕ Lewati"}</div>
       `;
-      binRow.appendChild(div);
-    });
+          binRow.appendChild(div);
+        });
 
-    const stageAEl = document.getElementById("smStageA");
-    const stageBEl = document.getElementById("smStageB");
-    stageAEl.innerHTML = "";
-    stageBEl.innerHTML = "";
+        const stageAEl = document.getElementById("smStageA");
+        const stageBEl = document.getElementById("smStageB");
+        stageAEl.innerHTML = "";
+        stageBEl.innerHTML = "";
 
-    state.smSteps.forEach((step, idx) => {
-      const card = document.createElement("div");
-      card.className = "sm-card";
-      if (idx < sm.currentStep) card.classList.add("done");
-      if (idx === sm.currentStep) card.classList.add("current");
-      card.textContent = `${idx + 1}. ${step.eq}`;
-      card.addEventListener("click", () => {
+        state.smSteps.forEach((step, idx) => {
+          const card = document.createElement("div");
+          card.className = "sm-card";
+          if (idx < sm.currentStep) card.classList.add("done");
+          if (idx === sm.currentStep) card.classList.add("current");
+          card.textContent = `${idx + 1}. ${step.eq}`;
+          card.addEventListener("click", () => {
+            sm.stopAuto();
+            sm.currentStep = idx;
+            renderSquareAndMultiply();
+          });
+          if (step.stage === "A") stageAEl.appendChild(card);
+          else stageBEl.appendChild(card);
+        });
+
+        const total = state.smSteps.length;
+        document.getElementById("smCounter").textContent = `Langkah ${sm.currentStep + 1} / ${total}`;
+        document.getElementById("smPrevBtn").disabled = sm.currentStep <= 0;
+        document.getElementById("smNextBtn").disabled = sm.currentStep >= total - 1;
+
+        const cur = state.smSteps[sm.currentStep];
+        if (cur) {
+          document.getElementById("smExplainTitle").textContent =
+            `💡 Penjelasan Langkah ${sm.currentStep + 1} (${cur.stage === "A" ? "Tahap Squaring" : "Tahap Multiplying"})`;
+          document.getElementById("smExplainText").textContent = cur.detail;
+        }
+      }
+
+      document.getElementById("smPrevBtn").addEventListener("click", () => {
         sm.stopAuto();
-        sm.currentStep = idx;
+        if (sm.currentStep > 0) { sm.currentStep--; renderSquareAndMultiply(); }
+      });
+      document.getElementById("smNextBtn").addEventListener("click", () => {
+        sm.stopAuto();
+        if (sm.currentStep < state.smSteps.length - 1) { sm.currentStep++; renderSquareAndMultiply(); }
+      });
+      document.getElementById("smResetBtn").addEventListener("click", () => {
+        sm.stopAuto();
+        sm.currentStep = 0;
         renderSquareAndMultiply();
       });
-      if (step.stage === "A") stageAEl.appendChild(card);
-      else stageBEl.appendChild(card);
-    });
-
-    const total = state.smSteps.length;
-    document.getElementById("smCounter").textContent = `Langkah ${sm.currentStep + 1} / ${total}`;
-    document.getElementById("smPrevBtn").disabled = sm.currentStep <= 0;
-    document.getElementById("smNextBtn").disabled = sm.currentStep >= total - 1;
-
-    const cur = state.smSteps[sm.currentStep];
-    if (cur) {
-      document.getElementById("smExplainTitle").textContent =
-        `💡 Penjelasan Langkah ${sm.currentStep + 1} (${cur.stage === "A" ? "Tahap Squaring" : "Tahap Multiplying"})`;
-      document.getElementById("smExplainText").textContent = cur.detail;
-    }
-  }
-
-  document.getElementById("smPrevBtn").addEventListener("click", () => {
-    sm.stopAuto();
-    if (sm.currentStep > 0) { sm.currentStep--; renderSquareAndMultiply(); }
-  });
-  document.getElementById("smNextBtn").addEventListener("click", () => {
-    sm.stopAuto();
-    if (sm.currentStep < state.smSteps.length - 1) { sm.currentStep++; renderSquareAndMultiply(); }
-  });
-  document.getElementById("smResetBtn").addEventListener("click", () => {
-    sm.stopAuto();
-    sm.currentStep = 0;
-    renderSquareAndMultiply();
-  });
-  document.getElementById("smAutoBtn").addEventListener("click", () => {
-    if (sm.autoTimer) {
-      sm.stopAuto();
-      return;
-    }
-    if (sm.currentStep >= state.smSteps.length - 1) sm.currentStep = 0;
-    renderSquareAndMultiply();
-    document.getElementById("smAutoBtn").textContent = "⏸ Hentikan";
-    sm.autoTimer = setInterval(() => {
-      if (sm.currentStep < state.smSteps.length - 1) {
-        sm.currentStep++;
+      document.getElementById("smAutoBtn").addEventListener("click", () => {
+        if (sm.autoTimer) {
+          sm.stopAuto();
+          return;
+        }
+        if (sm.currentStep >= state.smSteps.length - 1) sm.currentStep = 0;
         renderSquareAndMultiply();
-      } else {
-        sm.stopAuto();
+        document.getElementById("smAutoBtn").textContent = "⏸ Hentikan";
+        sm.autoTimer = setInterval(() => {
+          if (sm.currentStep < state.smSteps.length - 1) {
+            sm.currentStep++;
+            renderSquareAndMultiply();
+          } else {
+            sm.stopAuto();
+          }
+        }, 1100);
+      });
+
+      // =========================================================
+      // 5. EVENTS, TABS, RESIZE & LOOP
+      // =========================================================
+      ["inP", "inQ", "inE", "inC"].forEach(id => {
+        document.getElementById(id).addEventListener("input", validateAndCompute);
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        document.getElementById("inP").value = DEFAULTS.p;
+        document.getElementById("inQ").value = DEFAULTS.q;
+        document.getElementById("inE").value = DEFAULTS.e;
+        document.getElementById("inC").value = DEFAULTS.c;
+        validateAndCompute();
+      });
+
+      document.getElementById("themeBtn").addEventListener("click", (e) => {
+        const html = document.documentElement;
+        const isDark = html.getAttribute("data-theme") === "dark";
+        html.setAttribute("data-theme", isDark ? "light" : "dark");
+        e.target.textContent = isDark ? "🌙 Mode Gelap" : "☀️ Mode Terang";
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          activeTab = btn.dataset.tab;
+          document.getElementById(activeTab).classList.add("active");
+          resizeCanvas2();
+        });
+      });
+
+      function resizeCanvas2() {
+        if (activeTab !== "tab2") return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = tab2.canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(320, Math.floor(rect.width));
+        const h = 360;
+        tab2.canvas.width = Math.floor(w * dpr);
+        tab2.canvas.height = Math.floor(h * dpr);
+        tab2.canvas.style.height = h + "px";
+        const ctx = tab2.canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        tab2.ctx = ctx;
+        tab2.w = w;
+        tab2.h = h;
       }
-    }, 1100);
-  });
 
-  // =========================================================
-  // 5. EVENTS, TABS, RESIZE & LOOP
-  // =========================================================
-  ["inP", "inQ", "inE", "inC"].forEach(id => {
-    document.getElementById(id).addEventListener("input", validateAndCompute);
-  });
+      window.addEventListener("resize", resizeCanvas2);
 
-  document.getElementById("resetBtn").addEventListener("click", () => {
-    document.getElementById("inP").value = DEFAULTS.p;
-    document.getElementById("inQ").value = DEFAULTS.q;
-    document.getElementById("inE").value = DEFAULTS.e;
-    document.getElementById("inC").value = DEFAULTS.c;
-    validateAndCompute();
-  });
-
-  document.getElementById("themeBtn").addEventListener("click", (e) => {
-    const html = document.documentElement;
-    const isDark = html.getAttribute("data-theme") === "dark";
-    html.setAttribute("data-theme", isDark ? "light" : "dark");
-    e.target.textContent = isDark ? "🌙 Mode Gelap" : "☀️ Mode Terang";
-  });
-
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      activeTab = btn.dataset.tab;
-      document.getElementById(activeTab).classList.add("active");
-      resizeCanvas2();
-    });
-  });
-
-  function resizeCanvas2() {
-    if (activeTab !== "tab2") return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = tab2.canvas.parentElement.getBoundingClientRect();
-    const w = Math.max(320, Math.floor(rect.width));
-    const h = 360;
-    tab2.canvas.width = Math.floor(w * dpr);
-    tab2.canvas.height = Math.floor(h * dpr);
-    tab2.canvas.style.height = h + "px";
-    const ctx = tab2.canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    tab2.ctx = ctx;
-    tab2.w = w;
-    tab2.h = h;
-  }
-
-  window.addEventListener("resize", resizeCanvas2);
-
-  let lastTs = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastTs) / 1000);
-    lastTs = now;
-    if (activeTab === "tab2") {
-      tab2.update(dt);
-      tab2.draw();
-    }
-    requestAnimationFrame(loop);
-  }
-
-  document.querySelectorAll(".nav-pill").forEach(btn => {
-    btn.addEventListener("click", () => {
-      switchPageView(btn.dataset.view);
-    });
-  });
-
-  document.getElementById("backToSimBtn").addEventListener("click", () => {
-    switchPageView("viewSimulasi");
-  });
-
-  function switchPageView(viewId) {
-    document.querySelectorAll(".nav-pill").forEach(b => {
-      b.classList.toggle("active", b.dataset.view === viewId);
-    });
-    document.querySelectorAll(".page-view").forEach(v => {
-      v.classList.toggle("active", v.id === viewId);
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (viewId === "viewSimulasi") {
-      setTimeout(resizeCanvas2, 30);
-    }
-  }
-
-  // Glossary Search
-  (function initGlosSearch() {
-    const inp = document.getElementById("glosSearchInput");
-    const clr = document.getElementById("glosClearBtn");
-    const cnt = document.getElementById("glosCount");
-    const emp = document.getElementById("glosEmpty");
-    const rows = Array.from(document.querySelectorAll("#glosTable tbody tr"));
-    if (!inp || !rows.length) return;
-    function filter() {
-      const q = inp.value.trim().toLowerCase();
-      let shown = 0;
-      rows.forEach(tr => {
-        const match = !q || tr.textContent.toLowerCase().includes(q);
-        tr.style.display = match ? "" : "none";
-        if (match) shown++;
-      });
-      cnt.textContent = `Menampilkan ${shown} / ${rows.length} istilah`;
-      emp.style.display = shown === 0 ? "block" : "none";
-    }
-    inp.addEventListener("input", filter);
-    clr.addEventListener("click", () => { inp.value = ""; filter(); inp.focus(); });
-    filter();
-  })();
-
-  // Mobile Portrait-First Enhancements (Accordion, Scrollable Viewport + Zoom, Table Wrap, Floating Back)
-  (function initMobileUX() {
-    const ctrl = document.querySelector(".control-card");
-    if (ctrl) {
-      ctrl.classList.add("mobile-collapsed");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "mobile-param-toggle";
-      btn.innerHTML = `<span>⚙️ Atur Parameter RSA (p, q, e, c)</span><span id="paramAccState">Buka ▼</span>`;
-      btn.addEventListener("click", () => {
-        const collapsed = ctrl.classList.toggle("mobile-collapsed");
-        document.getElementById("paramAccState").textContent = collapsed ? "Buka ▼" : "Tutup ▲";
-      });
-      ctrl.insertBefore(btn, ctrl.firstChild);
-    }
-
-    document.querySelectorAll(".canvas-box").forEach(box => {
-      const parent = box.parentElement;
-      const bar = document.createElement("div");
-      bar.className = "mobile-zoom-bar";
-      bar.innerHTML = `<span>← Geser diagram ke samping →</span><div class="mz-btns"><button type="button" class="mz-100 active">Zoom 100%</button><button type="button" class="mz-fit">Fit Layar</button></div>`;
-      const vp = document.createElement("div");
-      vp.className = "diagram-viewport";
-      const inner = document.createElement("div");
-      inner.className = "diagram-inner";
-      parent.insertBefore(bar, box);
-      parent.insertBefore(vp, box);
-      inner.appendChild(box);
-      vp.appendChild(inner);
-
-      const b100 = bar.querySelector(".mz-100");
-      const bFit = bar.querySelector(".mz-fit");
-      b100.addEventListener("click", () => {
-        vp.classList.remove("fit-mode");
-        b100.classList.add("active");
-        bFit.classList.remove("active");
-        resizeCanvas2();
-      });
-      bFit.addEventListener("click", () => {
-        vp.classList.add("fit-mode");
-        bFit.classList.add("active");
-        b100.classList.remove("active");
-        resizeCanvas2();
-      });
-    });
-
-    document.querySelectorAll("table").forEach(tbl => {
-      if (tbl.parentElement && !tbl.parentElement.classList.contains("table-wrap") && !tbl.parentElement.classList.contains("table-scroll-wrap")) {
-        const w = document.createElement("div");
-        w.className = "table-scroll-wrap";
-        tbl.parentElement.insertBefore(w, tbl);
-        w.appendChild(tbl);
+      let lastTs = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        if (activeTab === "tab2") {
+          tab2.update(dt);
+          tab2.draw();
+        }
+        requestAnimationFrame(loop);
       }
-    });
 
-    const fab = document.createElement("button");
-    fab.type = "button";
-    fab.className = "floating-back-sim";
-    fab.textContent = "↑ Ke Ilustrasi";
-    fab.addEventListener("click", () => {
-      const simView = document.getElementById("viewSimulasi");
-      if (simView && !simView.classList.contains("active")) {
+      document.querySelectorAll(".nav-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.view === "viewPanduan" && window.innerWidth > 768) {
+            if (!document.getElementById("viewSimulasi").classList.contains("active")) {
+              switchPageView("viewSimulasi");
+            }
+            startSpotlightTour();
+            return;
+          }
+          switchPageView(btn.dataset.view);
+        });
+      });
+
+      // === DESKTOP SPOTLIGHT TOUR ===
+      const TOUR_STEPS = [
+        {
+          selector: ".control-card",
+          title: "1. Panel Parameter RSA",
+          desc: "Ubah angka prima (p, q), kunci publik (e), atau ciphertext (c) untuk bereksperimen, atau klik 'Reset ke Nilai Soal' untuk kembali ke p=3, q=19, e=11, c=22."
+        },
+        {
+          selector: "#tab1 .search-grid",
+          onEnter: () => document.querySelector('.tab-btn[data-tab="tab1"]').click(),
+          title: "2. Pembuatan Kunci (p, q, n, z, d)",
+          desc: "Klik 'Animasi Cari k' untuk melihat pencarian kunci privat d = (1 + k·z) / e secara bertahap hingga ketemu bilangan bulat d = 23 di k = 7."
+        },
+        {
+          selector: "#tab2 .canvas-box",
+          onEnter: () => document.querySelector('.tab-btn[data-tab="tab2"]').click(),
+          title: "3. Simulasi Gembok Pelabuhan",
+          desc: "Amati perjalanan ciphertext c = 22 melewati penyadap di jalur publik hingga dibuka dengan kunci privat (23, 57) menjadi m = 34."
+        },
+        {
+          selector: "#tab3",
+          onEnter: () => document.querySelector('.tab-btn[data-tab="tab3"]').click(),
+          title: "4. Mesin Step-by-Step Square-and-Multiply",
+          desc: "Gunakan tombol Langkah Berikutnya / Putar Otomatis untuk melihat pemecahan pangkat biner 23 = 16+4+2+1 dan reduksi mod 57 di setiap langkah."
+        }
+      ];
+
+      const tourSpot = document.createElement("div");
+      tourSpot.className = "tour-spotlight";
+      const tourTip = document.createElement("div");
+      tourTip.className = "tour-tooltip";
+      tourTip.innerHTML = `
+        <div class="tour-head">
+          <span class="tour-title" id="tourTitle"></span>
+          <button type="button" class="tour-close" id="tourCloseBtn">× Tutup</button>
+        </div>
+        <div class="tour-body" id="tourDesc"></div>
+        <div class="tour-steps-dots" id="tourDots"></div>
+        <div class="tour-footer">
+          <button type="button" class="btn btn-sm" id="tourPrevBtn">← Sebelumnya</button>
+          <button type="button" class="btn btn-sm btn-primary" id="tourNextBtn">Lanjut →</button>
+        </div>
+      `;
+      document.body.appendChild(tourSpot);
+      document.body.appendChild(tourTip);
+
+      let tourIdx = 0;
+      let tourActive = false;
+
+      function positionTour() {
+        if (!tourActive) return;
+        if (window.innerWidth <= 768) { stopSpotlightTour(); return; }
+        const step = TOUR_STEPS[tourIdx];
+        const target = document.querySelector(step.selector);
+        if (!target) return;
+        const r = target.getBoundingClientRect();
+        const pad = 6;
+        tourSpot.style.top = Math.max(4, r.top - pad) + "px";
+        tourSpot.style.left = Math.max(4, r.left - pad) + "px";
+        tourSpot.style.width = Math.min(window.innerWidth - 8, r.width + pad * 2) + "px";
+        tourSpot.style.height = Math.min(window.innerHeight - 8, r.height + pad * 2) + "px";
+
+        const tipW = tourTip.offsetWidth || 360;
+        const tipH = tourTip.offsetHeight || 200;
+        let top = r.bottom + 14;
+        if (top + tipH > window.innerHeight - 12) top = Math.max(12, r.top - tipH - 14);
+        let left = r.left + (r.width - tipW) / 2;
+        left = Math.max(12, Math.min(window.innerWidth - tipW - 12, left));
+        tourTip.style.top = top + "px";
+        tourTip.style.left = left + "px";
+      }
+
+      function renderTourStep() {
+        const step = TOUR_STEPS[tourIdx];
+        if (step.onEnter) step.onEnter();
+        document.getElementById("tourTitle").textContent = step.title;
+        document.getElementById("tourDesc").textContent = step.desc;
+        const dots = document.getElementById("tourDots");
+        dots.innerHTML = "";
+        TOUR_STEPS.forEach((_, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "tour-step-dot" + (i === tourIdx ? " active" : "");
+          b.textContent = i + 1;
+          b.addEventListener("click", () => { tourIdx = i; renderTourStep(); });
+          dots.appendChild(b);
+        });
+        document.getElementById("tourPrevBtn").disabled = tourIdx === 0;
+        document.getElementById("tourNextBtn").textContent = tourIdx === TOUR_STEPS.length - 1 ? "✓ Selesai" : "Lanjut →";
+        const target = document.querySelector(step.selector);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(positionTour, 80);
+        setTimeout(positionTour, 320);
+      }
+
+      function startSpotlightTour() {
+        if (window.innerWidth <= 768) return;
+        tourIdx = 0;
+        tourActive = true;
+        tourSpot.classList.add("active");
+        tourTip.classList.add("active");
+        renderTourStep();
+      }
+
+      function stopSpotlightTour() {
+        tourActive = false;
+        tourSpot.classList.remove("active");
+        tourTip.classList.remove("active");
+      }
+
+      document.getElementById("tourCloseBtn").addEventListener("click", stopSpotlightTour);
+      document.getElementById("tourPrevBtn").addEventListener("click", () => {
+        if (tourIdx > 0) { tourIdx--; renderTourStep(); }
+      });
+      document.getElementById("tourNextBtn").addEventListener("click", () => {
+        if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); }
+        else stopSpotlightTour();
+      });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && tourActive) stopSpotlightTour(); });
+      window.addEventListener("scroll", positionTour, { passive: true });
+      window.addEventListener("resize", () => {
+        if (tourActive && window.innerWidth <= 768) stopSpotlightTour();
+        else positionTour();
+      });
+
+      document.getElementById("backToSimBtn").addEventListener("click", () => {
         switchPageView("viewSimulasi");
-      }
-      const target = document.querySelector(".tabs-card");
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      else window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-    document.body.appendChild(fab);
-    window.addEventListener("scroll", () => {
-      fab.classList.toggle("show", window.scrollY > 340);
-    }, { passive: true });
-  })();
+      });
 
-  // Init
-  validateAndCompute();
-  resizeCanvas2();
-  requestAnimationFrame(loop);
-})();
-</script>
+      function switchPageView(viewId) {
+        document.querySelectorAll(".nav-pill").forEach(b => {
+          b.classList.toggle("active", b.dataset.view === viewId);
+        });
+        document.querySelectorAll(".page-view").forEach(v => {
+          v.classList.toggle("active", v.id === viewId);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (viewId === "viewSimulasi") {
+          setTimeout(resizeCanvas2, 30);
+        }
+      }
+
+      // Glossary Search
+      (function initGlosSearch() {
+        const inp = document.getElementById("glosSearchInput");
+        const clr = document.getElementById("glosClearBtn");
+        const cnt = document.getElementById("glosCount");
+        const emp = document.getElementById("glosEmpty");
+        const rows = Array.from(document.querySelectorAll("#glosTable tbody tr"));
+        if (!inp || !rows.length) return;
+        function filter() {
+          const q = inp.value.trim().toLowerCase();
+          let shown = 0;
+          rows.forEach(tr => {
+            const match = !q || tr.textContent.toLowerCase().includes(q);
+            tr.style.display = match ? "" : "none";
+            if (match) shown++;
+          });
+          cnt.textContent = `Menampilkan ${shown} / ${rows.length} istilah`;
+          emp.style.display = shown === 0 ? "block" : "none";
+        }
+        inp.addEventListener("input", filter);
+        clr.addEventListener("click", () => { inp.value = ""; filter(); inp.focus(); });
+        filter();
+      })();
+
+      // Mobile Portrait-First Enhancements (Accordion, Scrollable Viewport + Zoom, Table Wrap, Floating Back)
+      (function initMobileUX() {
+        const ctrl = document.querySelector(".control-card");
+        if (ctrl) {
+          ctrl.classList.add("mobile-collapsed");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mobile-param-toggle";
+          btn.innerHTML = `<span>⚙️ Atur Parameter RSA (p, q, e, c)</span><span id="paramAccState">Buka ▼</span>`;
+          btn.addEventListener("click", () => {
+            const collapsed = ctrl.classList.toggle("mobile-collapsed");
+            document.getElementById("paramAccState").textContent = collapsed ? "Buka ▼" : "Tutup ▲";
+          });
+          ctrl.insertBefore(btn, ctrl.firstChild);
+        }
+
+        document.querySelectorAll(".canvas-box").forEach(box => {
+          const parent = box.parentElement;
+          const bar = document.createElement("div");
+          bar.className = "mobile-zoom-bar";
+          bar.innerHTML = `<span>← Geser diagram ke samping →</span><div class="mz-btns"><button type="button" class="mz-100 active">Zoom 100%</button><button type="button" class="mz-fit">Fit Layar</button></div>`;
+          const vp = document.createElement("div");
+          vp.className = "diagram-viewport";
+          const inner = document.createElement("div");
+          inner.className = "diagram-inner";
+          parent.insertBefore(bar, box);
+          parent.insertBefore(vp, box);
+          inner.appendChild(box);
+          vp.appendChild(inner);
+
+          const b100 = bar.querySelector(".mz-100");
+          const bFit = bar.querySelector(".mz-fit");
+          b100.addEventListener("click", () => {
+            vp.classList.remove("fit-mode");
+            b100.classList.add("active");
+            bFit.classList.remove("active");
+            resizeCanvas2();
+          });
+          bFit.addEventListener("click", () => {
+            vp.classList.add("fit-mode");
+            bFit.classList.add("active");
+            b100.classList.remove("active");
+            resizeCanvas2();
+          });
+        });
+
+        document.querySelectorAll("table").forEach(tbl => {
+          if (tbl.parentElement && !tbl.parentElement.classList.contains("table-wrap") && !tbl.parentElement.classList.contains("table-scroll-wrap")) {
+            const w = document.createElement("div");
+            w.className = "table-scroll-wrap";
+            tbl.parentElement.insertBefore(w, tbl);
+            w.appendChild(tbl);
+          }
+        });
+
+        const fab = document.createElement("button");
+        fab.type = "button";
+        fab.className = "floating-back-sim";
+        fab.textContent = "↑ Ke Ilustrasi";
+        fab.addEventListener("click", () => {
+          const simView = document.getElementById("viewSimulasi");
+          if (simView && !simView.classList.contains("active")) {
+            switchPageView("viewSimulasi");
+          }
+          const target = document.querySelector(".tabs-card");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          else window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        document.body.appendChild(fab);
+        window.addEventListener("scroll", () => {
+          fab.classList.toggle("show", window.scrollY > 340);
+        }, { passive: true });
+      })();
+
+      // Init
+      validateAndCompute();
+      resizeCanvas2();
+      requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
+
 </html>

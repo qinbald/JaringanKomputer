@@ -1,2123 +1,2822 @@
 <!DOCTYPE html>
 <html lang="id" data-theme="light">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Simulasi Arsitektur Keamanan Jaringan Kantor Notaris</title>
-<style>
-  :root {
-    --bg: #f1f5f9;
-    --bg-card: #ffffff;
-    --bg-subtle: #f8fafc;
-    --bg-canvas: #ffffff;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --text: #0f172a;
-    --text-muted: #475569;
-    --text-soft: #64748b;
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --primary-soft: #eff6ff;
-    --success: #059669;
-    --success-soft: #ecfdf5;
-    --warning: #d97706;
-    --warning-soft: #fffbeb;
-    --danger: #dc2626;
-    --danger-soft: #fef2f2;
-    --purple: #7c3aed;
-    --purple-soft: #f5f3ff;
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
-    --radius: 14px;
-    --radius-sm: 8px;
-  }
-
-  [data-theme="dark"] {
-    --bg: #0b1120;
-    --bg-card: #111827;
-    --bg-subtle: #1e293b;
-    --bg-canvas: #0f172a;
-    --border: #1f2937;
-    --border-strong: #334155;
-    --text: #f8fafc;
-    --text-muted: #cbd5e1;
-    --text-soft: #94a3b8;
-    --primary: #3b82f6;
-    --primary-hover: #60a5fa;
-    --primary-soft: rgba(59, 130, 246, 0.16);
-    --success: #10b981;
-    --success-soft: rgba(16, 185, 129, 0.16);
-    --warning: #f59e0b;
-    --warning-soft: rgba(245, 158, 11, 0.16);
-    --danger: #ef4444;
-    --danger-soft: rgba(239, 68, 68, 0.16);
-    --purple: #a78bfa;
-    --purple-soft: rgba(167, 139, 250, 0.16);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html, body { max-width: 100%; overflow-x: hidden; }
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    min-height: 100vh;
-    transition: background 0.25s ease, color 0.25s ease;
-  }
-
-  /* Header & Navbar */
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .brand { display: flex; align-items: center; gap: 11px; }
-  .brand-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--primary), var(--purple));
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 16px;
-    flex-shrink: 0;
-  }
-  .brand h1 { font-size: 15.5px; font-weight: 800; }
-  .brand p { font-size: 12px; color: var(--text-soft); }
-
-  .topbar-right {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .pill-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    padding: 3px;
-    border-radius: 10px;
-  }
-
-  .pill-btn {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    padding: 6px 12px;
-    border-radius: 7px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-  }
-  .pill-btn:hover { color: var(--text); background: var(--bg-card); }
-  .pill-btn.active { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
-  .pill-btn.active-analogi { background: var(--warning); color: #fff; box-shadow: var(--shadow-sm); }
-  .pill-btn.active-danger { background: var(--danger); color: #fff; }
-  .pill-btn.active-success { background: var(--success); color: #fff; }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    color: var(--text);
-    padding: 7px 13px;
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    user-select: none;
-  }
-  .btn:hover { background: var(--bg-subtle); border-color: var(--primary); }
-  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); }
-  .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
-  .btn-sm { padding: 5px 10px; font-size: 12px; }
-  .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-  /* Page Views */
-  .page-view { display: none; }
-  .page-view.active { display: block; }
-
-  .container {
-    max-width: 1420px;
-    margin: 0 auto;
-    padding: 18px 20px 38px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  /* Mode Banner */
-  .mode-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 16px;
-    box-shadow: var(--shadow-sm);
-  }
-  .mode-strip-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    color: var(--text-muted);
-  }
-
-  /* Tabs Card */
-  .tabs-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-  }
-
-  .tabs-nav {
-    display: flex;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-subtle);
-    overflow-x: auto;
-  }
-
-  .tab-btn {
-    flex: 1;
-    min-width: 230px;
-    padding: 14px 16px;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 13.5px;
-    font-weight: 700;
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: all 0.15s ease;
-  }
-  .tab-btn:hover { background: var(--bg-card); color: var(--text); }
-  .tab-btn.active {
-    background: var(--bg-card);
-    color: var(--primary);
-    border-bottom-color: var(--primary);
-  }
-  .tab-badge {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: var(--border);
-    color: var(--text);
-    font-size: 11.5px;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-  }
-  .tab-btn.active .tab-badge { background: var(--primary); color: #fff; }
-
-  .tab-pane { display: none; padding: 18px; }
-  .tab-pane.active { display: block; }
-
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 14px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 14px;
-  }
-
-  /* Analogy Callout Box */
-  .analogy-box {
-    display: none;
-    margin-top: 14px;
-    background: var(--warning-soft);
-    border: 1px solid var(--warning);
-    border-left: 4px solid var(--warning);
-    border-radius: 10px;
-    padding: 13px 16px;
-    font-size: 13.5px;
-    color: var(--text);
-  }
-  .analogy-box.visible { display: block; }
-  .analogy-box strong { color: var(--warning); }
-
-  /* TAB 1: 3-Zone Architecture */
-  .topo-stage {
-    position: relative;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px;
-    overflow-x: auto;
-  }
-
-  .zones-grid {
-    display: grid;
-    grid-template-columns: 140px 115px 1fr 125px 1fr;
-    gap: 12px;
-    align-items: stretch;
-    min-width: 920px;
-    position: relative;
-  }
-
-  .zone-col {
-    background: var(--bg-card);
-    border: 2px dashed var(--border-strong);
-    border-radius: 12px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-height: 310px;
-  }
-
-  .zone-col.zone-internet {
-    border-color: var(--danger);
-    background: var(--danger-soft);
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-
-  .zone-col.zone-fw {
-    border-style: solid;
-    border-color: var(--warning);
-    background: var(--warning-soft);
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-
-  .zone-col.zone-dmz {
-    border-color: var(--primary);
-    background: var(--primary-soft);
-  }
-
-  .zone-col.zone-lan {
-    border-color: var(--success);
-    background: var(--success-soft);
-  }
-
-  .zone-title {
-    font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    text-align: center;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--border);
-  }
-  .zone-sub {
-    font-size: 11px;
-    color: var(--text-muted);
-    text-align: center;
-    margin-top: -4px;
-  }
-
-  .device-card {
-    background: var(--bg-card);
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: var(--shadow-sm);
-    position: relative;
-  }
-  .device-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-  }
-  .device-card.selected {
-    outline: 3px solid var(--primary);
-    outline-offset: 2px;
-  }
-  .device-card.ok { border-color: var(--success); }
-  .device-card.err { border-color: var(--danger); background: var(--danger-soft); }
-
-  .device-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .device-name {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: var(--text);
-  }
-  .device-badge {
-    font-size: 10.5px;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-  .device-badge.ok { background: var(--success-soft); color: var(--success); }
-  .device-badge.err { background: var(--danger); color: #fff; }
-
-  .device-warn {
-    margin-top: 6px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--danger);
-  }
-  .device-ok-note {
-    margin-top: 6px;
-    font-size: 11.5px;
-    color: var(--text-muted);
-  }
-
-  .device-detail-panel {
-    margin-top: 14px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    border-radius: 10px;
-    padding: 14px 16px;
-  }
-  .device-detail-panel h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 5px; }
-  .device-detail-panel p { font-size: 13.5px; color: var(--text-muted); }
-
-  @keyframes popMove {
-    0% { transform: scale(0.92); opacity: 0.4; }
-    60% { transform: scale(1.03); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  .just-moved { animation: popMove 0.45s ease; }
-
-  /* TAB 2: 4 Security Cases */
-  .case-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .case-btn {
-    text-align: left;
-    background: var(--bg-subtle);
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    color: var(--text);
-  }
-  .case-btn:hover { border-color: var(--primary); }
-  .case-btn.active {
-    background: var(--primary-soft);
-    border-color: var(--primary);
-  }
-  .case-btn .c-tag {
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-  .case-btn .c-title {
-    font-size: 13px;
-    font-weight: 700;
-    margin-top: 2px;
-  }
-  .case-btn .c-verdict {
-    display: inline-block;
-    margin-top: 5px;
-    font-size: 10.5px;
-    font-weight: 800;
-    padding: 1px 7px;
-    border-radius: 999px;
-  }
-  .c-verdict.ok { background: var(--success-soft); color: var(--success); }
-  .c-verdict.bad { background: var(--danger-soft); color: var(--danger); }
-
-  .canvas-box {
-    width: 100%;
-    background: var(--bg-canvas);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  .canvas-box canvas { display: block; width: 100%; }
-
-  .case-explain {
-    margin-top: 12px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    border-radius: 10px;
-    padding: 13px 16px;
-    font-size: 13.5px;
-    color: var(--text-muted);
-  }
-
-  /* TAB 3: Quiz Checklist */
-  .quiz-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .quiz-item {
-    background: var(--bg-subtle);
-    border: 2px solid var(--border);
-    border-radius: 11px;
-    padding: 13px 16px;
-    transition: all 0.15s ease;
-  }
-  .quiz-item label {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-  }
-  .quiz-item input[type="checkbox"] {
-    width: 19px;
-    height: 19px;
-    margin-top: 2px;
-    accent-color: var(--primary);
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .quiz-item.res-correct { border-color: var(--success); background: var(--success-soft); }
-  .quiz-item.res-wrong { border-color: var(--danger); background: var(--danger-soft); }
-
-  .quiz-feedback {
-    display: none;
-    margin-top: 9px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--border-strong);
-    font-size: 13px;
-    color: var(--text-muted);
-  }
-  .quiz-feedback.show { display: block; }
-
-  .quiz-score-box {
-    display: none;
-    margin-top: 14px;
-    padding: 14px 18px;
-    border-radius: 11px;
-    font-size: 14.5px;
-    font-weight: 700;
-    background: var(--primary-soft);
-    border: 1px solid var(--primary);
-    color: var(--text);
-  }
-  .quiz-score-box.show { display: block; }
-
-  /* Doc Pages (Materi & Panduan) */
-  .doc-wrap {
-    max-width: 1060px;
-    margin: 0 auto;
-    padding: 22px 20px 48px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-  .doc-hero {
-    background: linear-gradient(135deg, var(--primary-soft), var(--purple-soft));
-    border: 1px solid var(--primary);
-    border-radius: var(--radius);
-    padding: 24px 26px;
-  }
-  .doc-hero h2 { font-size: 21px; font-weight: 800; margin: 10px 0 8px; color: var(--text); }
-  .doc-hero p { font-size: 14.5px; color: var(--text-muted); line-height: 1.7; }
-  .tag-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11.5px;
-    font-weight: 800;
-    padding: 3px 10px;
-    border-radius: 999px;
-    letter-spacing: 0.02em;
-  }
-  .tag-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
-  .tag-green { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
-  .tag-red { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
-  .tag-amber { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); }
-  .tag-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
-  .doc-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 22px 24px;
-    box-shadow: var(--shadow-sm);
-  }
-  .doc-card-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-  .doc-card h2 { font-size: 17.5px; font-weight: 800; margin: 0; color: var(--text); }
-  .doc-card h3 { font-size: 14.5px; font-weight: 700; margin: 14px 0 6px; color: var(--primary); }
-  .doc-card p, .doc-card li { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
-  .doc-card ul, .doc-card ol { padding-left: 20px; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
-  .doc-grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-top: 12px;
-  }
-  .doc-mini {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 14px 16px;
-  }
-  .doc-mini-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .doc-callout {
-    margin-top: 12px;
-    background: var(--warning-soft);
-    border: 1px solid var(--warning);
-    border-left: 4px solid var(--warning);
-    border-radius: 10px;
-    padding: 12px 15px;
-    font-size: 13.5px;
-    color: var(--text);
-  }
-  .doc-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-    font-size: 13.5px;
-  }
-  .doc-table th, .doc-table td {
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    text-align: left;
-    vertical-align: top;
-  }
-  .doc-table th { background: var(--bg-subtle); color: var(--text); }
-  .glos-search-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 10px 0 8px;
-  }
-  .glos-search-bar input {
-    flex: 1;
-    min-width: 200px;
-    padding: 8px 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
-    background: var(--bg-subtle);
-    color: var(--text);
-    font-size: 13.5px;
-  }
-  .glos-search-bar input:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
-  .glos-count { font-size: 12px; font-weight: 700; color: var(--text-soft); }
-  .glos-empty {
-    display: none;
-    padding: 14px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-soft);
-    background: var(--bg-subtle);
-    border: 1px dashed var(--border-strong);
-    border-radius: 8px;
-    margin-top: 8px;
-  }
-  @media (max-width: 768px) {
-    .doc-grid-2 { grid-template-columns: 1fr; }
-  }
-
-  @media (max-width: 900px) {
-    .case-tabs { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 560px) {
-    .case-tabs { grid-template-columns: 1fr; }
-  }
-
-  /* === MOBILE PORTRAIT-FIRST OPTIMIZATION (<= 768px) === */
-  .mobile-zoom-bar {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 10px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-bottom: none;
-    border-radius: 10px 10px 0 0;
-    font-size: 12px;
-    color: var(--text-soft);
-    font-weight: 600;
-  }
-  .mobile-zoom-bar .mz-btns { display: flex; gap: 5px; flex-shrink: 0; }
-  .mobile-zoom-bar button {
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    color: var(--text);
-    padding: 4px 9px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    min-height: 30px;
-  }
-  .mobile-zoom-bar button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .diagram-viewport { width: 100%; }
-  .diagram-inner { width: 100%; }
-  .table-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .floating-back-sim {
-    position: fixed;
-    right: 14px;
-    bottom: 18px;
-    z-index: 50;
-    display: none;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 15px;
-    border-radius: 999px;
-    border: none;
-    background: var(--primary);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 800;
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38);
-    cursor: pointer;
-    min-height: 42px;
-  }
-  .floating-back-sim.show { display: inline-flex; }
-
-  @media (max-width: 768px) {
-    .topbar { padding: 8px 12px; gap: 8px; }
-    .brand { gap: 8px; flex: 1 1 60%; min-width: 0; }
-    .brand-icon { width: 32px; height: 32px; font-size: 14px; }
-    .brand h1 { font-size: 0.96rem; line-height: 1.25; }
-    .brand p { display: none; }
-    .topbar-right {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      flex-wrap: nowrap;
-      gap: 6px;
-      padding-bottom: 2px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Arsitektur Keamanan Jaringan Kantor Notaris</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-canvas: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --radius-sm: 8px;
     }
-    .topbar-right > * { flex-shrink: 0; }
-    .pill-btn { padding: 6px 10px; font-size: 12px; min-height: 36px; }
 
-    .container { padding: 12px 10px 64px; gap: 12px; }
-    .mode-strip { padding: 9px 12px; font-size: 12.5px; }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --bg-canvas: #0f172a;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Header & Navbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      color: var(--text);
+      background: var(--bg-card);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-btn.active-analogi {
+      background: var(--warning);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-btn.active-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .pill-btn.active-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Page Views */
+    .page-view {
+      display: none;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 18px 20px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Mode Banner */
+    .mode-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Tabs Card */
+    .tabs-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
 
     .tabs-nav {
       display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
       overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      white-space: nowrap;
-      gap: 6px;
-      padding: 8px;
     }
+
     .tab-btn {
-      flex: 0 0 auto;
-      min-width: auto;
-      min-height: 40px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      border-bottom: 1px solid var(--border-strong);
-      font-size: 12.5px;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .tab-btn.active .tab-badge { background: rgba(255,255,255,0.25); color: #fff; }
-    .tab-pane { padding: 12px 10px; }
-
-    .case-tabs {
+      flex: 1;
+      min-width: 230px;
+      padding: 14px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
       display: flex;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      white-space: nowrap;
+      align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding-bottom: 4px;
+      transition: all 0.15s ease;
     }
-    .case-btn { flex: 0 0 auto; min-width: 185px; min-height: 44px; padding: 9px 12px; }
 
-    .toolbar { padding: 9px 10px; gap: 8px; }
-    .toolbar .btn, .toolbar .pill-btn { min-height: 38px; }
+    .tab-btn:hover {
+      background: var(--bg-card);
+      color: var(--text);
+    }
 
-    .mobile-zoom-bar { display: flex; }
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tab-pane {
+      display: none;
+      padding: 18px;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Analogy Callout Box */
+    .analogy-box {
+      display: none;
+      margin-top: 14px;
+      background: var(--warning-soft);
+      border: 1px solid var(--warning);
+      border-left: 4px solid var(--warning);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .analogy-box.visible {
+      display: block;
+    }
+
+    .analogy-box strong {
+      color: var(--warning);
+    }
+
+    /* TAB 1: 3-Zone Architecture */
+    .topo-stage {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    .zones-grid {
+      display: grid;
+      grid-template-columns: 140px 115px 1fr 125px 1fr;
+      gap: 12px;
+      align-items: stretch;
+      min-width: 920px;
+      position: relative;
+    }
+
+    .zone-col {
+      background: var(--bg-card);
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 310px;
+    }
+
+    .zone-col.zone-internet {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .zone-col.zone-fw {
+      border-style: solid;
+      border-color: var(--warning);
+      background: var(--warning-soft);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .zone-col.zone-dmz {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .zone-col.zone-lan {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .zone-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: center;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .zone-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: -4px;
+    }
+
+    .device-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .device-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .device-card.selected {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .device-card.ok {
+      border-color: var(--success);
+    }
+
+    .device-card.err {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .device-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .device-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .device-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .device-badge.ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .device-badge.err {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .device-warn {
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .device-ok-note {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .device-detail-panel {
+      margin-top: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .device-detail-panel h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .device-detail-panel p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    @keyframes popMove {
+      0% {
+        transform: scale(0.92);
+        opacity: 0.4;
+      }
+
+      60% {
+        transform: scale(1.03);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .just-moved {
+      animation: popMove 0.45s ease;
+    }
+
+    /* TAB 2: 4 Security Cases */
+    .case-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .case-btn {
+      text-align: left;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text);
+    }
+
+    .case-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .case-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .case-btn .c-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .case-btn .c-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .case-btn .c-verdict {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .c-verdict.ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .c-verdict.bad {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .canvas-box {
+      width: 100%;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+    }
+
+    .case-explain {
+      margin-top: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* TAB 3: Quiz Checklist */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-item {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 16px;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-item label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .quiz-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .quiz-item.res-correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .quiz-item.res-wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .quiz-feedback {
+      display: none;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-score-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: var(--text);
+    }
+
+    .quiz-score-box.show {
+      display: block;
+    }
+
+    /* Doc Pages (Materi & Panduan) */
+    .doc-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .doc-hero {
+      background: linear-gradient(135deg, var(--primary-soft), var(--purple-soft));
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+    }
+
+    .doc-hero h2 {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 10px 0 8px;
+      color: var(--text);
+    }
+
+    .doc-hero p {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .tag-blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .tag-green {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .tag-red {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .tag-amber {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+
+    .tag-purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid var(--purple);
+    }
+
+    .doc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .doc-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-card h2 {
+      font-size: 17.5px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .doc-card h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      color: var(--primary);
+    }
+
+    .doc-card p,
+    .doc-card li {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .doc-card ul,
+    .doc-card ol {
+      padding-left: 20px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .doc-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .doc-mini {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+    }
+
+    .doc-mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .doc-callout {
+      margin-top: 12px;
+      background: var(--warning-soft);
+      border: 1px solid var(--warning);
+      border-left: 4px solid var(--warning);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+
+    .doc-table th,
+    .doc-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .doc-table th {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+
+    .glos-search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 8px;
+    }
+
+    .glos-search-bar input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .glos-search-bar input:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .glos-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .glos-empty {
+      display: none;
+      padding: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-soft);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .doc-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .case-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .case-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* === MOBILE PORTRAIT-FIRST OPTIMIZATION (<= 768px) === */
+    .mobile-zoom-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .mobile-zoom-bar .mz-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mobile-zoom-bar button {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 30px;
+    }
+
+    .mobile-zoom-bar button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
     .diagram-viewport {
+      width: 100%;
+    }
+
+    .diagram-inner {
+      width: 100%;
+    }
+
+    .table-scroll-wrap {
+      width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      border-radius: 0 0 12px 12px;
     }
-    .diagram-viewport .canvas-box, .diagram-viewport .topo-stage { border-radius: 0 0 12px 12px; }
-    .diagram-viewport:not(.fit-mode) .diagram-inner { min-width: 680px; }
-    .diagram-viewport.fit-mode .diagram-inner { min-width: 0; width: 100%; }
-    .diagram-viewport.fit-mode .zones-grid { min-width: 0; grid-template-columns: 1fr; }
-    .diagram-viewport.fit-mode .zone-col { min-height: auto; }
 
-    .case-explain, .device-detail-panel p, .analogy-box { font-size: 14px; line-height: 1.55; }
-    .quiz-item { padding: 14px 12px; }
-    .quiz-item label { min-height: 44px; align-items: center; font-size: 14px; }
-    .quiz-item input[type="checkbox"] { width: 22px; height: 22px; }
-    .doc-wrap { padding: 14px 10px 64px; }
-    .doc-card, .doc-hero { padding: 16px 14px; }
-  }
-</style>
+    .floating-back-sim {
+      position: fixed;
+      right: 14px;
+      bottom: 18px;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38);
+      cursor: pointer;
+      min-height: 42px;
+    }
+
+    .floating-back-sim.show {
+      display: inline-flex;
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .brand {
+        gap: 8px;
+        flex: 1 1 60%;
+        min-width: 0;
+      }
+
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+      }
+
+      .brand h1 {
+        font-size: 0.96rem;
+        line-height: 1.25;
+      }
+
+      .brand p {
+        display: none;
+      }
+
+      .topbar-right {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        flex-wrap: nowrap;
+        gap: 6px;
+        padding-bottom: 2px;
+      }
+
+      .topbar-right>* {
+        flex-shrink: 0;
+      }
+
+      .pill-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+        min-height: 36px;
+      }
+
+      .container {
+        padding: 12px 10px 64px;
+        gap: 12px;
+      }
+
+      .mode-strip {
+        padding: 9px 12px;
+        font-size: 12.5px;
+      }
+
+      .tabs-nav {
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+        gap: 6px;
+        padding: 8px;
+      }
+
+      .tab-btn {
+        flex: 0 0 auto;
+        min-width: auto;
+        min-height: 40px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        border-bottom: 1px solid var(--border-strong);
+        font-size: 12.5px;
+      }
+
+      .tab-btn.active {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+
+      .tab-btn.active .tab-badge {
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff;
+      }
+
+      .tab-pane {
+        padding: 12px 10px;
+      }
+
+      .case-tabs {
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        white-space: nowrap;
+        gap: 8px;
+        padding-bottom: 4px;
+      }
+
+      .case-btn {
+        flex: 0 0 auto;
+        min-width: 185px;
+        min-height: 44px;
+        padding: 9px 12px;
+      }
+
+      .toolbar {
+        padding: 9px 10px;
+        gap: 8px;
+      }
+
+      .toolbar .btn,
+      .toolbar .pill-btn {
+        min-height: 38px;
+      }
+
+      .mobile-zoom-bar {
+        display: flex;
+      }
+
+      .diagram-viewport {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 0 0 12px 12px;
+      }
+
+      .diagram-viewport .canvas-box,
+      .diagram-viewport .topo-stage {
+        border-radius: 0 0 12px 12px;
+      }
+
+      .diagram-viewport:not(.fit-mode) .diagram-inner {
+        min-width: 680px;
+      }
+
+      .diagram-viewport.fit-mode .diagram-inner {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .diagram-viewport.fit-mode .zones-grid {
+        min-width: 0;
+        grid-template-columns: 1fr;
+      }
+
+      .diagram-viewport.fit-mode .zone-col {
+        min-height: auto;
+      }
+
+      .case-explain,
+      .device-detail-panel p,
+      .analogy-box {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .quiz-item {
+        padding: 14px 12px;
+      }
+
+      .quiz-item label {
+        min-height: 44px;
+        align-items: center;
+        font-size: 14px;
+      }
+
+      .quiz-item input[type="checkbox"] {
+        width: 22px;
+        height: 22px;
+      }
+
+      .doc-wrap {
+        padding: 14px 10px 64px;
+      }
+
+      .doc-card,
+      .doc-hero {
+        padding: 16px 14px;
+      }
+
+      /* Mobile Panduan Neatness */
+      #viewPanduan .doc-card, #viewPanduan .doc-hero { padding: 14px 16px; }
+      #viewPanduan h3 { font-size: 0.98rem; line-height: 1.4; margin: 12px 0 6px; }
+      #viewPanduan p, #viewPanduan li { font-size: 0.885rem; line-height: 1.6; }
+      #viewPanduan ul { gap: 10px; }
+    }
+
+    /* === DESKTOP INTERACTIVE SPOTLIGHT TOUR (> 768px) === */
+    .tour-spotlight {
+      position: fixed;
+      z-index: 9990;
+      border-radius: 12px;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.65), 0 0 18px rgba(56, 189, 248, 0.6);
+      pointer-events: none;
+      transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+      display: none;
+      animation: tourPulse 1.8s infinite ease-in-out;
+    }
+    .tour-spotlight.active { display: block; }
+    @keyframes tourPulse {
+      0%, 100% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.65), 0 0 12px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.65), 0 0 26px rgba(56, 189, 248, 0.9); }
+    }
+    .tour-tooltip {
+      position: fixed;
+      z-index: 9995;
+      width: 360px;
+      max-width: calc(100vw - 24px);
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1.5px solid var(--primary);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.35);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tour-tooltip.active { display: flex; }
+    .tour-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tour-title { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .tour-close {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tour-body { font-size: 0.9rem; color: var(--text-muted); line-height: 1.55; }
+    .tour-steps-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tour-step-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .tour-step-dot.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tour-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    @media (max-width: 768px) {
+      .tour-spotlight, .tour-tooltip { display: none !important; }
+    }
+  </style>
 </head>
+
 <body>
 
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-icon">🛡️</div>
-    <div>
-      <h1>Arsitektur Keamanan Jaringan Kantor Notaris</h1>
-      <p>DMZ · Firewall · SYN Cookies · IPsec · IPS/IDS · WPA3 &amp; TLS 1.3 (Offline)</p>
-    </div>
-  </div>
-
-  <div class="topbar-right">
-    <!-- Navigasi Halaman -->
-    <nav class="pill-group" aria-label="Navigasi Halaman">
-      <button class="pill-btn nav-pill active" data-view="viewSimulasi">🎮 Simulasi</button>
-      <button class="pill-btn nav-pill" data-view="viewEvaluasi">📝 Evaluasi</button>
-      <button class="pill-btn nav-pill" data-view="viewMateri">📘 Materi &amp; Konteks</button>
-      <button class="pill-btn nav-pill" data-view="viewPanduan">🧭 Panduan</button>
-    </nav>
-
-    <!-- Mode Tampilan Global: Teknis vs Analogi -->
-    <div class="pill-group" title="Ganti Bahasa Teknis atau Analogi Sehari-hari">
-      <button class="pill-btn active" id="modeTeknisBtn">🔧 Teknis</button>
-      <button class="pill-btn" id="modeAnalogiBtn">💡 Analogi Sehari-hari</button>
-    </div>
-
-    <a class="btn btn-sm" href="../" style="text-decoration:none;">← Portal</a>
-    <button class="btn btn-sm" id="themeBtn">🌙 Gelap</button>
-  </div>
-</header>
-
-<!-- HALAMAN 1: SIMULASI UTAMA -->
-<main class="container page-view active" id="viewSimulasi">
-  <div class="mode-strip">
-    <div class="mode-strip-left" id="modeIndicatorText">
-      <strong>🔧 Mode Tampilan: Teknis</strong> — Menampilkan istilah asli keamanan jaringan (DMZ, SYN Cookies, IPsec ESP, IPS Inline, WPA3-SAE, TLS 1.3).
-    </div>
-    <span style="font-size:12px; color:var(--text-soft);">Klik <strong>💡 Analogi Sehari-hari</strong> di pojok kanan atas untuk perumpamaan sederhana</span>
-  </div>
-
-  <section class="tabs-card">
-    <nav class="tabs-nav">
-      <button class="tab-btn active" data-tab="tab1">
-        <span class="tab-badge">1</span> Arsitektur Zona (DMZ vs LAN)
-      </button>
-      <button class="tab-btn" data-tab="tab2">
-        <span class="tab-badge">2</span> Simulasi 4 Kasus (K1–K4 + WPA3)
-      </button>
-    </nav>
-
-    <!-- TAB 1: ARSITEKTUR ZONA -->
-    <div class="tab-pane active" id="tab1">
-      <div class="toolbar">
-        <div class="pill-group">
-          <button class="pill-btn active-danger" id="t1SoalBtn">❌ Rancangan Soal (Ada Kesalahan)</button>
-          <button class="pill-btn" id="t1BenarBtn">✅ Rancangan Benar (Best Practice)</button>
-        </div>
-        <span style="font-size:12.5px; color:var(--text-soft);">👆 Klik tiap perangkat (Web, DNS, Mail, Database) untuk melihat penjelasannya</span>
-      </div>
-
-      <div class="topo-stage">
-        <div class="zones-grid">
-          <!-- Internet -->
-          <div class="zone-col zone-internet">
-            <div style="font-size:28px;">🌍</div>
-            <div class="zone-title" id="lblZoneInternet">Internet Publik</div>
-            <div class="zone-sub" id="subZoneInternet">Klien &amp; Penyerang dari luar kantor</div>
-          </div>
-
-          <!-- Firewall Luar -->
-          <div class="zone-col zone-fw">
-            <div style="font-size:26px;">🧱</div>
-            <div class="zone-title" id="lblFwLuar">Firewall Luar (Stateful)</div>
-            <div class="zone-sub" id="subFwLuar">Filter akses dari Internet ke DMZ</div>
-          </div>
-
-          <!-- DMZ -->
-          <div class="zone-col zone-dmz">
-            <div class="zone-title" id="lblZoneDmz">ZONA DMZ</div>
-            <div class="zone-sub" id="subZoneDmz">Zona penyangga layanan publik</div>
-            <div id="dmzSlots" style="display:flex; flex-direction:column; gap:10px;"></div>
-          </div>
-
-          <!-- Firewall Dalam + IPS -->
-          <div class="zone-col zone-fw">
-            <div style="font-size:26px;">🛡️</div>
-            <div class="zone-title" id="lblFwDalam">Firewall Dalam + IPS</div>
-            <div class="zone-sub" id="subFwDalam">Pelindung ketat menuju LAN Internal</div>
-          </div>
-
-          <!-- LAN Internal -->
-          <div class="zone-col zone-lan">
-            <div class="zone-title" id="lblZoneLan">ZONA LAN INTERNAL</div>
-            <div class="zone-sub" id="subZoneLan">Zona privat &amp; data sensitif kantor</div>
-            <div id="lanSlots" style="display:flex; flex-direction:column; gap:10px;"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="device-detail-panel" id="deviceDetailPanel">
-        <h3 id="devDetailTitle">Klik salah satu perangkat di atas</h3>
-        <p id="devDetailText">Pilih Web Server, DNS Server, Mail Server, atau Database untuk mengetahui mengapa perangkat tersebut harus ditaruh di DMZ atau LAN Internal.</p>
-      </div>
-
-      <div class="analogy-box" id="analogyTab1">
-        <strong>💡 Analogi Lobi Kantor vs Ruang Brankas Notaris:</strong> Bayangkan <strong>DMZ</strong> adalah <em>Lobi Resepsionis</em> tempat tamu dari jalanan (Internet) boleh masuk untuk melihat brosur (Web), tanya alamat (DNS), atau menitipkan surat (Mail). Sementara <strong>LAN Internal</strong> adalah <em>Ruang Brankas Arsip Notaris</em>—akta penting (Database) wajib disimpan di dalam brankas di balik pintu besi kedua (Firewall Dalam), bukan ditaruh di lobi!
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <h1>Arsitektur Keamanan Jaringan Kantor Notaris</h1>
+        <p>DMZ · Firewall · SYN Cookies · IPsec · IPS/IDS · WPA3 &amp; TLS 1.3 (Offline)</p>
       </div>
     </div>
 
-    <!-- TAB 2: 4 KASUS KEAMANAN -->
-    <div class="tab-pane" id="tab2">
-      <div class="case-tabs">
-        <button class="case-btn active" data-case="k1">
-          <div class="c-tag">Kasus K1</div>
-          <div class="c-title">Banjir SYN (SYN Cookies)</div>
-          <span class="c-verdict ok">Keputusan Soal: TEPAT ✓</span>
-        </button>
-        <button class="case-btn" data-case="k2">
-          <div class="c-tag">Kasus K2</div>
-          <div class="c-title">VPN Cabang (AH vs ESP)</div>
-          <span class="c-verdict bad">Keputusan Soal: SALAH ✕</span>
-        </button>
-        <button class="case-btn" data-case="k3">
-          <div class="c-tag">Kasus K3</div>
-          <div class="c-title">SQL Injection (IDS vs IPS)</div>
-          <span class="c-verdict bad">Keputusan Soal: SALAH ✕</span>
-        </button>
-        <button class="case-btn" data-case="k4">
-          <div class="c-tag">Kasus K4 + Jebakan</div>
-          <div class="c-title">Wi-Fi WPA3-SAE &amp; TLS 1.3</div>
-          <span class="c-verdict ok">K4: TEPAT · Cakupan: Radio</span>
-        </button>
+    <div class="topbar-right">
+      <!-- Navigasi Halaman -->
+      <nav class="pill-group" aria-label="Navigasi Halaman">
+        <button class="pill-btn nav-pill active" data-view="viewSimulasi">🎮 Simulasi</button>
+        <button class="pill-btn nav-pill" data-view="viewEvaluasi">📝 Evaluasi</button>
+        <button class="pill-btn nav-pill" data-view="viewMateri">📘 Materi &amp; Konteks</button>
+        <button class="pill-btn nav-pill" data-view="viewPanduan">🧭 Panduan</button>
+      </nav>
+
+      <!-- Mode Tampilan Global: Teknis vs Analogi -->
+      <div class="pill-group" title="Ganti Bahasa Teknis atau Analogi Sehari-hari">
+        <button class="pill-btn active" id="modeTeknisBtn">🔧 Teknis</button>
+        <button class="pill-btn" id="modeAnalogiBtn">💡 Analogi Sehari-hari</button>
       </div>
 
-      <div class="toolbar">
-        <div class="pill-group" id="k2ToggleGroup">
-          <button class="pill-btn active-danger" id="caseOptA">Pilihan A</button>
-          <button class="pill-btn" id="caseOptB">Pilihan B</button>
+      <a class="btn btn-sm" href="../" style="text-decoration:none;">← Portal</a>
+      <button class="btn btn-sm" id="themeBtn">🌙 Gelap</button>
+    </div>
+  </header>
+
+  <!-- HALAMAN 1: SIMULASI UTAMA -->
+  <main class="container page-view active" id="viewSimulasi">
+    <div class="mode-strip">
+      <div class="mode-strip-left" id="modeIndicatorText">
+        <strong>🔧 Mode Tampilan: Teknis</strong> — Menampilkan istilah asli keamanan jaringan (DMZ, SYN Cookies, IPsec
+        ESP, IPS Inline, WPA3-SAE, TLS 1.3).
+      </div>
+      <span style="font-size:12px; color:var(--text-soft);">Klik <strong>💡 Analogi Sehari-hari</strong> di pojok kanan
+        atas untuk perumpamaan sederhana</span>
+    </div>
+
+    <section class="tabs-card">
+      <nav class="tabs-nav">
+        <button class="tab-btn active" data-tab="tab1">
+          <span class="tab-badge">1</span> Arsitektur Zona (DMZ vs LAN)
+        </button>
+        <button class="tab-btn" data-tab="tab2">
+          <span class="tab-badge">2</span> Simulasi 4 Kasus (K1–K4 + WPA3)
+        </button>
+      </nav>
+
+      <!-- TAB 1: ARSITEKTUR ZONA -->
+      <div class="tab-pane active" id="tab1">
+        <div class="toolbar">
+          <div class="pill-group">
+            <button class="pill-btn active-danger" id="t1SoalBtn">❌ Rancangan Soal (Ada Kesalahan)</button>
+            <button class="pill-btn" id="t1BenarBtn">✅ Rancangan Benar (Best Practice)</button>
+          </div>
+          <span style="font-size:12.5px; color:var(--text-soft);">👆 Klik tiap perangkat (Web, DNS, Mail, Database)
+            untuk melihat penjelasannya</span>
         </div>
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <span style="font-size:12px; color:var(--text-soft);">Kecepatan:</span>
-          <button class="btn btn-sm t2-speed" data-speed="0.2">0.2x</button>
-          <button class="btn btn-sm t2-speed" data-speed="0.5">0.5x</button>
-          <button class="btn btn-sm t2-speed active" data-speed="1">1x</button>
-          <button class="btn btn-sm t2-speed" data-speed="2">2x</button>
-          <button class="btn btn-sm" id="t2PauseBtn">⏸ Pause</button>
-          <button class="btn btn-sm" id="t2ResetBtn">↺ Ulang Animasi</button>
+
+        <div class="topo-stage">
+          <div class="zones-grid">
+            <!-- Internet -->
+            <div class="zone-col zone-internet">
+              <div style="font-size:28px;">🌍</div>
+              <div class="zone-title" id="lblZoneInternet">Internet Publik</div>
+              <div class="zone-sub" id="subZoneInternet">Klien &amp; Penyerang dari luar kantor</div>
+            </div>
+
+            <!-- Firewall Luar -->
+            <div class="zone-col zone-fw">
+              <div style="font-size:26px;">🧱</div>
+              <div class="zone-title" id="lblFwLuar">Firewall Luar (Stateful)</div>
+              <div class="zone-sub" id="subFwLuar">Filter akses dari Internet ke DMZ</div>
+            </div>
+
+            <!-- DMZ -->
+            <div class="zone-col zone-dmz">
+              <div class="zone-title" id="lblZoneDmz">ZONA DMZ</div>
+              <div class="zone-sub" id="subZoneDmz">Zona penyangga layanan publik</div>
+              <div id="dmzSlots" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+
+            <!-- Firewall Dalam + IPS -->
+            <div class="zone-col zone-fw">
+              <div style="font-size:26px;">🛡️</div>
+              <div class="zone-title" id="lblFwDalam">Firewall Dalam + IPS</div>
+              <div class="zone-sub" id="subFwDalam">Pelindung ketat menuju LAN Internal</div>
+            </div>
+
+            <!-- LAN Internal -->
+            <div class="zone-col zone-lan">
+              <div class="zone-title" id="lblZoneLan">ZONA LAN INTERNAL</div>
+              <div class="zone-sub" id="subZoneLan">Zona privat &amp; data sensitif kantor</div>
+              <div id="lanSlots" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="device-detail-panel" id="deviceDetailPanel">
+          <h3 id="devDetailTitle">Klik salah satu perangkat di atas</h3>
+          <p id="devDetailText">Pilih Web Server, DNS Server, Mail Server, atau Database untuk mengetahui mengapa
+            perangkat tersebut harus ditaruh di DMZ atau LAN Internal.</p>
+        </div>
+
+        <div class="analogy-box" id="analogyTab1">
+          <strong>💡 Analogi Lobi Kantor vs Ruang Brankas Notaris:</strong> Bayangkan <strong>DMZ</strong> adalah
+          <em>Lobi Resepsionis</em> tempat tamu dari jalanan (Internet) boleh masuk untuk melihat brosur (Web), tanya
+          alamat (DNS), atau menitipkan surat (Mail). Sementara <strong>LAN Internal</strong> adalah <em>Ruang Brankas
+            Arsip Notaris</em>—akta penting (Database) wajib disimpan di dalam brankas di balik pintu besi kedua
+          (Firewall Dalam), bukan ditaruh di lobi!
         </div>
       </div>
 
-      <div class="canvas-box">
-        <canvas id="canvasTab2" height="360"></canvas>
+      <!-- TAB 2: 4 KASUS KEAMANAN -->
+      <div class="tab-pane" id="tab2">
+        <div class="case-tabs">
+          <button class="case-btn active" data-case="k1">
+            <div class="c-tag">Kasus K1</div>
+            <div class="c-title">Banjir SYN (SYN Cookies)</div>
+            <span class="c-verdict ok">Keputusan Soal: TEPAT ✓</span>
+          </button>
+          <button class="case-btn" data-case="k2">
+            <div class="c-tag">Kasus K2</div>
+            <div class="c-title">VPN Cabang (AH vs ESP)</div>
+            <span class="c-verdict bad">Keputusan Soal: SALAH ✕</span>
+          </button>
+          <button class="case-btn" data-case="k3">
+            <div class="c-tag">Kasus K3</div>
+            <div class="c-title">SQL Injection (IDS vs IPS)</div>
+            <span class="c-verdict bad">Keputusan Soal: SALAH ✕</span>
+          </button>
+          <button class="case-btn" data-case="k4">
+            <div class="c-tag">Kasus K4 + Jebakan</div>
+            <div class="c-title">Wi-Fi WPA3-SAE &amp; TLS 1.3</div>
+            <span class="c-verdict ok">K4: TEPAT · Cakupan: Radio</span>
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <div class="pill-group" id="k2ToggleGroup">
+            <button class="pill-btn active-danger" id="caseOptA">Pilihan A</button>
+            <button class="pill-btn" id="caseOptB">Pilihan B</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:12px; color:var(--text-soft);">Kecepatan:</span>
+            <button class="btn btn-sm t2-speed" data-speed="0.2">0.2x</button>
+            <button class="btn btn-sm t2-speed" data-speed="0.5">0.5x</button>
+            <button class="btn btn-sm t2-speed active" data-speed="1">1x</button>
+            <button class="btn btn-sm t2-speed" data-speed="2">2x</button>
+            <button class="btn btn-sm" id="t2PauseBtn">⏸ Pause</button>
+            <button class="btn btn-sm" id="t2ResetBtn">↺ Ulang Animasi</button>
+          </div>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="canvasTab2" height="360"></canvas>
+        </div>
+
+        <div class="case-explain" id="caseExplainBox"></div>
+        <div class="analogy-box" id="analogyTab2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HALAMAN EVALUASI (6 PERNYATAAN SOAL) -->
+  <section class="page-view" id="viewEvaluasi">
+    <div class="doc-wrap">
+      <div class="doc-hero">
+        <div class="tag-row">
+          <span class="tag tag-blue">📝 Evaluasi Pemahaman</span>
+          <span class="tag tag-green">6 Pernyataan Soal Kantor Notaris</span>
+        </div>
+        <h2>Uji Pemahaman: Evaluasi 6 Pernyataan Soal</h2>
+        <p>Centang <strong>semua</strong> pernyataan yang menurut Anda BENAR sesuai rancangan pada soal kantor notaris,
+          lalu klik <strong>Periksa Jawaban</strong> untuk melihat skor dan pembahasan per poin.</p>
       </div>
 
-      <div class="case-explain" id="caseExplainBox"></div>
-      <div class="analogy-box" id="analogyTab2"></div>
+      <div class="doc-card">
+        <div class="toolbar">
+          <div>
+            <strong style="font-size:14px;">📝 Daftar 6 Pernyataan Evaluasi</strong>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="checkQuizBtn">✅ Periksa Jawaban</button>
+            <button class="btn" id="showKeyBtn">🔑 Tampilkan Kunci</button>
+            <button class="btn" id="resetQuizBtn">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="quiz-list" id="quizList"></div>
+        <div class="quiz-score-box" id="quizScoreBox"></div>
+
+        <div class="analogy-box" id="analogyTab3">
+          <strong>💡 Tips Cepat Ingat 2 Jawaban Benar:</strong> (1) <strong>Web Server di DMZ</strong> itu benar karena
+          brosur kantor memang ditaruh di lobi; (2) <strong>K1 (SYN Cookies)</strong> itu benar karena tiket antrean
+          kertas mencegah buku antrean penuh. Empat pernyataan sisanya salah karena Mail masuk brankas, AH seperti
+          amplop transparan, IDS pasif cuma CCTV, dan pengawalan Wi-Fi WPA3 berhenti di gerbang Access Point!
+        </div>
+
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" id="backFromEvalBtn">🎮 Kembali ke Halaman Simulasi</button>
+        </div>
+      </div>
     </div>
   </section>
-</main>
 
-<!-- HALAMAN EVALUASI (6 PERNYATAAN SOAL) -->
-<section class="page-view" id="viewEvaluasi">
-  <div class="doc-wrap">
-    <div class="doc-hero">
-      <div class="tag-row">
-        <span class="tag tag-blue">📝 Evaluasi Pemahaman</span>
-        <span class="tag tag-green">6 Pernyataan Soal Kantor Notaris</span>
-      </div>
-      <h2>Uji Pemahaman: Evaluasi 6 Pernyataan Soal</h2>
-      <p>Centang <strong>semua</strong> pernyataan yang menurut Anda BENAR sesuai rancangan pada soal kantor notaris, lalu klik <strong>Periksa Jawaban</strong> untuk melihat skor dan pembahasan per poin.</p>
-    </div>
-
-    <div class="doc-card">
-      <div class="toolbar">
-        <div>
-          <strong style="font-size:14px;">📝 Daftar 6 Pernyataan Evaluasi</strong>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" id="checkQuizBtn">✅ Periksa Jawaban</button>
-          <button class="btn" id="showKeyBtn">🔑 Tampilkan Kunci</button>
-          <button class="btn" id="resetQuizBtn">↺ Reset</button>
-        </div>
-      </div>
-
-      <div class="quiz-list" id="quizList"></div>
-      <div class="quiz-score-box" id="quizScoreBox"></div>
-
-      <div class="analogy-box" id="analogyTab3">
-        <strong>💡 Tips Cepat Ingat 2 Jawaban Benar:</strong> (1) <strong>Web Server di DMZ</strong> itu benar karena brosur kantor memang ditaruh di lobi; (2) <strong>K1 (SYN Cookies)</strong> itu benar karena tiket antrean kertas mencegah buku antrean penuh. Empat pernyataan sisanya salah karena Mail masuk brankas, AH seperti amplop transparan, IDS pasif cuma CCTV, dan pengawalan Wi-Fi WPA3 berhenti di gerbang Access Point!
-      </div>
-
-      <div style="margin-top:16px;">
-        <button class="btn btn-primary" id="backFromEvalBtn">🎮 Kembali ke Halaman Simulasi</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- HALAMAN 2: MATERI & KONTEKS -->
-<section class="page-view" id="viewMateri">
-  <div class="doc-wrap">
-    <div class="doc-hero">
-      <div class="tag-row">
-        <span class="tag tag-blue">🛡️ Keamanan Jaringan</span>
-        <span class="tag tag-purple">🏛️ Studi Kasus Kantor Notaris</span>
-        <span class="tag tag-green">Defense in Depth (3 Zona)</span>
-        <span class="tag tag-amber">DMZ · Firewall · IPsec · IPS · WPA3</span>
-      </div>
-      <h2>Gambaran Besar: Mengapa Jaringan Kantor Harus Dibagi 3 Zona?</h2>
-      <p>Sebuah kantor notaris menghadapi dua tuntutan sekaligus: <strong>terbuka untuk publik</strong> (klien harus bisa membuka Website, DNS, dan mengirim Email dari Internet) namun <strong>sangat tertutup untuk data rahasia</strong> (database akta &amp; dokumen hukum tidak boleh sampai diretas dari luar). Solusinya adalah arsitektur berlapis (<em>Defense in Depth</em>): <code>Internet → Firewall Luar (Stateful) → DMZ → Firewall Dalam + IPS → LAN Internal</code>.</p>
-    </div>
-
-    <div class="doc-card">
-      <div class="doc-card-head">
-        <h2>🏗️ 1. Penempatan Perangkat: DMZ vs LAN Internal</h2>
+  <!-- HALAMAN 2: MATERI & KONTEKS -->
+  <section class="page-view" id="viewMateri">
+    <div class="doc-wrap">
+      <div class="doc-hero">
         <div class="tag-row">
-          <span class="tag tag-blue">Zona Penyangga (DMZ)</span>
-          <span class="tag tag-green">Zona Privat (LAN)</span>
+          <span class="tag tag-blue">🛡️ Keamanan Jaringan</span>
+          <span class="tag tag-purple">🏛️ Studi Kasus Kantor Notaris</span>
+          <span class="tag tag-green">Defense in Depth (3 Zona)</span>
+          <span class="tag tag-amber">DMZ · Firewall · IPsec · IPS · WPA3</span>
+        </div>
+        <h2>Gambaran Besar: Mengapa Jaringan Kantor Harus Dibagi 3 Zona?</h2>
+        <p>Sebuah kantor notaris menghadapi dua tuntutan sekaligus: <strong>terbuka untuk publik</strong> (klien harus
+          bisa membuka Website, DNS, dan mengirim Email dari Internet) namun <strong>sangat tertutup untuk data
+            rahasia</strong> (database akta &amp; dokumen hukum tidak boleh sampai diretas dari luar). Solusinya adalah
+          arsitektur berlapis (<em>Defense in Depth</em>):
+          <code>Internet → Firewall Luar (Stateful) → DMZ → Firewall Dalam + IPS → LAN Internal</code>.
+        </p>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>🏗️ 1. Penempatan Perangkat: DMZ vs LAN Internal</h2>
+          <div class="tag-row">
+            <span class="tag tag-blue">Zona Penyangga (DMZ)</span>
+            <span class="tag tag-green">Zona Privat (LAN)</span>
+          </div>
+        </div>
+        <div class="doc-grid-2">
+          <div class="doc-mini">
+            <div class="doc-mini-head">
+              <strong>🏢 Zona DMZ (Lobi Kantor)</strong>
+              <span class="tag tag-blue">Layanan Publik</span>
+            </div>
+            <p>Menampung server yang wajib diakses langsung dari Internet: <strong>Web Server</strong>, <strong>DNS
+                Server</strong>, dan <strong>Mail Server</strong>. Jika salah satu server di DMZ diretas, penyerang
+              masih tertahan oleh <em>Firewall Dalam + IPS</em> sebelum mencapai jaringan internal.</p>
+          </div>
+          <div class="doc-mini">
+            <div class="doc-mini-head">
+              <strong>🔐 Zona LAN Internal (Ruang Brankas)</strong>
+              <span class="tag tag-green">Aset Sensitif</span>
+            </div>
+            <p>Menampung komputer staf dan <strong>Database Server</strong>. Pada soal, ada dua kesalahan fatal:
+              <strong>Database</strong> ditaruh di DMZ (terekspos bahaya) dan <strong>Mail Server</strong> ditaruh di
+              LAN Internal (membuka celah dari Internet ke zona privat).
+            </p>
+          </div>
         </div>
       </div>
-      <div class="doc-grid-2">
-        <div class="doc-mini">
-          <div class="doc-mini-head">
-            <strong>🏢 Zona DMZ (Lobi Kantor)</strong>
-            <span class="tag tag-blue">Layanan Publik</span>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>🔍 2. Bedah 4 Kasus Keamanan (K1 – K4) &amp; Jebakan Soal</h2>
+          <div class="tag-row">
+            <span class="tag tag-green">2 Tepat (K1, K4)</span>
+            <span class="tag tag-red">2 Salah (K2, K3)</span>
           </div>
-          <p>Menampung server yang wajib diakses langsung dari Internet: <strong>Web Server</strong>, <strong>DNS Server</strong>, dan <strong>Mail Server</strong>. Jika salah satu server di DMZ diretas, penyerang masih tertahan oleh <em>Firewall Dalam + IPS</em> sebelum mencapai jaringan internal.</p>
         </div>
-        <div class="doc-mini">
-          <div class="doc-mini-head">
-            <strong>🔐 Zona LAN Internal (Ruang Brankas)</strong>
-            <span class="tag tag-green">Aset Sensitif</span>
+        <div class="doc-grid-2">
+          <div class="doc-mini">
+            <div class="doc-mini-head">
+              <strong>K1 · SYN Flood → SYN Cookies</strong>
+              <span class="tag tag-green">✓ TEPAT</span>
+            </div>
+            <p>Penyerang membanjiri paket <code>SYN</code> tanpa membalas <code>ACK</code> agar memori antrean penuh.
+              <strong>SYN Cookies</strong> menyandikan status koneksi ke balasan <code>SYN-ACK</code> tanpa memakai
+              memori antrean hingga klien asli membalas.
+            </p>
           </div>
-          <p>Menampung komputer staf dan <strong>Database Server</strong>. Pada soal, ada dua kesalahan fatal: <strong>Database</strong> ditaruh di DMZ (terekspos bahaya) dan <strong>Mail Server</strong> ditaruh di LAN Internal (membuka celah dari Internet ke zona privat).</p>
+          <div class="doc-mini">
+            <div class="doc-mini-head">
+              <strong>K2 · VPN Cabang → IPsec AH Saja</strong>
+              <span class="tag tag-red">✕ SALAH</span>
+            </div>
+            <p><strong>IPsec AH</strong> hanya menjamin integritas &amp; autentikasi (segel anti-ubah), <em>tidak
+                mengenkripsi isi</em>. Untuk data rahasia antar cabang wajib memakai <strong>IPsec ESP Tunnel
+                Mode</strong>.</p>
+          </div>
+          <div class="doc-mini">
+            <div class="doc-mini-head">
+              <strong>K3 · Blokir SQLi → IDS Pasif Mirror</strong>
+              <span class="tag tag-red">✕ SALAH</span>
+            </div>
+            <p><strong>IDS Pasif</strong> di <em>port mirror</em> hanya mengamati salinan trafik dan menyalakan
+              alarm—paket serangan tetap lolos ke server. Pemblokiran membutuhkan <strong>IPS Inline</strong> yang
+              berdiri di jalur utama.</p>
+          </div>
+          <div class="doc-mini">
+            <div class="doc-mini-head">
+              <strong>K4 · Wi-Fi → WPA3-SAE &amp; Batasnya</strong>
+              <span class="tag tag-amber">⚠ JEBAKAN CAKUPAN</span>
+            </div>
+            <p><strong>WPA3-SAE</strong> tepat mencegah <em>offline dictionary attack</em>. Namun enkripsi WPA3
+              <strong>hanya melindungi udara (Laptop ↔ Access Point)</strong>. Untuk melindungi sampai Web Server di DMZ
+              dibutuhkan <strong>TLS 1.3 (HTTPS)</strong>.
+            </p>
+          </div>
+        </div>
+        <div class="doc-callout">
+          <strong>📌 Ringkasan Kunci Jawaban (2 Benar dari 6 Pernyataan):</strong> Yang benar hanyalah <strong>(1)
+            Keputusan K1 (SYN Cookies)</strong> dan <strong>(2) Penempatan Web Server di DMZ</strong>. Empat pernyataan
+          lain (Mail di LAN, WPA3 sampai DMZ, K2 AH saja, K3 IDS pasif) semuanya <strong>SALAH</strong>.
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>💡 3. Glosarium &amp; Analogi Sehari-hari</h2>
+          <span class="tag tag-amber">Mudah Diingat</span>
+        </div>
+        <div class="glos-search-bar">
+          <input type="search" id="glosSearchInput"
+            placeholder="🔍 Cari istilah atau analogi (misal: DMZ, IPsec, IPS, WPA3, Brankas)..." autocomplete="off" />
+          <button class="btn btn-sm" id="glosClearBtn" type="button">✕ Reset</button>
+          <span class="glos-count" id="glosCount"></span>
+        </div>
+        <table class="doc-table" id="glosTable">
+          <thead>
+            <tr>
+              <th>Konsep &amp; Kategori</th>
+              <th>Analogi Sehari-hari</th>
+              <th>Inti Fungsi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>DMZ vs LAN Internal</strong><br /><span class="tag tag-blue">Arsitektur</span></td>
+              <td>Lobi Kantor vs Ruang Brankas Notaris</td>
+              <td>Layanan publik (Web, DNS, Mail) di lobi (DMZ); data rahasia (Database) di brankas (LAN).</td>
+            </tr>
+            <tr>
+              <td><strong>SYN Cookies</strong><br /><span class="tag tag-green">Mitigasi DoS</span></td>
+              <td>Tiket Kertas vs Buku Reservasi Penuh</td>
+              <td>Server tidak menyimpan memori untuk koneksi setengah jadi sampai klien asli membalas.</td>
+            </tr>
+            <tr>
+              <td><strong>IPsec AH vs ESP</strong><br /><span class="tag tag-purple">VPN</span></td>
+              <td>Amplop Transparan Bersegel vs Kotak Besi</td>
+              <td>AH hanya segel anti-ubah (isi terbaca); ESP mengenkripsi isi sehingga penyadap gagal membaca.</td>
+            </tr>
+            <tr>
+              <td><strong>IDS Pasif vs IPS Inline</strong><br /><span class="tag tag-red">Deteksi/Blokir</span></td>
+              <td>CCTV Pengawas vs Satpam Pintu Masuk</td>
+              <td>CCTV hanya merekam &amp; bunyikan alarm; Satpam pintu menghadang &amp; memblokir langsung.</td>
+            </tr>
+            <tr>
+              <td><strong>WPA3-SAE vs TLS 1.3</strong><br /><span class="tag tag-amber">Enkripsi</span></td>
+              <td>Pengawalan sampai Gerbang vs Ruang Tujuan</td>
+              <td>WPA3 melindungi link radio Wi-Fi; TLS 1.3 melindungi ujung-ke-ujung sampai Web Server DMZ.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="glos-empty" id="glosEmpty">Istilah tidak ditemukan. Coba kata kunci lain.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 3: PANDUAN PENGGUNAAN -->
+  <section class="page-view" id="viewPanduan">
+    <div class="doc-wrap">
+      <div class="doc-card">
+        <h2>🧭 Panduan Langkah demi Langkah Memahami Aplikasi</h2>
+        <h3>Step 1 — Coba Toggle "🔧 Teknis | 💡 Analogi Sehari-hari" di Header</h3>
+        <ul>
+          <li>Gunakan <strong>Mode Analogi Sehari-hari</strong> dulu jika Anda baru mengenal istilah seperti DMZ, SYN
+            Cookies, atau IPsec ESP. Label di dalam animasi otomatis berubah menjadi perumpamaan dan muncul kotak kuning
+            <em>💡 Analogi</em> di bawah simulasi.
+          </li>
+          <li>Setelah paham konsepnya, kembalikan ke <strong>Mode Teknis</strong> untuk menghafal istilah ujian.</li>
+        </ul>
+
+        <h3>Step 2 — Tab 1: Arsitektur Zona (DMZ vs LAN Internal)</h3>
+        <ul>
+          <li>Pada mode awal (<strong>Rancangan Soal</strong>), perhatikan dua perangkat berwarna merah:
+            <strong>Database</strong> (berbahaya di DMZ) dan <strong>Mail Server</strong> (salah ditaruh di LAN
+            Internal).
+          </li>
+          <li>Klik tombol <strong>✅ Rancangan Benar (Best Practice)</strong> untuk melihat perpindahan posisi kedua
+            perangkat tersebut.</li>
+          <li>Klik masing-masing perangkat (Web, DNS, Mail, Database) untuk membaca alasan penempatannya.</li>
+        </ul>
+
+        <h3>Step 3 — Tab 2: Simulasi Animasi 4 Kasus (K1–K4 + WPA3)</h3>
+        <ul>
+          <li>Klik bergantian kartu <strong>K1, K2, K3, dan K4</strong> di bagian atas.</li>
+          <li>Pada setiap kasus, gunakan tombol pembanding di atas kanvas untuk melihat secara langsung perbedaan antara
+            <strong>Keputusan di Soal</strong> vs <strong>Solusi Ideal</strong>.
+          </li>
+          <li>Khusus pada <strong>K4</strong>, aktifkan toggle <strong>TLS 1.3 (HTTPS)</strong> untuk melihat bedanya
+            perisai biru WPA3 (berhenti di Access Point) dengan perisai hijau TLS 1.3 (tembus sampai Web Server di DMZ).
+          </li>
+        </ul>
+
+        <h3>Step 4 — Uji Pemahaman di Halaman Evaluasi</h3>
+        <ul>
+          <li>Klik menu <strong>📝 Evaluasi</strong> pada navigasi bar di atas, centang pernyataan yang Anda yakini
+            benar, lalu tekan <strong>✅ Periksa Jawaban</strong> untuk melihat skor serta pembahasan setiap poinnya.
+          </li>
+        </ul>
+
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary" id="backToSimBtn">🎮 Kembali ke Halaman Simulasi</button>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="doc-card">
-      <div class="doc-card-head">
-        <h2>🔍 2. Bedah 4 Kasus Keamanan (K1 – K4) &amp; Jebakan Soal</h2>
-        <div class="tag-row">
-          <span class="tag tag-green">2 Tepat (K1, K4)</span>
-          <span class="tag tag-red">2 Salah (K2, K3)</span>
-        </div>
-      </div>
-      <div class="doc-grid-2">
-        <div class="doc-mini">
-          <div class="doc-mini-head">
-            <strong>K1 · SYN Flood → SYN Cookies</strong>
-            <span class="tag tag-green">✓ TEPAT</span>
-          </div>
-          <p>Penyerang membanjiri paket <code>SYN</code> tanpa membalas <code>ACK</code> agar memori antrean penuh. <strong>SYN Cookies</strong> menyandikan status koneksi ke balasan <code>SYN-ACK</code> tanpa memakai memori antrean hingga klien asli membalas.</p>
-        </div>
-        <div class="doc-mini">
-          <div class="doc-mini-head">
-            <strong>K2 · VPN Cabang → IPsec AH Saja</strong>
-            <span class="tag tag-red">✕ SALAH</span>
-          </div>
-          <p><strong>IPsec AH</strong> hanya menjamin integritas &amp; autentikasi (segel anti-ubah), <em>tidak mengenkripsi isi</em>. Untuk data rahasia antar cabang wajib memakai <strong>IPsec ESP Tunnel Mode</strong>.</p>
-        </div>
-        <div class="doc-mini">
-          <div class="doc-mini-head">
-            <strong>K3 · Blokir SQLi → IDS Pasif Mirror</strong>
-            <span class="tag tag-red">✕ SALAH</span>
-          </div>
-          <p><strong>IDS Pasif</strong> di <em>port mirror</em> hanya mengamati salinan trafik dan menyalakan alarm—paket serangan tetap lolos ke server. Pemblokiran membutuhkan <strong>IPS Inline</strong> yang berdiri di jalur utama.</p>
-        </div>
-        <div class="doc-mini">
-          <div class="doc-mini-head">
-            <strong>K4 · Wi-Fi → WPA3-SAE &amp; Batasnya</strong>
-            <span class="tag tag-amber">⚠ JEBAKAN CAKUPAN</span>
-          </div>
-          <p><strong>WPA3-SAE</strong> tepat mencegah <em>offline dictionary attack</em>. Namun enkripsi WPA3 <strong>hanya melindungi udara (Laptop ↔ Access Point)</strong>. Untuk melindungi sampai Web Server di DMZ dibutuhkan <strong>TLS 1.3 (HTTPS)</strong>.</p>
-        </div>
-      </div>
-      <div class="doc-callout">
-        <strong>📌 Ringkasan Kunci Jawaban (2 Benar dari 6 Pernyataan):</strong> Yang benar hanyalah <strong>(1) Keputusan K1 (SYN Cookies)</strong> dan <strong>(2) Penempatan Web Server di DMZ</strong>. Empat pernyataan lain (Mail di LAN, WPA3 sampai DMZ, K2 AH saja, K3 IDS pasif) semuanya <strong>SALAH</strong>.
-      </div>
-    </div>
+  <script>
+    (function () {
+      "use strict";
 
-    <div class="doc-card">
-      <div class="doc-card-head">
-        <h2>💡 3. Glosarium &amp; Analogi Sehari-hari</h2>
-        <span class="tag tag-amber">Mudah Diingat</span>
-      </div>
-      <div class="glos-search-bar">
-        <input type="search" id="glosSearchInput" placeholder="🔍 Cari istilah atau analogi (misal: DMZ, IPsec, IPS, WPA3, Brankas)..." autocomplete="off" />
-        <button class="btn btn-sm" id="glosClearBtn" type="button">✕ Reset</button>
-        <span class="glos-count" id="glosCount"></span>
-      </div>
-      <table class="doc-table" id="glosTable">
-        <thead>
-          <tr><th>Konsep &amp; Kategori</th><th>Analogi Sehari-hari</th><th>Inti Fungsi</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>DMZ vs LAN Internal</strong><br /><span class="tag tag-blue">Arsitektur</span></td><td>Lobi Kantor vs Ruang Brankas Notaris</td><td>Layanan publik (Web, DNS, Mail) di lobi (DMZ); data rahasia (Database) di brankas (LAN).</td></tr>
-          <tr><td><strong>SYN Cookies</strong><br /><span class="tag tag-green">Mitigasi DoS</span></td><td>Tiket Kertas vs Buku Reservasi Penuh</td><td>Server tidak menyimpan memori untuk koneksi setengah jadi sampai klien asli membalas.</td></tr>
-          <tr><td><strong>IPsec AH vs ESP</strong><br /><span class="tag tag-purple">VPN</span></td><td>Amplop Transparan Bersegel vs Kotak Besi</td><td>AH hanya segel anti-ubah (isi terbaca); ESP mengenkripsi isi sehingga penyadap gagal membaca.</td></tr>
-          <tr><td><strong>IDS Pasif vs IPS Inline</strong><br /><span class="tag tag-red">Deteksi/Blokir</span></td><td>CCTV Pengawas vs Satpam Pintu Masuk</td><td>CCTV hanya merekam &amp; bunyikan alarm; Satpam pintu menghadang &amp; memblokir langsung.</td></tr>
-          <tr><td><strong>WPA3-SAE vs TLS 1.3</strong><br /><span class="tag tag-amber">Enkripsi</span></td><td>Pengawalan sampai Gerbang vs Ruang Tujuan</td><td>WPA3 melindungi link radio Wi-Fi; TLS 1.3 melindungi ujung-ke-ujung sampai Web Server DMZ.</td></tr>
-        </tbody>
-      </table>
-      <div class="glos-empty" id="glosEmpty">Istilah tidak ditemukan. Coba kata kunci lain.</div>
-    </div>
-  </div>
-</section>
+      // =========================================================
+      // 1. GLOBAL STATE
+      // =========================================================
+      let displayMode = "teknis"; // "teknis" | "analogi"
+      let activeTab = "tab1";
+      let t1Mode = "soal";        // "soal" | "benar"
+      let selectedDevice = "db";
+      let activeCase = "k1";      // "k1" | "k2" | "k3" | "k4"
+      let caseOpt = "a";          // "a" | "b"
+      let t2Paused = false;
+      let t2Speed = 1;
 
-<!-- HALAMAN 3: PANDUAN PENGGUNAAN -->
-<section class="page-view" id="viewPanduan">
-  <div class="doc-wrap">
-    <div class="doc-card">
-      <h2>🧭 Panduan Langkah demi Langkah Memahami Aplikasi</h2>
-      <h3>Step 1 — Coba Toggle "🔧 Teknis | 💡 Analogi Sehari-hari" di Header</h3>
-      <ul>
-        <li>Gunakan <strong>Mode Analogi Sehari-hari</strong> dulu jika Anda baru mengenal istilah seperti DMZ, SYN Cookies, atau IPsec ESP. Label di dalam animasi otomatis berubah menjadi perumpamaan dan muncul kotak kuning <em>💡 Analogi</em> di bawah simulasi.</li>
-        <li>Setelah paham konsepnya, kembalikan ke <strong>Mode Teknis</strong> untuk menghafal istilah ujian.</li>
-      </ul>
+      // =========================================================
+      // 2. TAB 1: ARCHITECTURE ZONES
+      // =========================================================
+      const DEVICES = {
+        web: {
+          icon: "🌐",
+          techName: "Web Server",
+          anaName: "Meja Brosur & Info (Web)",
+          soalZone: "dmz",
+          benarZone: "dmz",
+          soalOk: true,
+          soalMsg: "Tepat berada di DMZ (layanan publik).",
+          detailTech: "Web Server harus diakses masyarakat/klien dari Internet publik. Menempatkannya di DMZ memisahkan risiko peretasan web dari jaringan LAN internal kantor.",
+          detailAna: "Seperti meja brosur di Lobi Kantor: tamu dari luar memang boleh datang melihat informasi, tapi tidak bisa masuk ke ruang arsip rahasia di belakang."
+        },
+        dns: {
+          icon: "🧭",
+          techName: "DNS Server",
+          anaName: "Papan Petunjuk Alamat (DNS)",
+          soalZone: "dmz",
+          benarZone: "dmz",
+          soalOk: true,
+          soalMsg: "Tepat berada di DMZ (layanan publik).",
+          detailTech: "DNS Server publik menerjemahkan nama domain kantor notaris menjadi alamat IP bagi pengguna Internet, sehingga tepat ditempatkan di zona DMZ.",
+          detailAna: "Seperti papan direktori alamat di Lobi: pengunjung dari luar membutuhkannya agar tahu ke mana harus menuju."
+        },
+        mail: {
+          icon: "✉️",
+          techName: "Mail Server",
+          anaName: "Loket Penerima Surat (Mail)",
+          soalZone: "lan",
+          benarZone: "dmz",
+          soalOk: false,
+          soalMsg: "Salah! Layanan publik seharusnya di DMZ.",
+          detailTech: "Mail Server menerima & mengirim email langsung dengan server luar di Internet. Jika ditaruh di LAN internal, penyerang dari Internet mendapat jalur langsung ke zona sensitif! Seharusnya di DMZ.",
+          detailAna: "Kurir paket dari jalanan seharusnya menaruh surat di Loket Lobi (DMZ), bukan diizinkan masuk langsung ke Ruang Brankas (LAN Internal)!"
+        },
+        db: {
+          icon: "🗄️",
+          techName: "Database Server",
+          anaName: "Brankas Akta Rahasia (Database)",
+          soalZone: "dmz",
+          benarZone: "lan",
+          soalOk: false,
+          soalMsg: "Berbahaya! Data sensitif terekspos di DMZ.",
+          detailTech: "Database menyimpan data rahasia klien & akta notaris. Menaruhnya di DMZ sangat berbahaya karena hanya dilindungi Firewall Luar. Wajib dipindah ke LAN Internal di balik Firewall Dalam + IPS.",
+          detailAna: "Akta dan dokumen rahasia klien tidak boleh ditaruh di Lobi umum! Wajib disimpan di Ruang Brankas (LAN Internal) di balik pintu besi kedua."
+        }
+      };
 
-      <h3>Step 2 — Tab 1: Arsitektur Zona (DMZ vs LAN Internal)</h3>
-      <ul>
-        <li>Pada mode awal (<strong>Rancangan Soal</strong>), perhatikan dua perangkat berwarna merah: <strong>Database</strong> (berbahaya di DMZ) dan <strong>Mail Server</strong> (salah ditaruh di LAN Internal).</li>
-        <li>Klik tombol <strong>✅ Rancangan Benar (Best Practice)</strong> untuk melihat perpindahan posisi kedua perangkat tersebut.</li>
-        <li>Klik masing-masing perangkat (Web, DNS, Mail, Database) untuk membaca alasan penempatannya.</li>
-      </ul>
+      function renderTab1(animateMove) {
+        const isAna = displayMode === "analogi";
+        document.getElementById("lblZoneInternet").textContent = isAna ? "Jalanan Umum (Internet)" : "Internet Publik";
+        document.getElementById("lblFwLuar").textContent = isAna ? "Pintu Gerbang Depan" : "Firewall Luar (Stateful)";
+        document.getElementById("lblZoneDmz").textContent = isAna ? "LOBI KANTOR (DMZ)" : "ZONA DMZ";
+        document.getElementById("subZoneDmz").textContent = isAna ? "Area tamu luar kantor" : "Zona penyangga layanan publik";
+        document.getElementById("lblFwDalam").textContent = isAna ? "Pintu Besi + Satpam" : "Firewall Dalam + IPS";
+        document.getElementById("lblZoneLan").textContent = isAna ? "RUANG BRANKAS (LAN)" : "ZONA LAN INTERNAL";
+        document.getElementById("subZoneLan").textContent = isAna ? "Area rahasia khusus staf" : "Zona privat & data sensitif kantor";
 
-      <h3>Step 3 — Tab 2: Simulasi Animasi 4 Kasus (K1–K4 + WPA3)</h3>
-      <ul>
-        <li>Klik bergantian kartu <strong>K1, K2, K3, dan K4</strong> di bagian atas.</li>
-        <li>Pada setiap kasus, gunakan tombol pembanding di atas kanvas untuk melihat secara langsung perbedaan antara <strong>Keputusan di Soal</strong> vs <strong>Solusi Ideal</strong>.</li>
-        <li>Khusus pada <strong>K4</strong>, aktifkan toggle <strong>TLS 1.3 (HTTPS)</strong> untuk melihat bedanya perisai biru WPA3 (berhenti di Access Point) dengan perisai hijau TLS 1.3 (tembus sampai Web Server di DMZ).</li>
-      </ul>
+        const dmzSlots = document.getElementById("dmzSlots");
+        const lanSlots = document.getElementById("lanSlots");
+        dmzSlots.innerHTML = "";
+        lanSlots.innerHTML = "";
 
-      <h3>Step 4 — Uji Pemahaman di Halaman Evaluasi</h3>
-      <ul>
-        <li>Klik menu <strong>📝 Evaluasi</strong> pada navigasi bar di atas, centang pernyataan yang Anda yakini benar, lalu tekan <strong>✅ Periksa Jawaban</strong> untuk melihat skor serta pembahasan setiap poinnya.</li>
-      </ul>
+        Object.keys(DEVICES).forEach(key => {
+          const d = DEVICES[key];
+          const zone = t1Mode === "soal" ? d.soalZone : d.benarZone;
+          const isOk = t1Mode === "benar" ? true : d.soalOk;
+          const moved = animateMove && (d.soalZone !== d.benarZone);
 
-      <div style="margin-top:16px;">
-        <button class="btn btn-primary" id="backToSimBtn">🎮 Kembali ke Halaman Simulasi</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<script>
-(function () {
-  "use strict";
-
-  // =========================================================
-  // 1. GLOBAL STATE
-  // =========================================================
-  let displayMode = "teknis"; // "teknis" | "analogi"
-  let activeTab = "tab1";
-  let t1Mode = "soal";        // "soal" | "benar"
-  let selectedDevice = "db";
-  let activeCase = "k1";      // "k1" | "k2" | "k3" | "k4"
-  let caseOpt = "a";          // "a" | "b"
-  let t2Paused = false;
-  let t2Speed = 1;
-
-  // =========================================================
-  // 2. TAB 1: ARCHITECTURE ZONES
-  // =========================================================
-  const DEVICES = {
-    web: {
-      icon: "🌐",
-      techName: "Web Server",
-      anaName: "Meja Brosur & Info (Web)",
-      soalZone: "dmz",
-      benarZone: "dmz",
-      soalOk: true,
-      soalMsg: "Tepat berada di DMZ (layanan publik).",
-      detailTech: "Web Server harus diakses masyarakat/klien dari Internet publik. Menempatkannya di DMZ memisahkan risiko peretasan web dari jaringan LAN internal kantor.",
-      detailAna: "Seperti meja brosur di Lobi Kantor: tamu dari luar memang boleh datang melihat informasi, tapi tidak bisa masuk ke ruang arsip rahasia di belakang."
-    },
-    dns: {
-      icon: "🧭",
-      techName: "DNS Server",
-      anaName: "Papan Petunjuk Alamat (DNS)",
-      soalZone: "dmz",
-      benarZone: "dmz",
-      soalOk: true,
-      soalMsg: "Tepat berada di DMZ (layanan publik).",
-      detailTech: "DNS Server publik menerjemahkan nama domain kantor notaris menjadi alamat IP bagi pengguna Internet, sehingga tepat ditempatkan di zona DMZ.",
-      detailAna: "Seperti papan direktori alamat di Lobi: pengunjung dari luar membutuhkannya agar tahu ke mana harus menuju."
-    },
-    mail: {
-      icon: "✉️",
-      techName: "Mail Server",
-      anaName: "Loket Penerima Surat (Mail)",
-      soalZone: "lan",
-      benarZone: "dmz",
-      soalOk: false,
-      soalMsg: "Salah! Layanan publik seharusnya di DMZ.",
-      detailTech: "Mail Server menerima & mengirim email langsung dengan server luar di Internet. Jika ditaruh di LAN internal, penyerang dari Internet mendapat jalur langsung ke zona sensitif! Seharusnya di DMZ.",
-      detailAna: "Kurir paket dari jalanan seharusnya menaruh surat di Loket Lobi (DMZ), bukan diizinkan masuk langsung ke Ruang Brankas (LAN Internal)!"
-    },
-    db: {
-      icon: "🗄️",
-      techName: "Database Server",
-      anaName: "Brankas Akta Rahasia (Database)",
-      soalZone: "dmz",
-      benarZone: "lan",
-      soalOk: false,
-      soalMsg: "Berbahaya! Data sensitif terekspos di DMZ.",
-      detailTech: "Database menyimpan data rahasia klien & akta notaris. Menaruhnya di DMZ sangat berbahaya karena hanya dilindungi Firewall Luar. Wajib dipindah ke LAN Internal di balik Firewall Dalam + IPS.",
-      detailAna: "Akta dan dokumen rahasia klien tidak boleh ditaruh di Lobi umum! Wajib disimpan di Ruang Brankas (LAN Internal) di balik pintu besi kedua."
-    }
-  };
-
-  function renderTab1(animateMove) {
-    const isAna = displayMode === "analogi";
-    document.getElementById("lblZoneInternet").textContent = isAna ? "Jalanan Umum (Internet)" : "Internet Publik";
-    document.getElementById("lblFwLuar").textContent = isAna ? "Pintu Gerbang Depan" : "Firewall Luar (Stateful)";
-    document.getElementById("lblZoneDmz").textContent = isAna ? "LOBI KANTOR (DMZ)" : "ZONA DMZ";
-    document.getElementById("subZoneDmz").textContent = isAna ? "Area tamu luar kantor" : "Zona penyangga layanan publik";
-    document.getElementById("lblFwDalam").textContent = isAna ? "Pintu Besi + Satpam" : "Firewall Dalam + IPS";
-    document.getElementById("lblZoneLan").textContent = isAna ? "RUANG BRANKAS (LAN)" : "ZONA LAN INTERNAL";
-    document.getElementById("subZoneLan").textContent = isAna ? "Area rahasia khusus staf" : "Zona privat & data sensitif kantor";
-
-    const dmzSlots = document.getElementById("dmzSlots");
-    const lanSlots = document.getElementById("lanSlots");
-    dmzSlots.innerHTML = "";
-    lanSlots.innerHTML = "";
-
-    Object.keys(DEVICES).forEach(key => {
-      const d = DEVICES[key];
-      const zone = t1Mode === "soal" ? d.soalZone : d.benarZone;
-      const isOk = t1Mode === "benar" ? true : d.soalOk;
-      const moved = animateMove && (d.soalZone !== d.benarZone);
-
-      const card = document.createElement("div");
-      card.className = `device-card ${isOk ? "ok" : "err"} ${selectedDevice === key ? "selected" : ""} ${moved ? "just-moved" : ""}`;
-      card.innerHTML = `
+          const card = document.createElement("div");
+          card.className = `device-card ${isOk ? "ok" : "err"} ${selectedDevice === key ? "selected" : ""} ${moved ? "just-moved" : ""}`;
+          card.innerHTML = `
         <div class="device-head">
           <span class="device-name">${d.icon} ${isAna ? d.anaName : d.techName}</span>
           <span class="device-badge ${isOk ? "ok" : "err"}">${isOk ? "✓ BENAR" : "⚠ SALAH"}</span>
         </div>
         ${isOk
-          ? `<div class="device-ok-note">${t1Mode === "benar" ? "Posisi aman sesuai best practice." : d.soalMsg}</div>`
-          : `<div class="device-warn">🚨 ${d.soalMsg}</div>`
-        }
+              ? `<div class="device-ok-note">${t1Mode === "benar" ? "Posisi aman sesuai best practice." : d.soalMsg}</div>`
+              : `<div class="device-warn">🚨 ${d.soalMsg}</div>`
+            }
       `;
-      card.addEventListener("click", () => {
-        selectedDevice = key;
-        renderTab1(false);
+          card.addEventListener("click", () => {
+            selectedDevice = key;
+            renderTab1(false);
+          });
+
+          if (zone === "dmz") dmzSlots.appendChild(card);
+          else lanSlots.appendChild(card);
+        });
+
+        const cur = DEVICES[selectedDevice];
+        document.getElementById("devDetailTitle").textContent = `${cur.icon} ${isAna ? cur.anaName : cur.techName} — Penjelasan Penempatan`;
+        document.getElementById("devDetailText").textContent = isAna ? cur.detailAna : cur.detailTech;
+      }
+
+      document.getElementById("t1SoalBtn").addEventListener("click", () => {
+        t1Mode = "soal";
+        document.getElementById("t1SoalBtn").className = "pill-btn active-danger";
+        document.getElementById("t1BenarBtn").className = "pill-btn";
+        renderTab1(true);
+      });
+      document.getElementById("t1BenarBtn").addEventListener("click", () => {
+        t1Mode = "benar";
+        document.getElementById("t1BenarBtn").className = "pill-btn active-success";
+        document.getElementById("t1SoalBtn").className = "pill-btn";
+        renderTab1(true);
       });
 
-      if (zone === "dmz") dmzSlots.appendChild(card);
-      else lanSlots.appendChild(card);
-    });
-
-    const cur = DEVICES[selectedDevice];
-    document.getElementById("devDetailTitle").textContent = `${cur.icon} ${isAna ? cur.anaName : cur.techName} — Penjelasan Penempatan`;
-    document.getElementById("devDetailText").textContent = isAna ? cur.detailAna : cur.detailTech;
-  }
-
-  document.getElementById("t1SoalBtn").addEventListener("click", () => {
-    t1Mode = "soal";
-    document.getElementById("t1SoalBtn").className = "pill-btn active-danger";
-    document.getElementById("t1BenarBtn").className = "pill-btn";
-    renderTab1(true);
-  });
-  document.getElementById("t1BenarBtn").addEventListener("click", () => {
-    t1Mode = "benar";
-    document.getElementById("t1BenarBtn").className = "pill-btn active-success";
-    document.getElementById("t1SoalBtn").className = "pill-btn";
-    renderTab1(true);
-  });
-
-  // =========================================================
-  // 3. TAB 2: 4 SECURITY CASES CANVAS ANIMATIONS
-  // =========================================================
-  const CASE_META = {
-    k1: {
-      optALabel: "❌ Tanpa SYN Cookies (Antrean Penuh)",
-      optBLabel: "✅ Dengan SYN Cookies (Keputusan Soal = TEPAT)",
-      optAClass: "active-danger",
-      optBClass: "active-success",
-      defaultOpt: "b",
-      explainA: "<strong>Tanpa SYN Cookies:</strong> Penyerang membanjiri Web Server dengan paket <code>SYN</code> palsu tanpa pernah membalas <code>ACK</code>. Memori antrean (<em>SYN Queue</em>) langsung penuh 100% sehingga klien asli ditolak (DoS).",
-      explainB: "<strong>Dengan SYN Cookies (TEPAT untuk K1):</strong> Web Server tidak mengalokasikan memori antrean saat menerima <code>SYN</code>. Ia mengirim balasan <code>SYN-ACK</code> berisi kode kriptografi (<em>cookie</em>). Hanya klien asli yang membalas <code>ACK</code> valid yang dilayani!",
-      analogy: "<strong>💡 Analogi Antrean Restoran:</strong> Tanpa SYN Cookies, pelayan mencatat semua penelepon iseng ke <em>buku reservasi</em> sampai penuh dan tamu asli ditolak. Dengan SYN Cookies, pelayan cukup memberi <em>tiket kertas berkode</em> tanpa mencatat di buku—hanya tamu asli yang datang membawa tiket yang mendapat meja!"
-    },
-    k2: {
-      optALabel: "❌ IPsec AH Saja (Keputusan Soal = SALAH)",
-      optBLabel: "✅ IPsec ESP Tunnel Mode (Solusi Ideal)",
-      optAClass: "active-danger",
-      optBClass: "active-success",
-      defaultOpt: "a",
-      explainA: "<strong>IPsec AH Saja (SALAH untuk K2):</strong> <em>Authentication Header (AH)</em> hanya memberi segel integritas &amp; autentikasi agar paket tidak diubah, tetapi <strong>tidak mengenkripsi isi</strong>. Penyadap di Internet tetap bisa membaca teks rahasia (<em>plaintext</em>)!",
-      explainB: "<strong>IPsec ESP Tunnel Mode (Solusi Ideal):</strong> <em>Encapsulating Security Payload (ESP)</em> dalam Tunnel Mode membungkus dan mengenkripsi seluruh paket antar-gateway menjadi <em>ciphertext</em>. Penyadap hanya melihat kode acak.",
-      analogy: "<strong>💡 Analogi Amplop Transparan vs Kotak Besi:</strong> Memakai <strong>IPsec AH saja</strong> seperti mengirim akta rahasia di dalam <em>amplop plastik transparan yang disegel</em>—tidak bisa dipalsukan, tapi kurir/penyadap bisa membaca isinya! <strong>IPsec ESP</strong> seperti memasukkannya ke dalam <em>kotak besi terkunci rapat</em>."
-    },
-    k3: {
-      optALabel: "❌ IDS Pasif Port Mirror (Keputusan Soal = SALAH)",
-      optBLabel: "✅ IPS Inline (Solusi Ideal)",
-      optAClass: "active-danger",
-      optBClass: "active-success",
-      defaultOpt: "a",
-      explainA: "<strong>IDS Pasif di Port Mirror (SALAH untuk K3):</strong> IDS hanya menerima <em>salinan</em> trafik dari port mirror switch. Saat serangan <code>' OR 1=1 --</code> datang, IDS memang menyalakan alarm kuning (Deteksi!), tetapi <strong>paket asli tetap lolos menghantam server</strong>.",
-      explainB: "<strong>IPS Inline (Solusi Ideal):</strong> IPS dipasang langsung <em>di tengah jalur utama (inline)</em>. Begitu mendeteksi pola SQL Injection, IPS langsung mencegat dan membuang paket (<code>DROPPED / BLOCKED</code>) sebelum menyentuh server.",
-      analogy: "<strong>💡 Analogi CCTV vs Satpam Pintu:</strong> <strong>IDS Pasif</strong> seperti <em>CCTV pengawas</em> di samping—ia melihat pencuri dan membunyikan bel, tapi pencuri tetap berhasil masuk. <strong>IPS Inline</strong> seperti <em>Satpam berbadan besar di tengah pintu</em> yang langsung menghadang dan mengusir pencuri!"
-    },
-    k4: {
-      optALabel: "📶 WPA3-SAE Saja (Enkripsi Radio Wi-Fi)",
-      optBLabel: "🔒 Aktifkan TLS 1.3 (HTTPS End-to-End)",
-      optAClass: "active",
-      optBClass: "active-success",
-      defaultOpt: "a",
-      explainA: "<strong>WPA3-SAE (TEPAT untuk K4, tapi perhatikan batas cakupannya!):</strong> WPA3-SAE tahan terhadap <em>offline dictionary attack</em> karena handshake tidak membocorkan hash password. Namun, <strong>enkripsi WPA3 hanya melindungi segmen udara (Laptop ↔ Access Point)</strong>—tidak sampai ke Web Server di DMZ!",
-      explainB: "<strong>WPA3-SAE + TLS 1.3 (HTTPS):</strong> Dengan mengaktifkan <strong>TLS 1.3</strong> di lapisan aplikasi/transport, muncul perisai hijau ujung-ke-ujung (<em>end-to-end</em>) yang melindungi data aplikasi dari Laptop langsung sampai ke Web Server di DMZ.",
-      analogy: "<strong>💡 Analogi Pengawalan sampai Gerbang vs sampai Ruang Tujuan:</strong> <strong>WPA3-SAE</strong> ibarat pengawal pribadi yang hanya mengantar Anda dari parkiran sampai <em>gerbang pintu masuk (Access Point)</em>. Untuk pengawalan penuh sampai masuk ke <em>ruang tujuan (Web Server di DMZ)</em>, Anda butuh <strong>TLS 1.3 (HTTPS)</strong>!"
-    }
-  };
-
-  function getTheme() {
-    const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    return {
-      dark,
-      bg: dark ? "#0f172a" : "#ffffff",
-      subtle: dark ? "#1e293b" : "#f8fafc",
-      border: dark ? "#334155" : "#cbd5e1",
-      text: dark ? "#f8fafc" : "#0f172a",
-      muted: dark ? "#94a3b8" : "#475569",
-      blue: dark ? "#60a5fa" : "#2563eb",
-      blueSoft: dark ? "rgba(59,130,246,0.22)" : "rgba(37,99,235,0.13)",
-      green: dark ? "#34d399" : "#059669",
-      greenSoft: dark ? "rgba(16,185,129,0.22)" : "rgba(5,150,105,0.13)",
-      red: dark ? "#f87171" : "#dc2626",
-      redSoft: dark ? "rgba(239,68,68,0.22)" : "rgba(220,38,38,0.13)",
-      amber: dark ? "#fbbf24" : "#d97706",
-      amberSoft: dark ? "rgba(245,158,11,0.22)" : "rgba(217,119,6,0.14)",
-      purple: dark ? "#a78bfa" : "#7c3aed"
-    };
-  }
-
-  function roundRect(ctx, x, y, w, h, r) {
-    const rad = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + rad, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rad);
-    ctx.arcTo(x + w, y + h, x, y + h, rad);
-    ctx.arcTo(x, y + h, x, y, rad);
-    ctx.arcTo(x, y, x + w, y, rad);
-    ctx.closePath();
-  }
-
-  function drawNode(ctx, cx, cy, w, h, icon, l1, l2, color, th) {
-    ctx.fillStyle = th.subtle;
-    roundRect(ctx, cx - w / 2, cy - h / 2, w, h, 10);
-    ctx.fill();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.textAlign = "center";
-    ctx.font = "20px 'Segoe UI Emoji', sans-serif";
-    ctx.fillText(icon, cx, cy - 8);
-    ctx.fillStyle = th.text;
-    ctx.font = "700 11.5px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillText(l1, cx, cy + 12);
-    if (l2) {
-      ctx.fillStyle = th.muted;
-      ctx.font = "600 10px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillText(l2, cx, cy + 25);
-    }
-  }
-
-  const sim2 = {
-    canvas: document.getElementById("canvasTab2"),
-    ctx: null, w: 800, h: 360,
-    time: 0,
-    synQueue: 0,
-    k1Pkts: [],
-    k1Spawn: 0,
-
-    reset() {
-      this.time = 0;
-      this.synQueue = 0;
-      this.k1Pkts = [];
-      this.k1Spawn = 0;
-    },
-
-    update(dt) {
-      if (t2Paused) return;
-      const sdt = dt * t2Speed;
-      this.time += sdt;
-
-      if (activeCase === "k1") {
-        this.k1Spawn += sdt * 2.4;
-        if (this.k1Spawn >= 1) {
-          this.k1Spawn -= 1;
-          const isAttacker = Math.random() < 0.72;
-          this.k1Pkts.push({
-            from: isAttacker ? "atk" : "cli",
-            dir: 1, // 1 -> server, -1 -> back
-            t: 0,
-            kind: "SYN"
-          });
+      // =========================================================
+      // 3. TAB 2: 4 SECURITY CASES CANVAS ANIMATIONS
+      // =========================================================
+      const CASE_META = {
+        k1: {
+          optALabel: "❌ Tanpa SYN Cookies (Antrean Penuh)",
+          optBLabel: "✅ Dengan SYN Cookies (Keputusan Soal = TEPAT)",
+          optAClass: "active-danger",
+          optBClass: "active-success",
+          defaultOpt: "b",
+          explainA: "<strong>Tanpa SYN Cookies:</strong> Penyerang membanjiri Web Server dengan paket <code>SYN</code> palsu tanpa pernah membalas <code>ACK</code>. Memori antrean (<em>SYN Queue</em>) langsung penuh 100% sehingga klien asli ditolak (DoS).",
+          explainB: "<strong>Dengan SYN Cookies (TEPAT untuk K1):</strong> Web Server tidak mengalokasikan memori antrean saat menerima <code>SYN</code>. Ia mengirim balasan <code>SYN-ACK</code> berisi kode kriptografi (<em>cookie</em>). Hanya klien asli yang membalas <code>ACK</code> valid yang dilayani!",
+          analogy: "<strong>💡 Analogi Antrean Restoran:</strong> Tanpa SYN Cookies, pelayan mencatat semua penelepon iseng ke <em>buku reservasi</em> sampai penuh dan tamu asli ditolak. Dengan SYN Cookies, pelayan cukup memberi <em>tiket kertas berkode</em> tanpa mencatat di buku—hanya tamu asli yang datang membawa tiket yang mendapat meja!"
+        },
+        k2: {
+          optALabel: "❌ IPsec AH Saja (Keputusan Soal = SALAH)",
+          optBLabel: "✅ IPsec ESP Tunnel Mode (Solusi Ideal)",
+          optAClass: "active-danger",
+          optBClass: "active-success",
+          defaultOpt: "a",
+          explainA: "<strong>IPsec AH Saja (SALAH untuk K2):</strong> <em>Authentication Header (AH)</em> hanya memberi segel integritas &amp; autentikasi agar paket tidak diubah, tetapi <strong>tidak mengenkripsi isi</strong>. Penyadap di Internet tetap bisa membaca teks rahasia (<em>plaintext</em>)!",
+          explainB: "<strong>IPsec ESP Tunnel Mode (Solusi Ideal):</strong> <em>Encapsulating Security Payload (ESP)</em> dalam Tunnel Mode membungkus dan mengenkripsi seluruh paket antar-gateway menjadi <em>ciphertext</em>. Penyadap hanya melihat kode acak.",
+          analogy: "<strong>💡 Analogi Amplop Transparan vs Kotak Besi:</strong> Memakai <strong>IPsec AH saja</strong> seperti mengirim akta rahasia di dalam <em>amplop plastik transparan yang disegel</em>—tidak bisa dipalsukan, tapi kurir/penyadap bisa membaca isinya! <strong>IPsec ESP</strong> seperti memasukkannya ke dalam <em>kotak besi terkunci rapat</em>."
+        },
+        k3: {
+          optALabel: "❌ IDS Pasif Port Mirror (Keputusan Soal = SALAH)",
+          optBLabel: "✅ IPS Inline (Solusi Ideal)",
+          optAClass: "active-danger",
+          optBClass: "active-success",
+          defaultOpt: "a",
+          explainA: "<strong>IDS Pasif di Port Mirror (SALAH untuk K3):</strong> IDS hanya menerima <em>salinan</em> trafik dari port mirror switch. Saat serangan <code>' OR 1=1 --</code> datang, IDS memang menyalakan alarm kuning (Deteksi!), tetapi <strong>paket asli tetap lolos menghantam server</strong>.",
+          explainB: "<strong>IPS Inline (Solusi Ideal):</strong> IPS dipasang langsung <em>di tengah jalur utama (inline)</em>. Begitu mendeteksi pola SQL Injection, IPS langsung mencegat dan membuang paket (<code>DROPPED / BLOCKED</code>) sebelum menyentuh server.",
+          analogy: "<strong>💡 Analogi CCTV vs Satpam Pintu:</strong> <strong>IDS Pasif</strong> seperti <em>CCTV pengawas</em> di samping—ia melihat pencuri dan membunyikan bel, tapi pencuri tetap berhasil masuk. <strong>IPS Inline</strong> seperti <em>Satpam berbadan besar di tengah pintu</em> yang langsung menghadang dan mengusir pencuri!"
+        },
+        k4: {
+          optALabel: "📶 WPA3-SAE Saja (Enkripsi Radio Wi-Fi)",
+          optBLabel: "🔒 Aktifkan TLS 1.3 (HTTPS End-to-End)",
+          optAClass: "active",
+          optBClass: "active-success",
+          defaultOpt: "a",
+          explainA: "<strong>WPA3-SAE (TEPAT untuk K4, tapi perhatikan batas cakupannya!):</strong> WPA3-SAE tahan terhadap <em>offline dictionary attack</em> karena handshake tidak membocorkan hash password. Namun, <strong>enkripsi WPA3 hanya melindungi segmen udara (Laptop ↔ Access Point)</strong>—tidak sampai ke Web Server di DMZ!",
+          explainB: "<strong>WPA3-SAE + TLS 1.3 (HTTPS):</strong> Dengan mengaktifkan <strong>TLS 1.3</strong> di lapisan aplikasi/transport, muncul perisai hijau ujung-ke-ujung (<em>end-to-end</em>) yang melindungi data aplikasi dari Laptop langsung sampai ke Web Server di DMZ.",
+          analogy: "<strong>💡 Analogi Pengawalan sampai Gerbang vs sampai Ruang Tujuan:</strong> <strong>WPA3-SAE</strong> ibarat pengawal pribadi yang hanya mengantar Anda dari parkiran sampai <em>gerbang pintu masuk (Access Point)</em>. Untuk pengawalan penuh sampai masuk ke <em>ruang tujuan (Web Server di DMZ)</em>, Anda butuh <strong>TLS 1.3 (HTTPS)</strong>!"
         }
-        const withCookies = (caseOpt === "b");
-        for (let i = this.k1Pkts.length - 1; i >= 0; i--) {
-          const p = this.k1Pkts[i];
-          p.t += sdt * 0.95;
-          if (p.t >= 1) {
-            if (p.dir === 1) {
-              if (p.from === "atk") {
-                if (!withCookies) {
-                  this.synQueue = Math.min(10, this.synQueue + 1);
+      };
+
+      function getTheme() {
+        const dark = document.documentElement.getAttribute("data-theme") === "dark";
+        return {
+          dark,
+          bg: dark ? "#0f172a" : "#ffffff",
+          subtle: dark ? "#1e293b" : "#f8fafc",
+          border: dark ? "#334155" : "#cbd5e1",
+          text: dark ? "#f8fafc" : "#0f172a",
+          muted: dark ? "#94a3b8" : "#475569",
+          blue: dark ? "#60a5fa" : "#2563eb",
+          blueSoft: dark ? "rgba(59,130,246,0.22)" : "rgba(37,99,235,0.13)",
+          green: dark ? "#34d399" : "#059669",
+          greenSoft: dark ? "rgba(16,185,129,0.22)" : "rgba(5,150,105,0.13)",
+          red: dark ? "#f87171" : "#dc2626",
+          redSoft: dark ? "rgba(239,68,68,0.22)" : "rgba(220,38,38,0.13)",
+          amber: dark ? "#fbbf24" : "#d97706",
+          amberSoft: dark ? "rgba(245,158,11,0.22)" : "rgba(217,119,6,0.14)",
+          purple: dark ? "#a78bfa" : "#7c3aed"
+        };
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function drawNode(ctx, cx, cy, w, h, icon, l1, l2, color, th) {
+        ctx.fillStyle = th.subtle;
+        roundRect(ctx, cx - w / 2, cy - h / 2, w, h, 10);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.font = "20px 'Segoe UI Emoji', sans-serif";
+        ctx.fillText(icon, cx, cy - 8);
+        ctx.fillStyle = th.text;
+        ctx.font = "700 11.5px 'Segoe UI', system-ui, sans-serif";
+        ctx.fillText(l1, cx, cy + 12);
+        if (l2) {
+          ctx.fillStyle = th.muted;
+          ctx.font = "600 10px 'Segoe UI', system-ui, sans-serif";
+          ctx.fillText(l2, cx, cy + 25);
+        }
+      }
+
+      const sim2 = {
+        canvas: document.getElementById("canvasTab2"),
+        ctx: null, w: 800, h: 360,
+        time: 0,
+        synQueue: 0,
+        k1Pkts: [],
+        k1Spawn: 0,
+
+        reset() {
+          this.time = 0;
+          this.synQueue = 0;
+          this.k1Pkts = [];
+          this.k1Spawn = 0;
+        },
+
+        update(dt) {
+          if (t2Paused) return;
+          const sdt = dt * t2Speed;
+          this.time += sdt;
+
+          if (activeCase === "k1") {
+            this.k1Spawn += sdt * 2.4;
+            if (this.k1Spawn >= 1) {
+              this.k1Spawn -= 1;
+              const isAttacker = Math.random() < 0.72;
+              this.k1Pkts.push({
+                from: isAttacker ? "atk" : "cli",
+                dir: 1, // 1 -> server, -1 -> back
+                t: 0,
+                kind: "SYN"
+              });
+            }
+            const withCookies = (caseOpt === "b");
+            for (let i = this.k1Pkts.length - 1; i >= 0; i--) {
+              const p = this.k1Pkts[i];
+              p.t += sdt * 0.95;
+              if (p.t >= 1) {
+                if (p.dir === 1) {
+                  if (p.from === "atk") {
+                    if (!withCookies) {
+                      this.synQueue = Math.min(10, this.synQueue + 1);
+                      this.k1Pkts.splice(i, 1);
+                    } else {
+                      // Reply SYN-ACK with cookie, no queue used
+                      p.dir = -1;
+                      p.t = 0;
+                      p.kind = "COOKIE";
+                    }
+                  } else {
+                    // Legit client
+                    if (!withCookies && this.synQueue >= 9) {
+                      p.dir = -1;
+                      p.t = 0;
+                      p.kind = "DROP";
+                    } else {
+                      p.dir = -1;
+                      p.t = 0;
+                      p.kind = "OK";
+                    }
+                  }
+                } else {
                   this.k1Pkts.splice(i, 1);
-                } else {
-                  // Reply SYN-ACK with cookie, no queue used
-                  p.dir = -1;
-                  p.t = 0;
-                  p.kind = "COOKIE";
-                }
-              } else {
-                // Legit client
-                if (!withCookies && this.synQueue >= 9) {
-                  p.dir = -1;
-                  p.t = 0;
-                  p.kind = "DROP";
-                } else {
-                  p.dir = -1;
-                  p.t = 0;
-                  p.kind = "OK";
                 }
               }
+            }
+            if (withCookies) this.synQueue = 0;
+          }
+        },
+
+        draw() {
+          const ctx = this.ctx;
+          if (!ctx) return;
+          const th = getTheme();
+          const isAna = displayMode === "analogi";
+          ctx.clearRect(0, 0, this.w, this.h);
+          ctx.fillStyle = th.bg;
+          ctx.fillRect(0, 0, this.w, this.h);
+
+          if (activeCase === "k1") this.drawK1(ctx, th, isAna);
+          else if (activeCase === "k2") this.drawK2(ctx, th, isAna);
+          else if (activeCase === "k3") this.drawK3(ctx, th, isAna);
+          else if (activeCase === "k4") this.drawK4(ctx, th, isAna);
+        },
+
+        drawK1(ctx, th, isAna) {
+          const withCookies = (caseOpt === "b");
+          const atkX = this.w * 0.14, atkY = 105;
+          const cliX = this.w * 0.14, cliY = 265;
+          const srvX = this.w * 0.78, srvY = 185;
+
+          // Lines
+          ctx.strokeStyle = th.border;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(atkX + 58, atkY); ctx.lineTo(srvX - 74, srvY - 18);
+          ctx.moveTo(cliX + 58, cliY); ctx.lineTo(srvX - 74, srvY + 18);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawNode(ctx, atkX, atkY, 118, 74, "😈", isAna ? "Penelepon Iseng" : "Penyerang", isAna ? "Pesan palsu terus" : "Banjir SYN tanpa ACK", th.red, th);
+          drawNode(ctx, cliX, cliY, 118, 74, "👩‍💻", isAna ? "Tamu Asli" : "Klien Asli", isAna ? "Ingin makan" : "Akses Web Notaris", th.blue, th);
+          drawNode(ctx, srvX, srvY, 148, 92, "🌐", isAna ? "Pelayan Restoran" : "Web Server", withCookies ? (isAna ? "Tiket Kertas Aktif" : "SYN Cookies: ON") : (isAna ? "Buku Reservasi Penuh!" : "SYN Cookies: OFF"), withCookies ? th.green : th.red, th);
+
+          // SYN Queue Bar below Server
+          const qx = srvX - 74, qy = srvY + 60, qw = 148, qh = 26;
+          ctx.fillStyle = th.subtle;
+          roundRect(ctx, qx, qy, qw, qh, 6);
+          ctx.fill();
+          const fillPct = withCookies ? 0 : (this.synQueue / 10);
+          if (fillPct > 0) {
+            ctx.fillStyle = fillPct >= 0.8 ? th.red : th.amber;
+            roundRect(ctx, qx + 2, qy + 2, (qw - 4) * fillPct, qh - 4, 4);
+            ctx.fill();
+          }
+          ctx.strokeStyle = th.border;
+          ctx.lineWidth = 1.5;
+          roundRect(ctx, qx, qy, qw, qh, 6);
+          ctx.stroke();
+          ctx.fillStyle = th.text;
+          ctx.font = "700 11px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(withCookies ? (isAna ? "Buku Antrean: 0% (Aman)" : "SYN Queue: 0% (Stateless)") : `${isAna ? "Buku Penuh" : "SYN Queue"}: ${Math.round(fillPct * 100)}%`, srvX, qy + 17);
+
+          // Packets
+          for (const p of this.k1Pkts) {
+            const sx = (p.from === "atk" ? atkX : cliX) + 58;
+            const sy = p.from === "atk" ? atkY : cliY;
+            const ex = srvX - 74;
+            const ey = srvY + (p.from === "atk" ? -18 : 18);
+            const f = p.dir === 1 ? p.t : (1 - p.t);
+            const px = sx + f * (ex - sx);
+            const py = sy + f * (ey - sy);
+
+            let col = p.from === "atk" ? th.red : th.blue;
+            let lbl = "SYN";
+            if (p.kind === "COOKIE") { col = th.amber; lbl = isAna ? "Tiket" : "SYN-ACK (Cookie)"; }
+            if (p.kind === "OK") { col = th.green; lbl = isAna ? "Dapat Meja ✓" : "200 OK ✓"; }
+            if (p.kind === "DROP") { col = th.red; lbl = isAna ? "Ditolak ✕" : "TIMEOUT ✕"; }
+
+            ctx.fillStyle = col;
+            roundRect(ctx, px - 36, py - 12, 72, 24, 12);
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.font = "700 10px ui-monospace, monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(lbl, px, py + 3.5);
+          }
+
+          // Top status badge
+          ctx.fillStyle = withCookies ? th.greenSoft : th.redSoft;
+          roundRect(ctx, 16, 12, this.w - 32, 34, 8);
+          ctx.fill();
+          ctx.fillStyle = withCookies ? th.green : th.red;
+          ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(withCookies
+            ? "✅ SYN Cookies AKTIF: Memori antrean tidak terpakai oleh SYN palsu, klien asli tetap lancar!"
+            : "🚨 Tanpa SYN Cookies: Memori SYN Queue penuh oleh serangan half-open, klien asli ditolak!", this.w / 2, 33);
+        },
+
+        drawK2(ctx, th, isAna) {
+          const isEsp = (caseOpt === "b");
+          const g1X = this.w * 0.14, g2X = this.w * 0.86, spyX = this.w * 0.50;
+          const laneY = 155, spyY = 285;
+
+          // Tunnel pipe if ESP
+          if (isEsp) {
+            ctx.fillStyle = th.greenSoft;
+            roundRect(ctx, g1X + 64, laneY - 26, (g2X - 64) - (g1X + 64), 52, 26);
+            ctx.fill();
+            ctx.strokeStyle = th.green;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = th.border;
+            ctx.lineWidth = 5;
+            ctx.setLineDash([8, 8]);
+            ctx.beginPath();
+            ctx.moveTo(g1X + 64, laneY); ctx.lineTo(g2X - 64, laneY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Spy tap line
+          ctx.strokeStyle = th.red;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(spyX, laneY + 26); ctx.lineTo(spyX, spyY - 38);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawNode(ctx, g1X, laneY, 128, 84, "🏢", isAna ? "Kantor Cabang A" : "Gateway Cabang A", isEsp ? (isAna ? "Kotak Besi" : "IPsec ESP") : (isAna ? "Amplop Bening" : "IPsec AH"), th.blue, th);
+          drawNode(ctx, g2X, laneY, 128, 84, "🏢", isAna ? "Kantor Cabang B" : "Gateway Cabang B", "Tujuan Data", th.blue, th);
+          drawNode(ctx, spyX, spyY, 180, 74, "🕵️", "Penyadap di Internet", isEsp ? "Hanya melihat kode acak!" : "Bisa baca teks rahasia!", th.red, th);
+
+          // Moving packet
+          const f = (this.time * 0.28) % 1;
+          const px = (g1X + 74) + f * ((g2X - 74) - (g1X + 74));
+          const pktLabel = isEsp
+            ? (isAna ? "🔒 [Kotak Besi: #9x!kQ]" : "🔒 ESP Cipher: 9F#a8!x")
+            : (isAna ? "📄 [Bening] Akta #01 (Segel)" : "📄 [AH] Plaintext: AKTA_01");
+
+          ctx.fillStyle = isEsp ? th.green : th.amber;
+          roundRect(ctx, px - 92, laneY - 17, 184, 34, 9);
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.font = "700 11px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(pktLabel, px, laneY + 4);
+
+          // Spy speech bubble
+          const bx = spyX + 104, by = spyY - 52;
+          ctx.fillStyle = isEsp ? th.greenSoft : th.redSoft;
+          roundRect(ctx, bx, by, 195, 44, 8);
+          ctx.fill();
+          ctx.strokeStyle = isEsp ? th.green : th.red;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = isEsp ? th.green : th.red;
+          ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(isEsp ? `"Gagal baca! Terenkripsi ESP"` : `"Haha! Isinya terbaca: AKTA_01"`, bx + 97, by + 18);
+          ctx.fillText(isEsp ? "Data rahasia aman ✓" : "AH tidak mengenkripsi isi ✕", bx + 97, by + 34);
+
+          // Header banner
+          ctx.fillStyle = isEsp ? th.greenSoft : th.redSoft;
+          roundRect(ctx, 16, 12, this.w - 32, 34, 8);
+          ctx.fill();
+          ctx.fillStyle = isEsp ? th.green : th.red;
+          ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(isEsp
+            ? "✅ IPsec ESP Tunnel Mode: Seluruh paket dienkripsi dalam terowongan VPN, rahasia terjaga!"
+            : "🚨 IPsec AH Saja (SALAH): Hanya melindungi integritas, isi teks rahasia masih terbaca penyadap!", this.w / 2, 33);
+        },
+
+        drawK3(ctx, th, isAna) {
+          const isIps = (caseOpt === "b");
+          const atkX = this.w * 0.13, midX = this.w * 0.48, srvX = this.w * 0.86;
+          const laneY = 155, idsY = 285;
+
+          // Main line
+          ctx.strokeStyle = th.border;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(atkX + 60, laneY); ctx.lineTo(srvX - 64, laneY);
+          ctx.stroke();
+
+          drawNode(ctx, atkX, laneY, 120, 82, "💀", isAna ? "Penyusup" : "Penyerang", "SQL Injection", th.red, th);
+
+          if (!isIps) {
+            // Mirror branch to IDS below
+            ctx.strokeStyle = th.amber;
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(midX, laneY); ctx.lineTo(midX, idsY - 38);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            drawNode(ctx, midX, laneY, 114, 62, "🔀", "Switch", "Port Mirror", th.blue, th);
+            drawNode(ctx, midX, idsY, 164, 74, "📹", isAna ? "CCTV (IDS Pasif)" : "IDS Pasif", "Hanya deteksi / alarm", th.amber, th);
+          } else {
+            // IPS directly inline
+            drawNode(ctx, midX, laneY, 148, 86, "🛡️", isAna ? "Satpam Pintu (IPS)" : "IPS Inline", "Cegat & Blokir Paket", th.green, th);
+          }
+
+          const f = (this.time * 0.34) % 1;
+          const hitServer = !isIps && f > 0.85;
+          drawNode(ctx, srvX, laneY, 128, 82, "🗄️", "Web/DB Server", hitServer ? "💥 TERKENA SQLi!" : "Target Server", hitServer ? th.red : th.blue, th);
+
+          if (!isIps) {
+            // Original malicious packet goes ALL the way to server!
+            const px = (atkX + 65) + f * ((srvX - 65) - (atkX + 65));
+            ctx.fillStyle = th.red;
+            roundRect(ctx, px - 54, laneY - 15, 108, 30, 8);
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.font = "700 10.5px ui-monospace, monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("' OR 1=1 --", px, laneY + 4);
+
+            // Mirrored copy goes down to IDS after passing midX
+            if (f > 0.45) {
+              const mf = Math.min(1, (f - 0.45) / 0.35);
+              const my = laneY + mf * (idsY - 40 - laneY);
+              ctx.fillStyle = th.amber;
+              roundRect(ctx, midX - 42, my - 12, 84, 24, 7);
+              ctx.fill();
+              ctx.fillStyle = "#fff";
+              ctx.font = "700 10px ui-monospace, monospace";
+              ctx.fillText("Salinan", midX, my + 3.5);
+
+              if (mf >= 0.85) {
+                ctx.fillStyle = th.amberSoft;
+                roundRect(ctx, midX + 95, idsY - 22, 180, 44, 8);
+                ctx.fill();
+                ctx.strokeStyle = th.amber;
+                ctx.stroke();
+                ctx.fillStyle = th.amber;
+                ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+                ctx.fillText("🔔 ALARM: Deteksi SQLi!", midX + 185, idsY - 4);
+                ctx.fillText("Tapi paket asli sudah lolos!", midX + 185, idsY + 13);
+              }
+            }
+          } else {
+            // IPS blocks packet at midX!
+            if (f < 0.55) {
+              const pf = f / 0.55;
+              const px = (atkX + 65) + pf * ((midX - 78) - (atkX + 65));
+              ctx.fillStyle = th.red;
+              roundRect(ctx, px - 54, laneY - 15, 108, 30, 8);
+              ctx.fill();
+              ctx.fillStyle = "#fff";
+              ctx.font = "700 10.5px ui-monospace, monospace";
+              ctx.textAlign = "center";
+              ctx.fillText("' OR 1=1 --", px, laneY + 4);
             } else {
-              this.k1Pkts.splice(i, 1);
+              // Blocked burst at IPS
+              ctx.fillStyle = th.redSoft;
+              roundRect(ctx, midX - 75, laneY - 82, 150, 32, 8);
+              ctx.fill();
+              ctx.strokeStyle = th.red;
+              ctx.stroke();
+              ctx.fillStyle = th.red;
+              ctx.font = "800 11.5px ui-monospace, monospace";
+              ctx.textAlign = "center";
+              ctx.fillText("⛔ BLOCKED / DROPPED!", midX, laneY - 62);
             }
           }
-        }
-        if (withCookies) this.synQueue = 0;
-      }
-    },
 
-    draw() {
-      const ctx = this.ctx;
-      if (!ctx) return;
-      const th = getTheme();
-      const isAna = displayMode === "analogi";
-      ctx.clearRect(0, 0, this.w, this.h);
-      ctx.fillStyle = th.bg;
-      ctx.fillRect(0, 0, this.w, this.h);
+          ctx.fillStyle = isIps ? th.greenSoft : th.redSoft;
+          roundRect(ctx, 16, 12, this.w - 32, 34, 8);
+          ctx.fill();
+          ctx.fillStyle = isIps ? th.green : th.red;
+          ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(isIps
+            ? "✅ IPS Inline (SOLUSI IDEAL): Berada di jalur utama, langsung memblokir SQL Injection!"
+            : "🚨 IDS Pasif di Port Mirror (SALAH): Hanya memberi alarm dari salinan trafik, serangan tetap lolos!", this.w / 2, 33);
+        },
 
-      if (activeCase === "k1") this.drawK1(ctx, th, isAna);
-      else if (activeCase === "k2") this.drawK2(ctx, th, isAna);
-      else if (activeCase === "k3") this.drawK3(ctx, th, isAna);
-      else if (activeCase === "k4") this.drawK4(ctx, th, isAna);
-    },
+        drawK4(ctx, th, isAna) {
+          const tlsOn = (caseOpt === "b");
+          const lapX = this.w * 0.12;
+          const apX = this.w * 0.37;
+          const fwX = this.w * 0.63;
+          const webX = this.w * 0.88;
+          const laneY = 185;
 
-    drawK1(ctx, th, isAna) {
-      const withCookies = (caseOpt === "b");
-      const atkX = this.w * 0.14, atkY = 105;
-      const cliX = this.w * 0.14, cliY = 265;
-      const srvX = this.w * 0.78, srvY = 185;
+          // TLS End-to-End Green Shield (Laptop -> Web Server)
+          if (tlsOn) {
+            ctx.fillStyle = th.greenSoft;
+            roundRect(ctx, lapX - 58, laneY - 76, (webX + 58) - (lapX - 58), 152, 18);
+            ctx.fill();
+            ctx.strokeStyle = th.green;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
 
-      // Lines
-      ctx.strokeStyle = th.border;
-      ctx.lineWidth = 3;
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath();
-      ctx.moveTo(atkX + 58, atkY); ctx.lineTo(srvX - 74, srvY - 18);
-      ctx.moveTo(cliX + 58, cliY); ctx.lineTo(srvX - 74, srvY + 18);
-      ctx.stroke();
-      ctx.setLineDash([]);
+            ctx.fillStyle = th.green;
+            ctx.font = "800 12px 'Segoe UI', system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(isAna
+              ? "🛡️ PENGAWALAN PENUH: TLS 1.3 (HTTPS) — Aman dari Laptop sampai Web Server di DMZ!"
+              : "🛡️ ENKRIPSI END-TO-END: TLS 1.3 (HTTPS) — Melindungi Data Aplikasi sampai Web Server DMZ", this.w / 2, laneY - 56);
+          }
 
-      drawNode(ctx, atkX, atkY, 118, 74, "😈", isAna ? "Penelepon Iseng" : "Penyerang", isAna ? "Pesan palsu terus" : "Banjir SYN tanpa ACK", th.red, th);
-      drawNode(ctx, cliX, cliY, 118, 74, "👩‍💻", isAna ? "Tamu Asli" : "Klien Asli", isAna ? "Ingin makan" : "Akses Web Notaris", th.blue, th);
-      drawNode(ctx, srvX, srvY, 148, 92, "🌐", isAna ? "Pelayan Restoran" : "Web Server", withCookies ? (isAna ? "Tiket Kertas Aktif" : "SYN Cookies: ON") : (isAna ? "Buku Reservasi Penuh!" : "SYN Cookies: OFF"), withCookies ? th.green : th.red, th);
+          // WPA3 Blue Shield ONLY between Laptop <-> Access Point
+          ctx.fillStyle = th.blueSoft;
+          roundRect(ctx, lapX + 46, laneY - 40, (apX - 48) - (lapX + 46), 80, 12);
+          ctx.fill();
+          ctx.strokeStyle = th.blue;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
 
-      // SYN Queue Bar below Server
-      const qx = srvX - 74, qy = srvY + 60, qw = 148, qh = 26;
-      ctx.fillStyle = th.subtle;
-      roundRect(ctx, qx, qy, qw, qh, 6);
-      ctx.fill();
-      const fillPct = withCookies ? 0 : (this.synQueue / 10);
-      if (fillPct > 0) {
-        ctx.fillStyle = fillPct >= 0.8 ? th.red : th.amber;
-        roundRect(ctx, qx + 2, qy + 2, (qw - 4) * fillPct, qh - 4, 4);
-        ctx.fill();
-      }
-      ctx.strokeStyle = th.border;
-      ctx.lineWidth = 1.5;
-      roundRect(ctx, qx, qy, qw, qh, 6);
-      ctx.stroke();
-      ctx.fillStyle = th.text;
-      ctx.font = "700 11px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(withCookies ? (isAna ? "Buku Antrean: 0% (Aman)" : "SYN Queue: 0% (Stateless)") : `${isAna ? "Buku Penuh" : "SYN Queue"}: ${Math.round(fillPct * 100)}%`, srvX, qy + 17);
+          ctx.fillStyle = th.blue;
+          ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(isAna ? "Wi-Fi (Sampai Gerbang)" : "WPA3-SAE (Udara Saja)", (lapX + apX) / 2, laneY - 22);
 
-      // Packets
-      for (const p of this.k1Pkts) {
-        const sx = (p.from === "atk" ? atkX : cliX) + 58;
-        const sy = p.from === "atk" ? atkY : cliY;
-        const ex = srvX - 74;
-        const ey = srvY + (p.from === "atk" ? -18 : 18);
-        const f = p.dir === 1 ? p.t : (1 - p.t);
-        const px = sx + f * (ex - sx);
-        const py = sy + f * (ey - sy);
+          // Wired links (AP -> FW -> Web)
+          ctx.strokeStyle = tlsOn ? th.green : th.amber;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(apX + 52, laneY); ctx.lineTo(fwX - 48, laneY);
+          ctx.moveTo(fwX + 48, laneY); ctx.lineTo(webX - 54, laneY);
+          ctx.stroke();
 
-        let col = p.from === "atk" ? th.red : th.blue;
-        let lbl = "SYN";
-        if (p.kind === "COOKIE") { col = th.amber; lbl = isAna ? "Tiket" : "SYN-ACK (Cookie)"; }
-        if (p.kind === "OK") { col = th.green; lbl = isAna ? "Dapat Meja ✓" : "200 OK ✓"; }
-        if (p.kind === "DROP") { col = th.red; lbl = isAna ? "Ditolak ✕" : "TIMEOUT ✕"; }
+          if (!tlsOn) {
+            ctx.fillStyle = th.amber;
+            ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("⚠️ Enkripsi WPA3 BERHENTI di sini (Kabel LAN tidak dilindungi WPA3!)", (apX + webX) / 2, laneY - 22);
+          }
 
-        ctx.fillStyle = col;
-        roundRect(ctx, px - 36, py - 12, 72, 24, 12);
-        ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.font = "700 10px ui-monospace, monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(lbl, px, py + 3.5);
-      }
+          // Nodes
+          drawNode(ctx, lapX, laneY, 100, 74, "💻", "Laptop/HP", "Klien Wi-Fi", th.blue, th);
+          drawNode(ctx, apX, laneY, 108, 74, "📡", isAna ? "Gerbang Wi-Fi" : "Access Point", "WPA3-SAE ✓", th.blue, th);
+          drawNode(ctx, fwX, laneY, 96, 74, "🧱", "Firewall", "Switch / LAN", th.amber, th);
+          drawNode(ctx, webX, laneY, 108, 74, "🌐", "Web Server", "Zona DMZ", th.purple, th);
 
-      // Top status badge
-      ctx.fillStyle = withCookies ? th.greenSoft : th.redSoft;
-      roundRect(ctx, 16, 12, this.w - 32, 34, 8);
-      ctx.fill();
-      ctx.fillStyle = withCookies ? th.green : th.red;
-      ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(withCookies
-        ? "✅ SYN Cookies AKTIF: Memori antrean tidak terpakai oleh SYN palsu, klien asli tetap lancar!"
-        : "🚨 Tanpa SYN Cookies: Memori SYN Queue penuh oleh serangan half-open, klien asli ditolak!", this.w / 2, 33);
-    },
+          // Moving packet
+          const f = (this.time * 0.28) % 1;
+          const px = (lapX + 52) + f * ((webX - 56) - (lapX + 52));
+          const inWifi = px < apX;
+          const isProtected = inWifi || tlsOn;
 
-    drawK2(ctx, th, isAna) {
-      const isEsp = (caseOpt === "b");
-      const g1X = this.w * 0.14, g2X = this.w * 0.86, spyX = this.w * 0.50;
-      const laneY = 155, spyY = 285;
-
-      // Tunnel pipe if ESP
-      if (isEsp) {
-        ctx.fillStyle = th.greenSoft;
-        roundRect(ctx, g1X + 64, laneY - 26, (g2X - 64) - (g1X + 64), 52, 26);
-        ctx.fill();
-        ctx.strokeStyle = th.green;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-      } else {
-        ctx.strokeStyle = th.border;
-        ctx.lineWidth = 5;
-        ctx.setLineDash([8, 8]);
-        ctx.beginPath();
-        ctx.moveTo(g1X + 64, laneY); ctx.lineTo(g2X - 64, laneY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Spy tap line
-      ctx.strokeStyle = th.red;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(spyX, laneY + 26); ctx.lineTo(spyX, spyY - 38);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      drawNode(ctx, g1X, laneY, 128, 84, "🏢", isAna ? "Kantor Cabang A" : "Gateway Cabang A", isEsp ? (isAna ? "Kotak Besi" : "IPsec ESP") : (isAna ? "Amplop Bening" : "IPsec AH"), th.blue, th);
-      drawNode(ctx, g2X, laneY, 128, 84, "🏢", isAna ? "Kantor Cabang B" : "Gateway Cabang B", "Tujuan Data", th.blue, th);
-      drawNode(ctx, spyX, spyY, 180, 74, "🕵️", "Penyadap di Internet", isEsp ? "Hanya melihat kode acak!" : "Bisa baca teks rahasia!", th.red, th);
-
-      // Moving packet
-      const f = (this.time * 0.28) % 1;
-      const px = (g1X + 74) + f * ((g2X - 74) - (g1X + 74));
-      const pktLabel = isEsp
-        ? (isAna ? "🔒 [Kotak Besi: #9x!kQ]" : "🔒 ESP Cipher: 9F#a8!x")
-        : (isAna ? "📄 [Bening] Akta #01 (Segel)" : "📄 [AH] Plaintext: AKTA_01");
-
-      ctx.fillStyle = isEsp ? th.green : th.amber;
-      roundRect(ctx, px - 92, laneY - 17, 184, 34, 9);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 11px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(pktLabel, px, laneY + 4);
-
-      // Spy speech bubble
-      const bx = spyX + 104, by = spyY - 52;
-      ctx.fillStyle = isEsp ? th.greenSoft : th.redSoft;
-      roundRect(ctx, bx, by, 195, 44, 8);
-      ctx.fill();
-      ctx.strokeStyle = isEsp ? th.green : th.red;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.fillStyle = isEsp ? th.green : th.red;
-      ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(isEsp ? `"Gagal baca! Terenkripsi ESP"` : `"Haha! Isinya terbaca: AKTA_01"`, bx + 97, by + 18);
-      ctx.fillText(isEsp ? "Data rahasia aman ✓" : "AH tidak mengenkripsi isi ✕", bx + 97, by + 34);
-
-      // Header banner
-      ctx.fillStyle = isEsp ? th.greenSoft : th.redSoft;
-      roundRect(ctx, 16, 12, this.w - 32, 34, 8);
-      ctx.fill();
-      ctx.fillStyle = isEsp ? th.green : th.red;
-      ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(isEsp
-        ? "✅ IPsec ESP Tunnel Mode: Seluruh paket dienkripsi dalam terowongan VPN, rahasia terjaga!"
-        : "🚨 IPsec AH Saja (SALAH): Hanya melindungi integritas, isi teks rahasia masih terbaca penyadap!", this.w / 2, 33);
-    },
-
-    drawK3(ctx, th, isAna) {
-      const isIps = (caseOpt === "b");
-      const atkX = this.w * 0.13, midX = this.w * 0.48, srvX = this.w * 0.86;
-      const laneY = 155, idsY = 285;
-
-      // Main line
-      ctx.strokeStyle = th.border;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(atkX + 60, laneY); ctx.lineTo(srvX - 64, laneY);
-      ctx.stroke();
-
-      drawNode(ctx, atkX, laneY, 120, 82, "💀", isAna ? "Penyusup" : "Penyerang", "SQL Injection", th.red, th);
-
-      if (!isIps) {
-        // Mirror branch to IDS below
-        ctx.strokeStyle = th.amber;
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(midX, laneY); ctx.lineTo(midX, idsY - 38);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        drawNode(ctx, midX, laneY, 114, 62, "🔀", "Switch", "Port Mirror", th.blue, th);
-        drawNode(ctx, midX, idsY, 164, 74, "📹", isAna ? "CCTV (IDS Pasif)" : "IDS Pasif", "Hanya deteksi / alarm", th.amber, th);
-      } else {
-        // IPS directly inline
-        drawNode(ctx, midX, laneY, 148, 86, "🛡️", isAna ? "Satpam Pintu (IPS)" : "IPS Inline", "Cegat & Blokir Paket", th.green, th);
-      }
-
-      const f = (this.time * 0.34) % 1;
-      const hitServer = !isIps && f > 0.85;
-      drawNode(ctx, srvX, laneY, 128, 82, "🗄️", "Web/DB Server", hitServer ? "💥 TERKENA SQLi!" : "Target Server", hitServer ? th.red : th.blue, th);
-
-      if (!isIps) {
-        // Original malicious packet goes ALL the way to server!
-        const px = (atkX + 65) + f * ((srvX - 65) - (atkX + 65));
-        ctx.fillStyle = th.red;
-        roundRect(ctx, px - 54, laneY - 15, 108, 30, 8);
-        ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.font = "700 10.5px ui-monospace, monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("' OR 1=1 --", px, laneY + 4);
-
-        // Mirrored copy goes down to IDS after passing midX
-        if (f > 0.45) {
-          const mf = Math.min(1, (f - 0.45) / 0.35);
-          const my = laneY + mf * (idsY - 40 - laneY);
-          ctx.fillStyle = th.amber;
-          roundRect(ctx, midX - 42, my - 12, 84, 24, 7);
+          ctx.fillStyle = isProtected ? (tlsOn ? th.green : th.blue) : th.red;
+          roundRect(ctx, px - 38, laneY - 12, 76, 24, 12);
           ctx.fill();
           ctx.fillStyle = "#fff";
           ctx.font = "700 10px ui-monospace, monospace";
-          ctx.fillText("Salinan", midX, my + 3.5);
-
-          if (mf >= 0.85) {
-            ctx.fillStyle = th.amberSoft;
-            roundRect(ctx, midX + 95, idsY - 22, 180, 44, 8);
-            ctx.fill();
-            ctx.strokeStyle = th.amber;
-            ctx.stroke();
-            ctx.fillStyle = th.amber;
-            ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
-            ctx.fillText("🔔 ALARM: Deteksi SQLi!", midX + 185, idsY - 4);
-            ctx.fillText("Tapi paket asli sudah lolos!", midX + 185, idsY + 13);
-          }
-        }
-      } else {
-        // IPS blocks packet at midX!
-        if (f < 0.55) {
-          const pf = f / 0.55;
-          const px = (atkX + 65) + pf * ((midX - 78) - (atkX + 65));
-          ctx.fillStyle = th.red;
-          roundRect(ctx, px - 54, laneY - 15, 108, 30, 8);
-          ctx.fill();
-          ctx.fillStyle = "#fff";
-          ctx.font = "700 10.5px ui-monospace, monospace";
           ctx.textAlign = "center";
-          ctx.fillText("' OR 1=1 --", px, laneY + 4);
-        } else {
-          // Blocked burst at IPS
-          ctx.fillStyle = th.redSoft;
-          roundRect(ctx, midX - 75, laneY - 82, 150, 32, 8);
+          ctx.fillText(tlsOn ? "🔒 TLS 1.3" : (inWifi ? "🔒 WPA3" : "🔓 Polos"), px, laneY + 3.5);
+
+          // Bottom note on WPA3-SAE offline dictionary attack
+          ctx.fillStyle = th.greenSoft;
+          roundRect(ctx, 16, this.h - 48, this.w - 32, 34, 8);
           ctx.fill();
-          ctx.strokeStyle = th.red;
-          ctx.stroke();
-          ctx.fillStyle = th.red;
-          ctx.font = "800 11.5px ui-monospace, monospace";
+          ctx.fillStyle = th.green;
+          ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("⛔ BLOCKED / DROPPED!", midX, laneY - 62);
+          ctx.fillText("✓ K4 TEPAT: WPA3-SAE tahan terhadap Offline Dictionary Attack (handshake tidak membocorkan hash password)", this.w / 2, this.h - 27);
+
+          // Top banner
+          ctx.fillStyle = tlsOn ? th.greenSoft : th.blueSoft;
+          roundRect(ctx, 16, 12, this.w - 32, 34, 8);
+          ctx.fill();
+          ctx.fillStyle = tlsOn ? th.green : th.blue;
+          ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
+          ctx.fillText(tlsOn
+            ? "✅ WPA3-SAE (Udara) + TLS 1.3 (End-to-End): Data terlindungi penuh hingga Web Server DMZ!"
+            : "ℹ️ WPA3-SAE Saja: Hanya melindungi gelombang udara (Laptop ↔ AP), TIDAK sampai Web Server di DMZ.", this.w / 2, 33);
         }
+      };
+
+      function renderCaseUI() {
+        const meta = CASE_META[activeCase];
+        const btnA = document.getElementById("caseOptA");
+        const btnB = document.getElementById("caseOptB");
+        btnA.textContent = meta.optALabel;
+        btnB.textContent = meta.optBLabel;
+        btnA.className = "pill-btn" + (caseOpt === "a" ? " " + meta.optAClass : "");
+        btnB.className = "pill-btn" + (caseOpt === "b" ? " " + meta.optBClass : "");
+
+        document.getElementById("caseExplainBox").innerHTML = caseOpt === "a" ? meta.explainA : meta.explainB;
+        document.getElementById("analogyTab2").innerHTML = meta.analogy;
       }
 
-      ctx.fillStyle = isIps ? th.greenSoft : th.redSoft;
-      roundRect(ctx, 16, 12, this.w - 32, 34, 8);
-      ctx.fill();
-      ctx.fillStyle = isIps ? th.green : th.red;
-      ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(isIps
-        ? "✅ IPS Inline (SOLUSI IDEAL): Berada di jalur utama, langsung memblokir SQL Injection!"
-        : "🚨 IDS Pasif di Port Mirror (SALAH): Hanya memberi alarm dari salinan trafik, serangan tetap lolos!", this.w / 2, 33);
-    },
+      document.querySelectorAll(".case-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".case-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeCase = btn.dataset.case;
+          caseOpt = CASE_META[activeCase].defaultOpt;
+          sim2.reset();
+          renderCaseUI();
+        });
+      });
 
-    drawK4(ctx, th, isAna) {
-      const tlsOn = (caseOpt === "b");
-      const lapX = this.w * 0.12;
-      const apX = this.w * 0.37;
-      const fwX = this.w * 0.63;
-      const webX = this.w * 0.88;
-      const laneY = 185;
+      document.getElementById("caseOptA").addEventListener("click", () => {
+        caseOpt = "a"; sim2.reset(); renderCaseUI();
+      });
+      document.getElementById("caseOptB").addEventListener("click", () => {
+        caseOpt = "b"; sim2.reset(); renderCaseUI();
+      });
+      document.getElementById("t2PauseBtn").addEventListener("click", (e) => {
+        t2Paused = !t2Paused;
+        e.target.textContent = t2Paused ? "▶ Lanjut" : "⏸ Pause";
+      });
+      document.getElementById("t2ResetBtn").addEventListener("click", () => { sim2.reset(); });
+      document.querySelectorAll(".t2-speed").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".t2-speed").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          t2Speed = parseFloat(btn.dataset.speed);
+        });
+      });
 
-      // TLS End-to-End Green Shield (Laptop -> Web Server)
-      if (tlsOn) {
-        ctx.fillStyle = th.greenSoft;
-        roundRect(ctx, lapX - 58, laneY - 76, (webX + 58) - (lapX - 58), 152, 18);
-        ctx.fill();
-        ctx.strokeStyle = th.green;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
+      // =========================================================
+      // 4. TAB 3: QUIZ CHECKLIST (6 PERNYATAAN SOAL)
+      // =========================================================
+      const QUIZ_ITEMS = [
+        {
+          text: "Keputusan rancangan untuk kebutuhan K1 pada gambar sudah tepat menurut materi",
+          correct: true,
+          reason: "BENAR — Mengaktifkan SYN Cookies di Web Server adalah mitigasi tepat terhadap serangan banjir SYN half-open (SYN Flood)."
+        },
+        {
+          text: "Penempatan Mail server di zona LAN internal pada gambar sudah tepat menurut materi",
+          correct: false,
+          reason: "SALAH — Mail server menerima trafik publik dari Internet sehingga harus ditempatkan di DMZ (yang seharusnya di LAN internal adalah Database)."
+        },
+        {
+          text: "WPA3 pada Access Point mengenkripsi data aplikasi sampai ke web server di DMZ",
+          correct: false,
+          reason: "SALAH — WPA3 hanya mengenkripsi link radio/udara antara klien dan Access Point. Untuk enkripsi sampai web server di DMZ diperlukan TLS 1.3 (HTTPS)."
+        },
+        {
+          text: "Keputusan rancangan untuk kebutuhan K2 pada gambar sudah tepat menurut materi",
+          correct: false,
+          reason: "SALAH — IPsec dengan AH saja tidak mengenkripsi isi data (hanya autentikasi & integritas). VPN antar cabang untuk data rahasia wajib memakai IPsec ESP Tunnel Mode."
+        },
+        {
+          text: "Penempatan Web server di zona DMZ pada gambar sudah tepat menurut materi",
+          correct: true,
+          reason: "BENAR — Web server adalah layanan publik yang memang tepat ditempatkan di zona DMZ agar terisolasi dari LAN internal."
+        },
+        {
+          text: "Keputusan rancangan untuk kebutuhan K3 pada gambar sudah tepat menurut materi",
+          correct: false,
+          reason: "SALAH — IDS pasif di port mirror hanya mendeteksi/memberi alarm dari salinan trafik dan tidak mampu memblokir. Untuk memblokir SQL Injection diperlukan IPS Inline."
+        }
+      ];
 
-        ctx.fillStyle = th.green;
-        ctx.font = "800 12px 'Segoe UI', system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(isAna
-          ? "🛡️ PENGAWALAN PENUH: TLS 1.3 (HTTPS) — Aman dari Laptop sampai Web Server di DMZ!"
-          : "🛡️ ENKRIPSI END-TO-END: TLS 1.3 (HTTPS) — Melindungi Data Aplikasi sampai Web Server DMZ", this.w / 2, laneY - 56);
-      }
-
-      // WPA3 Blue Shield ONLY between Laptop <-> Access Point
-      ctx.fillStyle = th.blueSoft;
-      roundRect(ctx, lapX + 46, laneY - 40, (apX - 48) - (lapX + 46), 80, 12);
-      ctx.fill();
-      ctx.strokeStyle = th.blue;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = th.blue;
-      ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(isAna ? "Wi-Fi (Sampai Gerbang)" : "WPA3-SAE (Udara Saja)", (lapX + apX) / 2, laneY - 22);
-
-      // Wired links (AP -> FW -> Web)
-      ctx.strokeStyle = tlsOn ? th.green : th.amber;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(apX + 52, laneY); ctx.lineTo(fwX - 48, laneY);
-      ctx.moveTo(fwX + 48, laneY); ctx.lineTo(webX - 54, laneY);
-      ctx.stroke();
-
-      if (!tlsOn) {
-        ctx.fillStyle = th.amber;
-        ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("⚠️ Enkripsi WPA3 BERHENTI di sini (Kabel LAN tidak dilindungi WPA3!)", (apX + webX) / 2, laneY - 22);
-      }
-
-      // Nodes
-      drawNode(ctx, lapX, laneY, 100, 74, "💻", "Laptop/HP", "Klien Wi-Fi", th.blue, th);
-      drawNode(ctx, apX, laneY, 108, 74, "📡", isAna ? "Gerbang Wi-Fi" : "Access Point", "WPA3-SAE ✓", th.blue, th);
-      drawNode(ctx, fwX, laneY, 96, 74, "🧱", "Firewall", "Switch / LAN", th.amber, th);
-      drawNode(ctx, webX, laneY, 108, 74, "🌐", "Web Server", "Zona DMZ", th.purple, th);
-
-      // Moving packet
-      const f = (this.time * 0.28) % 1;
-      const px = (lapX + 52) + f * ((webX - 56) - (lapX + 52));
-      const inWifi = px < apX;
-      const isProtected = inWifi || tlsOn;
-
-      ctx.fillStyle = isProtected ? (tlsOn ? th.green : th.blue) : th.red;
-      roundRect(ctx, px - 38, laneY - 12, 76, 24, 12);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 10px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(tlsOn ? "🔒 TLS 1.3" : (inWifi ? "🔒 WPA3" : "🔓 Polos"), px, laneY + 3.5);
-
-      // Bottom note on WPA3-SAE offline dictionary attack
-      ctx.fillStyle = th.greenSoft;
-      roundRect(ctx, 16, this.h - 48, this.w - 32, 34, 8);
-      ctx.fill();
-      ctx.fillStyle = th.green;
-      ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("✓ K4 TEPAT: WPA3-SAE tahan terhadap Offline Dictionary Attack (handshake tidak membocorkan hash password)", this.w / 2, this.h - 27);
-
-      // Top banner
-      ctx.fillStyle = tlsOn ? th.greenSoft : th.blueSoft;
-      roundRect(ctx, 16, 12, this.w - 32, 34, 8);
-      ctx.fill();
-      ctx.fillStyle = tlsOn ? th.green : th.blue;
-      ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillText(tlsOn
-        ? "✅ WPA3-SAE (Udara) + TLS 1.3 (End-to-End): Data terlindungi penuh hingga Web Server DMZ!"
-        : "ℹ️ WPA3-SAE Saja: Hanya melindungi gelombang udara (Laptop ↔ AP), TIDAK sampai Web Server di DMZ.", this.w / 2, 33);
-    }
-  };
-
-  function renderCaseUI() {
-    const meta = CASE_META[activeCase];
-    const btnA = document.getElementById("caseOptA");
-    const btnB = document.getElementById("caseOptB");
-    btnA.textContent = meta.optALabel;
-    btnB.textContent = meta.optBLabel;
-    btnA.className = "pill-btn" + (caseOpt === "a" ? " " + meta.optAClass : "");
-    btnB.className = "pill-btn" + (caseOpt === "b" ? " " + meta.optBClass : "");
-
-    document.getElementById("caseExplainBox").innerHTML = caseOpt === "a" ? meta.explainA : meta.explainB;
-    document.getElementById("analogyTab2").innerHTML = meta.analogy;
-  }
-
-  document.querySelectorAll(".case-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".case-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeCase = btn.dataset.case;
-      caseOpt = CASE_META[activeCase].defaultOpt;
-      sim2.reset();
-      renderCaseUI();
-    });
-  });
-
-  document.getElementById("caseOptA").addEventListener("click", () => {
-    caseOpt = "a"; sim2.reset(); renderCaseUI();
-  });
-  document.getElementById("caseOptB").addEventListener("click", () => {
-    caseOpt = "b"; sim2.reset(); renderCaseUI();
-  });
-  document.getElementById("t2PauseBtn").addEventListener("click", (e) => {
-    t2Paused = !t2Paused;
-    e.target.textContent = t2Paused ? "▶ Lanjut" : "⏸ Pause";
-  });
-  document.getElementById("t2ResetBtn").addEventListener("click", () => { sim2.reset(); });
-  document.querySelectorAll(".t2-speed").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".t2-speed").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      t2Speed = parseFloat(btn.dataset.speed);
-    });
-  });
-
-  // =========================================================
-  // 4. TAB 3: QUIZ CHECKLIST (6 PERNYATAAN SOAL)
-  // =========================================================
-  const QUIZ_ITEMS = [
-    {
-      text: "Keputusan rancangan untuk kebutuhan K1 pada gambar sudah tepat menurut materi",
-      correct: true,
-      reason: "BENAR — Mengaktifkan SYN Cookies di Web Server adalah mitigasi tepat terhadap serangan banjir SYN half-open (SYN Flood)."
-    },
-    {
-      text: "Penempatan Mail server di zona LAN internal pada gambar sudah tepat menurut materi",
-      correct: false,
-      reason: "SALAH — Mail server menerima trafik publik dari Internet sehingga harus ditempatkan di DMZ (yang seharusnya di LAN internal adalah Database)."
-    },
-    {
-      text: "WPA3 pada Access Point mengenkripsi data aplikasi sampai ke web server di DMZ",
-      correct: false,
-      reason: "SALAH — WPA3 hanya mengenkripsi link radio/udara antara klien dan Access Point. Untuk enkripsi sampai web server di DMZ diperlukan TLS 1.3 (HTTPS)."
-    },
-    {
-      text: "Keputusan rancangan untuk kebutuhan K2 pada gambar sudah tepat menurut materi",
-      correct: false,
-      reason: "SALAH — IPsec dengan AH saja tidak mengenkripsi isi data (hanya autentikasi & integritas). VPN antar cabang untuk data rahasia wajib memakai IPsec ESP Tunnel Mode."
-    },
-    {
-      text: "Penempatan Web server di zona DMZ pada gambar sudah tepat menurut materi",
-      correct: true,
-      reason: "BENAR — Web server adalah layanan publik yang memang tepat ditempatkan di zona DMZ agar terisolasi dari LAN internal."
-    },
-    {
-      text: "Keputusan rancangan untuk kebutuhan K3 pada gambar sudah tepat menurut materi",
-      correct: false,
-      reason: "SALAH — IDS pasif di port mirror hanya mendeteksi/memberi alarm dari salinan trafik dan tidak mampu memblokir. Untuk memblokir SQL Injection diperlukan IPS Inline."
-    }
-  ];
-
-  function buildQuiz() {
-    const list = document.getElementById("quizList");
-    list.innerHTML = "";
-    QUIZ_ITEMS.forEach((item, idx) => {
-      const div = document.createElement("div");
-      div.className = "quiz-item";
-      div.id = `qItem${idx}`;
-      div.innerHTML = `
+      function buildQuiz() {
+        const list = document.getElementById("quizList");
+        list.innerHTML = "";
+        QUIZ_ITEMS.forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.className = "quiz-item";
+          div.id = `qItem${idx}`;
+          div.innerHTML = `
         <label>
           <input type="checkbox" id="qChk${idx}" />
           <span>${idx + 1}. ${item.text}</span>
         </label>
         <div class="quiz-feedback" id="qFb${idx}"></div>
       `;
-      list.appendChild(div);
-    });
-  }
+          list.appendChild(div);
+        });
+      }
 
-  function evaluateQuiz() {
-    let right = 0;
-    QUIZ_ITEMS.forEach((item, idx) => {
-      const checked = document.getElementById(`qChk${idx}`).checked;
-      const box = document.getElementById(`qItem${idx}`);
-      const fb = document.getElementById(`qFb${idx}`);
-      const isUserRight = (checked === item.correct);
-      if (isUserRight) right++;
-      box.className = "quiz-item " + (isUserRight ? "res-correct" : "res-wrong");
-      fb.className = "quiz-feedback show";
-      fb.innerHTML = `<strong>${isUserRight ? "✅ Penilaian Anda Tepat!" : "❌ Kurang Tepat."}</strong> ${item.reason}`;
-    });
-    const scoreBox = document.getElementById("quizScoreBox");
-    scoreBox.className = "quiz-score-box show";
-    scoreBox.textContent = `Skor Evaluasi: ${right} / ${QUIZ_ITEMS.length} benar. ${right === 6 ? "🎉 Sempurna! Semua konsep keamanan jaringan sudah Anda kuasai!" : "Periksa penjelasan di tiap poin di atas untuk memperdalam pemahaman."}`;
-  }
+      function evaluateQuiz() {
+        let right = 0;
+        QUIZ_ITEMS.forEach((item, idx) => {
+          const checked = document.getElementById(`qChk${idx}`).checked;
+          const box = document.getElementById(`qItem${idx}`);
+          const fb = document.getElementById(`qFb${idx}`);
+          const isUserRight = (checked === item.correct);
+          if (isUserRight) right++;
+          box.className = "quiz-item " + (isUserRight ? "res-correct" : "res-wrong");
+          fb.className = "quiz-feedback show";
+          fb.innerHTML = `<strong>${isUserRight ? "✅ Penilaian Anda Tepat!" : "❌ Kurang Tepat."}</strong> ${item.reason}`;
+        });
+        const scoreBox = document.getElementById("quizScoreBox");
+        scoreBox.className = "quiz-score-box show";
+        scoreBox.textContent = `Skor Evaluasi: ${right} / ${QUIZ_ITEMS.length} benar. ${right === 6 ? "🎉 Sempurna! Semua konsep keamanan jaringan sudah Anda kuasai!" : "Periksa penjelasan di tiap poin di atas untuk memperdalam pemahaman."}`;
+      }
 
-  document.getElementById("checkQuizBtn").addEventListener("click", evaluateQuiz);
-  document.getElementById("showKeyBtn").addEventListener("click", () => {
-    QUIZ_ITEMS.forEach((item, idx) => {
-      document.getElementById(`qChk${idx}`).checked = item.correct;
-    });
-    evaluateQuiz();
-  });
-  document.getElementById("resetQuizBtn").addEventListener("click", () => {
-    QUIZ_ITEMS.forEach((_, idx) => {
-      document.getElementById(`qChk${idx}`).checked = false;
-      document.getElementById(`qItem${idx}`).className = "quiz-item";
-      document.getElementById(`qFb${idx}`).className = "quiz-feedback";
-    });
-    document.getElementById("quizScoreBox").className = "quiz-score-box";
-  });
+      document.getElementById("checkQuizBtn").addEventListener("click", evaluateQuiz);
+      document.getElementById("showKeyBtn").addEventListener("click", () => {
+        QUIZ_ITEMS.forEach((item, idx) => {
+          document.getElementById(`qChk${idx}`).checked = item.correct;
+        });
+        evaluateQuiz();
+      });
+      document.getElementById("resetQuizBtn").addEventListener("click", () => {
+        QUIZ_ITEMS.forEach((_, idx) => {
+          document.getElementById(`qChk${idx}`).checked = false;
+          document.getElementById(`qItem${idx}`).className = "quiz-item";
+          document.getElementById(`qFb${idx}`).className = "quiz-feedback";
+        });
+        document.getElementById("quizScoreBox").className = "quiz-score-box";
+      });
 
-  // =========================================================
-  // 5. GLOBAL DISPLAY MODE, NAVBAR, TABS, THEME & LOOP
-  // =========================================================
-  function applyDisplayMode() {
-    const isAna = displayMode === "analogi";
-    document.getElementById("modeTeknisBtn").className = "pill-btn" + (!isAna ? " active" : "");
-    document.getElementById("modeAnalogiBtn").className = "pill-btn" + (isAna ? " active-analogi" : "");
-    document.getElementById("modeIndicatorText").innerHTML = isAna
-      ? "<strong>💡 Mode Tampilan: Analogi Sehari-hari</strong> — Label diubah ke perumpamaan sederhana &amp; kotak analogi ditampilkan di bawah setiap simulasi."
-      : "<strong>🔧 Mode Tampilan: Teknis</strong> — Menampilkan istilah asli keamanan jaringan (DMZ, SYN Cookies, IPsec ESP, IPS Inline, WPA3-SAE, TLS 1.3).";
+      // =========================================================
+      // 5. GLOBAL DISPLAY MODE, NAVBAR, TABS, THEME & LOOP
+      // =========================================================
+      function applyDisplayMode() {
+        const isAna = displayMode === "analogi";
+        document.getElementById("modeTeknisBtn").className = "pill-btn" + (!isAna ? " active" : "");
+        document.getElementById("modeAnalogiBtn").className = "pill-btn" + (isAna ? " active-analogi" : "");
+        document.getElementById("modeIndicatorText").innerHTML = isAna
+          ? "<strong>💡 Mode Tampilan: Analogi Sehari-hari</strong> — Label diubah ke perumpamaan sederhana &amp; kotak analogi ditampilkan di bawah setiap simulasi."
+          : "<strong>🔧 Mode Tampilan: Teknis</strong> — Menampilkan istilah asli keamanan jaringan (DMZ, SYN Cookies, IPsec ESP, IPS Inline, WPA3-SAE, TLS 1.3).";
 
-    document.querySelectorAll(".analogy-box").forEach(el => {
-      el.classList.toggle("visible", isAna);
-    });
-    renderTab1(false);
-    renderCaseUI();
-  }
+        document.querySelectorAll(".analogy-box").forEach(el => {
+          el.classList.toggle("visible", isAna);
+        });
+        renderTab1(false);
+        renderCaseUI();
+      }
 
-  document.getElementById("modeTeknisBtn").addEventListener("click", () => {
-    displayMode = "teknis"; applyDisplayMode();
-  });
-  document.getElementById("modeAnalogiBtn").addEventListener("click", () => {
-    displayMode = "analogi"; applyDisplayMode();
-  });
+      document.getElementById("modeTeknisBtn").addEventListener("click", () => {
+        displayMode = "teknis"; applyDisplayMode();
+      });
+      document.getElementById("modeAnalogiBtn").addEventListener("click", () => {
+        displayMode = "analogi"; applyDisplayMode();
+      });
 
-  document.getElementById("themeBtn").addEventListener("click", (e) => {
-    const html = document.documentElement;
-    const isDark = html.getAttribute("data-theme") === "dark";
-    html.setAttribute("data-theme", isDark ? "light" : "dark");
-    e.target.textContent = isDark ? "🌙 Gelap" : "☀️ Terang";
-  });
+      document.getElementById("themeBtn").addEventListener("click", (e) => {
+        const html = document.documentElement;
+        const isDark = html.getAttribute("data-theme") === "dark";
+        html.setAttribute("data-theme", isDark ? "light" : "dark");
+        e.target.textContent = isDark ? "🌙 Gelap" : "☀️ Terang";
+      });
 
-  function switchPageView(viewId) {
-    document.querySelectorAll(".nav-pill").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
-    document.querySelectorAll(".page-view").forEach(v => v.classList.toggle("active", v.id === viewId));
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (viewId === "viewSimulasi") setTimeout(resizeCanvas, 30);
-  }
+      function switchPageView(viewId) {
+        document.querySelectorAll(".nav-pill").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+        document.querySelectorAll(".page-view").forEach(v => v.classList.toggle("active", v.id === viewId));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (viewId === "viewSimulasi") setTimeout(resizeCanvas, 30);
+      }
 
-  document.querySelectorAll(".nav-pill").forEach(btn => {
-    btn.addEventListener("click", () => switchPageView(btn.dataset.view));
-  });
-  document.getElementById("backToSimBtn").addEventListener("click", () => switchPageView("viewSimulasi"));
-  document.getElementById("backFromEvalBtn").addEventListener("click", () => switchPageView("viewSimulasi"));
+      document.querySelectorAll(".nav-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.view === "viewPanduan" && window.innerWidth > 768) {
+            if (!document.getElementById("viewSimulasi").classList.contains("active")) {
+              switchPageView("viewSimulasi");
+            }
+            startSpotlightTour();
+            return;
+          }
+          switchPageView(btn.dataset.view);
+        });
+      });
 
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      activeTab = btn.dataset.tab;
-      document.getElementById(activeTab).classList.add("active");
+      // === DESKTOP SPOTLIGHT TOUR ===
+      const TOUR_STEPS = [
+        {
+          selector: "#tab1 .toolbar",
+          onEnter: () => document.querySelector('.tab-btn[data-tab="tab1"]').click(),
+          title: "1. Toggle Rancangan Soal vs Benar (DMZ/LAN)",
+          desc: "Gunakan toggle ini untuk membandingkan penempatan salah pada soal (Database di DMZ, Mail di LAN) dengan penempatan benar (Best Practice)."
+        },
+        {
+          selector: "#tab2 .case-tabs",
+          onEnter: () => document.querySelector('.tab-btn[data-tab="tab2"]').click(),
+          title: "2. Simulasi Kasus K1–K4 & WPA3/TLS",
+          desc: "Pilih kasus K1 (SYN Cookies), K2 (IPsec AH vs ESP), K3 (IDS vs IPS), atau K4 (WPA3-SAE + toggle TLS 1.3) untuk melihat animasi alur paket."
+        },
+        {
+          selector: "#modeAnalogiBtn",
+          title: "3. Toggle Mode Teknis ↔ Analogi",
+          desc: "Klik tombol ini untuk mengubah istilah jaringan menjadi perumpamaan sehari-hari (Lobi vs Brankas, CCTV vs Satpam Pintu, dll.)."
+        },
+        {
+          selector: '.nav-pill[data-view="viewEvaluasi"]',
+          title: "4. Halaman Evaluasi 6 Pernyataan",
+          desc: "Setelah mencoba simulasi, klik menu Evaluasi di navbar ini untuk menguji pemahaman Anda pada 6 pernyataan soal kantor notaris."
+        }
+      ];
+
+      const tourSpot = document.createElement("div");
+      tourSpot.className = "tour-spotlight";
+      const tourTip = document.createElement("div");
+      tourTip.className = "tour-tooltip";
+      tourTip.innerHTML = `
+        <div class="tour-head">
+          <span class="tour-title" id="tourTitle"></span>
+          <button type="button" class="tour-close" id="tourCloseBtn">× Tutup</button>
+        </div>
+        <div class="tour-body" id="tourDesc"></div>
+        <div class="tour-steps-dots" id="tourDots"></div>
+        <div class="tour-footer">
+          <button type="button" class="btn btn-sm" id="tourPrevBtn">← Sebelumnya</button>
+          <button type="button" class="btn btn-sm btn-primary" id="tourNextBtn">Lanjut →</button>
+        </div>
+      `;
+      document.body.appendChild(tourSpot);
+      document.body.appendChild(tourTip);
+
+      let tourIdx = 0;
+      let tourActive = false;
+
+      function positionTour() {
+        if (!tourActive) return;
+        if (window.innerWidth <= 768) { stopSpotlightTour(); return; }
+        const step = TOUR_STEPS[tourIdx];
+        const target = document.querySelector(step.selector);
+        if (!target) return;
+        const r = target.getBoundingClientRect();
+        const pad = 6;
+        tourSpot.style.top = Math.max(4, r.top - pad) + "px";
+        tourSpot.style.left = Math.max(4, r.left - pad) + "px";
+        tourSpot.style.width = Math.min(window.innerWidth - 8, r.width + pad * 2) + "px";
+        tourSpot.style.height = Math.min(window.innerHeight - 8, r.height + pad * 2) + "px";
+
+        const tipW = tourTip.offsetWidth || 360;
+        const tipH = tourTip.offsetHeight || 200;
+        let top = r.bottom + 14;
+        if (top + tipH > window.innerHeight - 12) top = Math.max(12, r.top - tipH - 14);
+        let left = r.left + (r.width - tipW) / 2;
+        left = Math.max(12, Math.min(window.innerWidth - tipW - 12, left));
+        tourTip.style.top = top + "px";
+        tourTip.style.left = left + "px";
+      }
+
+      function renderTourStep() {
+        const step = TOUR_STEPS[tourIdx];
+        if (step.onEnter) step.onEnter();
+        document.getElementById("tourTitle").textContent = step.title;
+        document.getElementById("tourDesc").textContent = step.desc;
+        const dots = document.getElementById("tourDots");
+        dots.innerHTML = "";
+        TOUR_STEPS.forEach((_, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "tour-step-dot" + (i === tourIdx ? " active" : "");
+          b.textContent = i + 1;
+          b.addEventListener("click", () => { tourIdx = i; renderTourStep(); });
+          dots.appendChild(b);
+        });
+        document.getElementById("tourPrevBtn").disabled = tourIdx === 0;
+        document.getElementById("tourNextBtn").textContent = tourIdx === TOUR_STEPS.length - 1 ? "✓ Selesai" : "Lanjut →";
+        const target = document.querySelector(step.selector);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(positionTour, 80);
+        setTimeout(positionTour, 320);
+      }
+
+      function startSpotlightTour() {
+        if (window.innerWidth <= 768) return;
+        tourIdx = 0;
+        tourActive = true;
+        tourSpot.classList.add("active");
+        tourTip.classList.add("active");
+        renderTourStep();
+      }
+
+      function stopSpotlightTour() {
+        tourActive = false;
+        tourSpot.classList.remove("active");
+        tourTip.classList.remove("active");
+      }
+
+      document.getElementById("tourCloseBtn").addEventListener("click", stopSpotlightTour);
+      document.getElementById("tourPrevBtn").addEventListener("click", () => {
+        if (tourIdx > 0) { tourIdx--; renderTourStep(); }
+      });
+      document.getElementById("tourNextBtn").addEventListener("click", () => {
+        if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); }
+        else stopSpotlightTour();
+      });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && tourActive) stopSpotlightTour(); });
+      window.addEventListener("scroll", positionTour, { passive: true });
+      window.addEventListener("resize", () => {
+        if (tourActive && window.innerWidth <= 768) stopSpotlightTour();
+        else positionTour();
+      });
+      document.getElementById("backToSimBtn").addEventListener("click", () => switchPageView("viewSimulasi"));
+      document.getElementById("backFromEvalBtn").addEventListener("click", () => switchPageView("viewSimulasi"));
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          activeTab = btn.dataset.tab;
+          document.getElementById(activeTab).classList.add("active");
+          resizeCanvas();
+        });
+      });
+
+      function resizeCanvas() {
+        if (activeTab !== "tab2") return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = sim2.canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(320, Math.floor(rect.width));
+        const h = 360;
+        sim2.canvas.width = Math.floor(w * dpr);
+        sim2.canvas.height = Math.floor(h * dpr);
+        sim2.canvas.style.height = h + "px";
+        const ctx = sim2.canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sim2.ctx = ctx;
+        sim2.w = w;
+        sim2.h = h;
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+
+      let lastTs = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        if (activeTab === "tab2") {
+          sim2.update(dt);
+          sim2.draw();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      // Glossary Search
+      (function initGlosSearch() {
+        const inp = document.getElementById("glosSearchInput");
+        const clr = document.getElementById("glosClearBtn");
+        const cnt = document.getElementById("glosCount");
+        const emp = document.getElementById("glosEmpty");
+        const rows = Array.from(document.querySelectorAll("#glosTable tbody tr"));
+        if (!inp || !rows.length) return;
+        function filter() {
+          const q = inp.value.trim().toLowerCase();
+          let shown = 0;
+          rows.forEach(tr => {
+            const match = !q || tr.textContent.toLowerCase().includes(q);
+            tr.style.display = match ? "" : "none";
+            if (match) shown++;
+          });
+          cnt.textContent = `Menampilkan ${shown} / ${rows.length} istilah`;
+          emp.style.display = shown === 0 ? "block" : "none";
+        }
+        inp.addEventListener("input", filter);
+        clr.addEventListener("click", () => { inp.value = ""; filter(); inp.focus(); });
+        filter();
+      })();
+
+      // Mobile Portrait-First Enhancements (Scrollable Viewport + Zoom, Table Wrap, Floating Back)
+      (function initMobileUX() {
+        document.querySelectorAll(".topo-stage, .canvas-box").forEach(box => {
+          const parent = box.parentElement;
+          const bar = document.createElement("div");
+          bar.className = "mobile-zoom-bar";
+          bar.innerHTML = `<span>← Geser diagram ke samping →</span><div class="mz-btns"><button type="button" class="mz-100 active">Zoom 100%</button><button type="button" class="mz-fit">Fit Layar</button></div>`;
+          const vp = document.createElement("div");
+          vp.className = "diagram-viewport";
+          const inner = document.createElement("div");
+          inner.className = "diagram-inner";
+          parent.insertBefore(bar, box);
+          parent.insertBefore(vp, box);
+          inner.appendChild(box);
+          vp.appendChild(inner);
+
+          const b100 = bar.querySelector(".mz-100");
+          const bFit = bar.querySelector(".mz-fit");
+          b100.addEventListener("click", () => {
+            vp.classList.remove("fit-mode");
+            b100.classList.add("active");
+            bFit.classList.remove("active");
+            resizeCanvas();
+          });
+          bFit.addEventListener("click", () => {
+            vp.classList.add("fit-mode");
+            bFit.classList.add("active");
+            b100.classList.remove("active");
+            resizeCanvas();
+          });
+        });
+
+        document.querySelectorAll("table").forEach(tbl => {
+          if (tbl.parentElement && !tbl.parentElement.classList.contains("table-scroll-wrap")) {
+            const w = document.createElement("div");
+            w.className = "table-scroll-wrap";
+            tbl.parentElement.insertBefore(w, tbl);
+            w.appendChild(tbl);
+          }
+        });
+
+        const fab = document.createElement("button");
+        fab.type = "button";
+        fab.className = "floating-back-sim";
+        fab.textContent = "↑ Ke Ilustrasi";
+        fab.addEventListener("click", () => {
+          const simView = document.getElementById("viewSimulasi");
+          if (simView && !simView.classList.contains("active")) {
+            switchPageView("viewSimulasi");
+          }
+          const target = document.querySelector(".tabs-card");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          else window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        document.body.appendChild(fab);
+        window.addEventListener("scroll", () => {
+          fab.classList.toggle("show", window.scrollY > 340);
+        }, { passive: true });
+      })();
+
+      // Init
+      buildQuiz();
+      caseOpt = CASE_META[activeCase].defaultOpt;
+      applyDisplayMode();
       resizeCanvas();
-    });
-  });
-
-  function resizeCanvas() {
-    if (activeTab !== "tab2") return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = sim2.canvas.parentElement.getBoundingClientRect();
-    const w = Math.max(320, Math.floor(rect.width));
-    const h = 360;
-    sim2.canvas.width = Math.floor(w * dpr);
-    sim2.canvas.height = Math.floor(h * dpr);
-    sim2.canvas.style.height = h + "px";
-    const ctx = sim2.canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sim2.ctx = ctx;
-    sim2.w = w;
-    sim2.h = h;
-  }
-
-  window.addEventListener("resize", resizeCanvas);
-
-  let lastTs = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastTs) / 1000);
-    lastTs = now;
-    if (activeTab === "tab2") {
-      sim2.update(dt);
-      sim2.draw();
-    }
-    requestAnimationFrame(loop);
-  }
-
-  // Glossary Search
-  (function initGlosSearch() {
-    const inp = document.getElementById("glosSearchInput");
-    const clr = document.getElementById("glosClearBtn");
-    const cnt = document.getElementById("glosCount");
-    const emp = document.getElementById("glosEmpty");
-    const rows = Array.from(document.querySelectorAll("#glosTable tbody tr"));
-    if (!inp || !rows.length) return;
-    function filter() {
-      const q = inp.value.trim().toLowerCase();
-      let shown = 0;
-      rows.forEach(tr => {
-        const match = !q || tr.textContent.toLowerCase().includes(q);
-        tr.style.display = match ? "" : "none";
-        if (match) shown++;
-      });
-      cnt.textContent = `Menampilkan ${shown} / ${rows.length} istilah`;
-      emp.style.display = shown === 0 ? "block" : "none";
-    }
-    inp.addEventListener("input", filter);
-    clr.addEventListener("click", () => { inp.value = ""; filter(); inp.focus(); });
-    filter();
-  })();
-
-  // Mobile Portrait-First Enhancements (Scrollable Viewport + Zoom, Table Wrap, Floating Back)
-  (function initMobileUX() {
-    document.querySelectorAll(".topo-stage, .canvas-box").forEach(box => {
-      const parent = box.parentElement;
-      const bar = document.createElement("div");
-      bar.className = "mobile-zoom-bar";
-      bar.innerHTML = `<span>← Geser diagram ke samping →</span><div class="mz-btns"><button type="button" class="mz-100 active">Zoom 100%</button><button type="button" class="mz-fit">Fit Layar</button></div>`;
-      const vp = document.createElement("div");
-      vp.className = "diagram-viewport";
-      const inner = document.createElement("div");
-      inner.className = "diagram-inner";
-      parent.insertBefore(bar, box);
-      parent.insertBefore(vp, box);
-      inner.appendChild(box);
-      vp.appendChild(inner);
-
-      const b100 = bar.querySelector(".mz-100");
-      const bFit = bar.querySelector(".mz-fit");
-      b100.addEventListener("click", () => {
-        vp.classList.remove("fit-mode");
-        b100.classList.add("active");
-        bFit.classList.remove("active");
-        resizeCanvas();
-      });
-      bFit.addEventListener("click", () => {
-        vp.classList.add("fit-mode");
-        bFit.classList.add("active");
-        b100.classList.remove("active");
-        resizeCanvas();
-      });
-    });
-
-    document.querySelectorAll("table").forEach(tbl => {
-      if (tbl.parentElement && !tbl.parentElement.classList.contains("table-scroll-wrap")) {
-        const w = document.createElement("div");
-        w.className = "table-scroll-wrap";
-        tbl.parentElement.insertBefore(w, tbl);
-        w.appendChild(tbl);
-      }
-    });
-
-    const fab = document.createElement("button");
-    fab.type = "button";
-    fab.className = "floating-back-sim";
-    fab.textContent = "↑ Ke Ilustrasi";
-    fab.addEventListener("click", () => {
-      const simView = document.getElementById("viewSimulasi");
-      if (simView && !simView.classList.contains("active")) {
-        switchPageView("viewSimulasi");
-      }
-      const target = document.querySelector(".tabs-card");
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      else window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-    document.body.appendChild(fab);
-    window.addEventListener("scroll", () => {
-      fab.classList.toggle("show", window.scrollY > 340);
-    }, { passive: true });
-  })();
-
-  // Init
-  buildQuiz();
-  caseOpt = CASE_META[activeCase].defaultOpt;
-  applyDisplayMode();
-  resizeCanvas();
-  requestAnimationFrame(loop);
-})();
-</script>
+      requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
+
 </html>
