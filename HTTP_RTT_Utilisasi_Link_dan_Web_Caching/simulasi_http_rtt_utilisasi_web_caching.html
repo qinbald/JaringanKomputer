@@ -723,8 +723,32 @@
     padding: 22px 20px 44px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
   }
+  .doc-hero {
+    background: linear-gradient(135deg, var(--primary-soft), var(--purple-soft));
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+  }
+  .doc-hero h2 { font-size: 21px; font-weight: 800; margin: 10px 0 8px; color: var(--text); }
+  .doc-hero p { font-size: 14.5px; color: var(--text-muted); line-height: 1.7; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  .tag-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
+  .tag-green { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+  .tag-red { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+  .tag-amber { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); }
+  .tag-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
   .doc-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -732,10 +756,20 @@
     padding: 22px 24px;
     box-shadow: var(--shadow-sm);
   }
+  .doc-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
   .doc-card h2 {
-    font-size: 18px;
+    font-size: 17.5px;
     font-weight: 800;
-    margin-bottom: 10px;
+    margin: 0;
     color: var(--text);
     display: flex;
     align-items: center;
@@ -1017,6 +1051,7 @@
             <button class="btn" id="t1PauseBtn">⏸ Pause</button>
             <button class="btn" id="t1ResetBtn">↺ Reset</button>
             <span style="font-size:12px; color:var(--text-soft); margin-left:6px;">Kecepatan:</span>
+            <button class="btn btn-sm t1-speed" data-speed="0.2">0.2x</button>
             <button class="btn btn-sm t1-speed" data-speed="0.5">0.5x</button>
             <button class="btn btn-sm t1-speed active" data-speed="1">1x</button>
             <button class="btn btn-sm t1-speed" data-speed="2">2x</button>
@@ -1055,6 +1090,11 @@
             </div>
             <button class="btn btn-sm" id="t2PauseBtn">⏸ Pause</button>
             <button class="btn btn-sm" id="t2ResetBtn">↺ Kosongkan Antrean</button>
+            <span style="font-size:12px; color:var(--text-soft); margin-left:4px;">Kecepatan:</span>
+            <button class="btn btn-sm t2-speed" data-speed="0.2">0.2x</button>
+            <button class="btn btn-sm t2-speed" data-speed="0.5">0.5x</button>
+            <button class="btn btn-sm t2-speed active" data-speed="1">1x</button>
+            <button class="btn btn-sm t2-speed" data-speed="2">2x</button>
           </div>
           <div class="legend">
             <span class="legend-item"><span class="dot" style="background:#3b82f6"></span> Paket Permintaan</span>
@@ -1100,6 +1140,7 @@
             <button class="btn" id="t3PauseBtn">⏸ Pause</button>
             <button class="btn" id="t3ResetBtn">↺ Reset</button>
             <span style="font-size:12px; color:var(--text-soft); margin-left:6px;">Kecepatan:</span>
+            <button class="btn btn-sm t3-speed" data-speed="0.2">0.2x</button>
             <button class="btn btn-sm t3-speed" data-speed="0.5">0.5x</button>
             <button class="btn btn-sm t3-speed active" data-speed="1">1x</button>
             <button class="btn btn-sm t3-speed" data-speed="2">2x</button>
@@ -1145,53 +1186,77 @@
 <!-- HALAMAN MATERI & KONTEKS -->
 <section class="page-view" id="viewMateri">
   <div class="doc-wrap">
-    <div class="doc-card">
-      <h2>🏫 1. Konteks Materi: Application Layer &amp; Performa Jaringan Kampus</h2>
-      <p>Dalam mata kuliah <strong>Jaringan Komputer</strong>, topik <strong>Application Layer (Lapisan Aplikasi)</strong> membahas protokol komunikasi aplikasi di jaringan—khususnya <strong>HTTP</strong> dan <strong>Web Caching (Proxy Server)</strong>. Keputusan di level aplikasi berdampak langsung pada beban jalur fisik Internet kampus.</p>
-      <p style="margin-top:8px;">Bayangkan sebuah kampus dengan banyak mahasiswa yang mengakses web bersamaan melalui Wi-Fi kampus atau kabel lab (<strong>jaringan LAN lokal</strong>). Seluruh trafik Internet tersebut harus melewati <strong>satu pipa akses ISP</strong> berkapasitas terbatas (<strong>1,00 Mbps = 1000 kbit/detik</strong>).</p>
-      <div class="doc-grid">
-        <div class="doc-mini">
-          <strong>🌐 1. Efisiensi Pengambilan Halaman (HTTP RTT)</strong>
-          <p style="margin-top:4px;">Satu halaman web terdiri dari <strong>1 Base HTML + 10 objek referensi</strong> (total 11 objek). <em>Non-Persistent HTTP</em> membuka koneksi TCP baru tiap objek (22 RTT), sedangkan <em>Persistent HTTP</em> cukup membuka 1 koneksi TCP di awal (12 RTT).</p>
-        </div>
-        <div class="doc-mini">
-          <strong>🚦 2. Kepadatan Pipa ISP &amp; Solusi Web Caching</strong>
-          <p style="margin-top:4px;">Tanpa cache, utilisasi mencapai <strong>96%</strong> sehingga antrean menumpuk eksponensial. Dengan <strong>Cache LAN (h = 50%)</strong>, separuh permintaan dijawab lokal (0,020 dtk) tanpa melewati pipa ISP—utilisasi turun ke <strong>48%</strong> dan delay rata-rata turun menjadi <strong>0,77 detik</strong>.</p>
-        </div>
+    <div class="doc-hero">
+      <div class="tag-row">
+        <span class="tag tag-blue">🌐 Application Layer</span>
+        <span class="tag tag-purple">HTTP/1.0 vs HTTP/1.1</span>
+        <span class="tag tag-red">Utilisasi Link (96% Kritis)</span>
+        <span class="tag tag-green">Web Caching (Proxy LAN)</span>
       </div>
+      <h2>Konteks Materi: Performa Web &amp; Pipa Internet Kampus</h2>
+      <p>Dalam kuliah <strong>Jaringan Komputer</strong>, topik <em>Application Layer</em> membahas cara kerja protokol aplikasi seperti <strong>HTTP</strong> dan <strong>Web Caching (Proxy Server)</strong>. Pada skenario ini, ratusan mahasiswa memakai Wi-Fi/kabel lab (<strong>LAN lokal kampus</strong>) yang seluruh trafiknya melewati <strong>satu pipa akses ISP 1,00 Mbps</strong>. Keputusan di level aplikasi menentukan apakah halaman cepat terbuka dan apakah pipa ISP macet atau lancar.</p>
     </div>
 
     <div class="doc-card">
-      <h2>🧮 2. Ringkasan Rumus &amp; Pembahasan Lengkap (a – f)</h2>
+      <div class="doc-card-head">
+        <h2>🧩 1. Tiga Konsep Inti yang Saling Berkaitan</h2>
+        <span class="tag tag-amber">Gambaran Utuh</span>
+      </div>
+      <div class="doc-grid">
+        <div class="doc-mini">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong>⚡ Efisiensi HTTP RTT</strong>
+            <span class="tag tag-blue">22 RTT vs 12 RTT</span>
+          </div>
+          <p>Satu halaman web terdiri dari <strong>1 Base HTML + 10 objek referensi</strong> (11 objek). <em>Non-Persistent HTTP</em> membuka koneksi TCP baru tiap objek (<code>2 × 11 = 22 RTT</code>), sedangkan <em>Persistent HTTP</em> cukup membuka 1 koneksi TCP di awal (<code>1 + 11 = 12 RTT</code>).</p>
+        </div>
+        <div class="doc-mini">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong>🚦 Kepadatan Pipa &amp; Web Cache</strong>
+            <span class="tag tag-green">96% → 48%</span>
+          </div>
+          <p>Tanpa cache, beban trafik mencapai <strong>96%</strong> sehingga antrean menumpuk eksponensial. Dengan <strong>Cache LAN (h = 50%)</strong>, separuh permintaan langsung dijawab lokal (<code>0,020 dtk</code>) tanpa lewat ISP—utilisasi turun ke <strong>48%</strong> dan delay rata-rata turun menjadi <strong>0,77 detik</strong>.</p>
+        </div>
+      </div>
+      <div class="doc-callout">💡 <strong>LAN Lokal Kampus vs Kuota Sendiri:</strong> Wi-Fi kampus dan kabel Ethernet lab adalah bagian dari <strong>LAN lokal kampus</strong> yang terhubung ke Cache LAN. Jika mahasiswa memakai kuota seluler sendiri, trafik keluar langsung lewat BTS operator sehingga tidak memakai Cache LAN maupun pipa ISP kampus.</div>
+    </div>
+
+    <div class="doc-card">
+      <div class="doc-card-head">
+        <h2>🧮 2. Ringkasan Rumus &amp; Kunci Jawaban (a – f)</h2>
+        <span class="tag tag-green">Lengkap</span>
+      </div>
       <table class="doc-table">
         <thead>
           <tr><th>Poin</th><th>Pertanyaan</th><th>Rumus &amp; Perhitungan</th><th>Hasil</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>a</strong></td><td>Total RTT Non-Persistent HTTP</td><td><code>2 × (1 + 10)</code></td><td><strong>22 RTT</strong></td></tr>
-          <tr><td><strong>b</strong></td><td>Total RTT Persistent HTTP</td><td><code>1 + (1 + 10)</code></td><td><strong>12 RTT</strong></td></tr>
-          <tr><td><strong>c</strong></td><td>Utilisasi link akses tanpa cache</td><td><code>(12 × 80) / 1000 × 100%</code></td><td><strong>96%</strong></td></tr>
-          <tr><td><strong>d</strong></td><td>Utilisasi link akses dengan cache</td><td><code>(1 − 0,50) × 96%</code></td><td><strong>48%</strong></td></tr>
-          <tr><td><strong>e</strong></td><td>Delay rata-rata (D_avg) dengan cache</td><td><code>0,020 + (0,50 × 1,5)</code></td><td><strong>0.77 detik</strong></td></tr>
-          <tr><td><strong>f</strong></td><td>Kondisi link akses tanpa cache</td><td>Utilisasi 96% mendekati 100%</td><td><strong>Hampir jenuh, antrean menumpuk</strong></td></tr>
+          <tr><td><span class="tag tag-blue">a</span></td><td>Total RTT Non-Persistent HTTP</td><td><code>2 × (1 + 10)</code></td><td><strong>22 RTT</strong></td></tr>
+          <tr><td><span class="tag tag-purple">b</span></td><td>Total RTT Persistent HTTP</td><td><code>1 + (1 + 10)</code></td><td><strong>12 RTT</strong></td></tr>
+          <tr><td><span class="tag tag-red">c</span></td><td>Utilisasi link akses tanpa cache</td><td><code>(12 × 80) / 1000 × 100%</code></td><td><strong>96%</strong></td></tr>
+          <tr><td><span class="tag tag-green">d</span></td><td>Utilisasi link akses dengan cache</td><td><code>(1 − 0,50) × 96%</code></td><td><strong>48%</strong></td></tr>
+          <tr><td><span class="tag tag-green">e</span></td><td>Delay rata-rata (D_avg) dengan cache</td><td><code>0,020 + (0,50 × 1,5)</code></td><td><strong>0.77 detik</strong></td></tr>
+          <tr><td><span class="tag tag-red">f</span></td><td>Kondisi link akses tanpa cache</td><td>Utilisasi 96% mendekati 100%</td><td><strong>Hampir jenuh, antrean menumpuk</strong></td></tr>
         </tbody>
       </table>
-      <div class="doc-callout">💡 <strong>Catatan LAN Lokal vs Kuota Sendiri:</strong> Wi-Fi kampus dan kabel Ethernet lab adalah bagian dari <strong>LAN lokal kampus</strong> yang terhubung ke Cache LAN. Jika mahasiswa memakai kuota seluler sendiri, trafik mereka keluar langsung lewat BTS operator sehingga tidak memakai Cache LAN maupun pipa ISP kampus.</div>
     </div>
 
     <div class="doc-card">
-      <h2>📚 3. Glosarium Istilah Penting</h2>
+      <div class="doc-card-head">
+        <h2>📚 3. Glosarium Istilah Penting</h2>
+        <span class="tag tag-blue">Referensi Cepat</span>
+      </div>
       <table class="doc-table">
         <thead>
-          <tr><th>Istilah</th><th>Makna / Penjelasan</th></tr>
+          <tr><th>Istilah &amp; Label</th><th>Makna / Penjelasan</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>RTT (Round-Trip Time)</strong></td><td>Waktu 1 kali perjalanan pulang-pergi paket dari <em>client</em> ke <em>server</em> dan kembali lagi.</td></tr>
-          <tr><td><strong>Base HTML &amp; Objek Referensi</strong></td><td>File HTML utama beserta file pendukungnya (gambar, CSS, JavaScript) yang menyusun satu halaman web.</td></tr>
-          <tr><td><strong>Non-Persistent vs Persistent</strong></td><td><em>Non-Persistent</em> membuka koneksi TCP baru untuk tiap objek (2 RTT/objek); <em>Persistent</em> memakai ulang 1 koneksi TCP untuk semua objek.</td></tr>
-          <tr><td><strong>Utilisasi Link (ρ)</strong></td><td>Persentase kapasitas pipa akses yang terpakai (<code>r × L / R</code>). Mendekati 100% menyebabkan <em>queueing delay</em> melonjak drastis.</td></tr>
-          <tr><td><strong>Web Cache / Proxy LAN</strong></td><td>Server lokal di dalam kampus yang menyimpan salinan objek web populer agar <em>Cache HIT</em> tidak perlu melewati pipa ISP.</td></tr>
-          <tr><td><strong>Cache HIT vs MISS</strong></td><td><em>HIT</em> (<code>h</code>) berarti objek ditemukan di Cache LAN lokal; <em>MISS</em> (<code>1−h</code>) harus diambil ke <em>Origin Server</em> lewat Internet.</td></tr>
+          <tr><td><strong>RTT (Round-Trip Time)</strong> <span class="tag tag-blue">Waktu</span></td><td>Waktu 1 kali perjalanan pulang-pergi paket dari <em>client</em> ke <em>server</em> dan kembali lagi.</td></tr>
+          <tr><td><strong>Base HTML &amp; Referensi</strong> <span class="tag tag-purple">Web</span></td><td>File HTML utama beserta file pendukungnya (gambar, CSS, JS) yang menyusun satu halaman web.</td></tr>
+          <tr><td><strong>Non-Persistent vs Persistent</strong> <span class="tag tag-blue">HTTP</span></td><td><em>Non-Persistent</em> membuka koneksi TCP baru tiap objek (2 RTT/objek); <em>Persistent</em> memakai ulang 1 koneksi TCP untuk semua objek.</td></tr>
+          <tr><td><strong>Utilisasi Link (ρ)</strong> <span class="tag tag-red">Performa</span></td><td>Persentase kapasitas pipa akses yang terpakai (<code>r × L / R</code>). Mendekati 100% membuat <em>queueing delay</em> melonjak eksponensial.</td></tr>
+          <tr><td><strong>Web Cache / Proxy LAN</strong> <span class="tag tag-green">Solusi</span></td><td>Server lokal di dalam kampus yang menyimpan salinan objek web populer agar <em>Cache HIT</em> tidak perlu melewati pipa ISP.</td></tr>
+          <tr><td><strong>Cache HIT vs MISS</strong> <span class="tag tag-amber">Peluang</span></td><td><em>HIT</em> (<code>h</code>) berarti objek ditemukan di Cache LAN lokal; <em>MISS</em> (<code>1−h</code>) harus diambil ke <em>Origin Server</em> lewat Internet.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1771,6 +1836,7 @@
     gCtx: null, gw: 340, gh: 360,
     cacheEnabled: false,
     running: true,
+    speed: 1,
     spawnAcc: 0,
     pipeTimer: 0,
     hitCounter: 0,
@@ -1789,16 +1855,17 @@
 
     update(dt) {
       if (!this.running) return;
+      const sdt = dt * this.speed;
       const m = computeMetrics();
       const effU = this.cacheEnabled ? m.uCache : m.uNoCache;
       const rho = effU / 100;
 
       // Animate pipe stripes
-      this.stripeOffset = (this.stripeOffset + dt * (rho >= 0.9 ? 22 : 55)) % 24;
+      this.stripeOffset = (this.stripeOffset + sdt * (rho >= 0.9 ? 22 : 55)) % 24;
 
       // Spawn packets proportional to r (scaled visually so 12 req/s ~ 3.2 visual packets/s)
       const visualRate = Math.max(0.6, state.r * 0.27);
-      this.spawnAcc += dt * visualRate;
+      this.spawnAcc += sdt * visualRate;
       if (this.spawnAcc >= 1) {
         this.spawnAcc -= 1;
         this.packets.push({
@@ -1810,7 +1877,7 @@
 
       // Service rate from queue into ISP pipe
       const serviceRate = Math.max(0.5, (m.R_kbit / state.L) * 0.27);
-      this.pipeTimer += dt * serviceRate;
+      this.pipeTimer += sdt * serviceRate;
       if (this.pipeTimer >= 1) {
         this.pipeTimer = Math.min(this.pipeTimer - 1, 1);
         if (this.queuePackets.length > 0) {
@@ -1821,7 +1888,7 @@
 
       // Keep queue visually aligned with theoretical congestion
       const targetMaxQ = rho > 1.0 ? 18 : (rho >= 0.9 ? 14 : (rho >= 0.75 ? 6 : 2));
-      if (rho >= 0.92 && this.queuePackets.length < 8 && Math.random() < dt * 2.2) {
+      if (rho >= 0.92 && this.queuePackets.length < 8 && Math.random() < sdt * 2.2) {
         this.queuePackets.push({ id: Math.random() });
       }
       if (this.queuePackets.length > targetMaxQ) {
@@ -1832,7 +1899,7 @@
       for (let i = this.packets.length - 1; i >= 0; i--) {
         const p = this.packets[i];
         if (p.stage === "toCache") {
-          p.t += dt * 1.9;
+          p.t += sdt * 1.9;
           if (p.t >= 1) {
             // Decide HIT or MISS
             let hit = false;
@@ -1858,18 +1925,18 @@
             }
           }
         } else if (p.stage === "hitReturn") {
-          p.t += dt * 2.2;
+          p.t += sdt * 2.2;
           if (p.t >= 1) this.packets.splice(i, 1);
         } else if (p.stage === "toPipe") {
           const pipeSpeed = rho >= 0.9 ? 0.85 : 1.55;
-          p.t += dt * pipeSpeed;
+          p.t += sdt * pipeSpeed;
           if (p.t >= 1) this.packets.splice(i, 1);
         }
       }
 
       // Update flashes
       for (let i = this.flashes.length - 1; i >= 0; i--) {
-        this.flashes[i].t += dt * 1.7;
+        this.flashes[i].t += sdt * 1.7;
         if (this.flashes[i].t >= 1) this.flashes.splice(i, 1);
       }
     },
@@ -2271,6 +2338,13 @@
   });
   document.getElementById("t2ResetBtn").addEventListener("click", () => {
     tab2.resetQueue();
+  });
+  document.querySelectorAll(".t2-speed").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".t2-speed").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      tab2.speed = parseFloat(btn.dataset.speed);
+    });
   });
 
   // =========================================================

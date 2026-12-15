@@ -616,8 +616,32 @@
     padding: 22px 20px 44px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
   }
+  .doc-hero {
+    background: linear-gradient(135deg, var(--primary-soft), var(--purple-soft));
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+  }
+  .doc-hero h2 { font-size: 21px; font-weight: 800; margin: 10px 0 8px; color: var(--text); }
+  .doc-hero p { font-size: 14.5px; color: var(--text-muted); line-height: 1.7; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  .tag-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
+  .tag-green { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+  .tag-red { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+  .tag-amber { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); }
+  .tag-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
   .doc-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -625,10 +649,20 @@
     padding: 22px 24px;
     box-shadow: var(--shadow-sm);
   }
+  .doc-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
   .doc-card h2 {
-    font-size: 18px;
+    font-size: 17.5px;
     font-weight: 800;
-    margin-bottom: 10px;
+    margin: 0;
     color: var(--text);
     display: flex;
     align-items: center;
@@ -896,6 +930,11 @@
           <button class="btn btn-primary" id="t2PlayBtn">▶ Play Simulasi</button>
           <button class="btn" id="t2PauseBtn">⏸ Pause</button>
           <button class="btn" id="t2ResetBtn">↺ Reset</button>
+          <span style="font-size:12px; color:var(--text-soft); margin-left:4px;">Kecepatan:</span>
+          <button class="btn btn-sm t2-speed" data-speed="0.2">0.2x</button>
+          <button class="btn btn-sm t2-speed" data-speed="0.5">0.5x</button>
+          <button class="btn btn-sm t2-speed active" data-speed="1">1x</button>
+          <button class="btn btn-sm t2-speed" data-speed="2">2x</button>
         </div>
       </div>
 
@@ -952,24 +991,45 @@
 <!-- HALAMAN MATERI & KONTEKS -->
 <section class="page-view" id="viewMateri">
   <div class="doc-wrap">
+    <div class="doc-hero">
+      <div class="tag-row">
+        <span class="tag tag-blue">🔐 Keamanan Jaringan</span>
+        <span class="tag tag-purple">Kriptografi Asimetris (RSA)</span>
+        <span class="tag tag-amber">🚢 Studi Kasus Pelabuhan</span>
+        <span class="tag tag-green">Square-and-Multiply</span>
+      </div>
+      <h2>Konteks Materi: Bagaimana Pesan Rahasia Tetap Aman di Jalur Publik?</h2>
+      <p>Pada jaringan publik seperti Internet atau jalur komunikasi pelabuhan, siapa saja bisa menyadap paket yang lewat. <strong>Kriptografi RSA</strong> menyelesaikan masalah ini tanpa mengharuskan pengirim dan penerima bertemu untuk bertukar kunci rahasia—cukup menggunakan pasangan <strong>Kunci Publik (e, n)</strong> untuk mengunci dan <strong>Kunci Privat (d, n)</strong> untuk membuka.</p>
+    </div>
+
     <div class="doc-card">
-      <h2>🚢 1. Konteks Masalah &amp; Gambaran Besar Materi</h2>
-      <p>Dalam mata kuliah <strong>Keamanan Jaringan</strong>, salah satu tantangan utama adalah bagaimana dua pihak dapat saling berkirim pesan rahasia melewati <strong>jaringan publik</strong> (yang rawan disadap) tanpa pernah bertemu langsung untuk bertukar kunci rahasia sebelumnya.</p>
-      <p style="margin-top:8px;">Pada studi kasus soal ini, sebuah pesan di pelabuhan dienkripsi memakai <strong>RSA Mainan (<em>Toy RSA</em>)</strong> dengan parameter milik penerima: <strong>p = 3</strong>, <strong>q = 19</strong>, dan kunci publik <strong>e = 11</strong>. Ciphertext yang diterima adalah <strong>c = 22</strong>, dan tugas kita adalah menemukan kunci privat <strong>d</strong> lalu mendekripsinya menjadi plaintext asli <strong>m = 34</strong>.</p>
+      <div class="doc-card-head">
+        <h2>💡 1. Dua Analogi Utama agar RSA Mudah Dipahami</h2>
+        <span class="tag tag-amber">Konsep Inti</span>
+      </div>
       <div class="doc-grid">
         <div class="doc-mini">
-          <strong>🔓 Analogi Gembok Pelabuhan (Asimetris)</strong>
-          <p style="margin-top:4px;"><strong>Kunci Publik (e, n)</strong> ibarat gembok terbuka yang dibagikan ke seluruh pelabuhan—siapa saja boleh mengunci peti pesan. <strong>Kunci Privat (d, n)</strong> adalah anak kunci asli yang hanya dipegang penerima untuk membuka peti tersebut.</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong>🔓 Analogi Gembok Pelabuhan</strong>
+            <span class="tag tag-blue">Asimetris</span>
+          </div>
+          <p><strong>Kunci Publik (e, n)</strong> ibarat <em>gembok terbuka</em> yang dibagikan ke seluruh pelabuhan—siapa saja boleh mengunci peti pesan. <strong>Kunci Privat (d, n)</strong> adalah <em>anak kunci asli</em> yang hanya dipegang penerima untuk membuka peti tersebut.</p>
         </div>
         <div class="doc-mini">
-          <strong>🕒 Analogi Jam Dinding (Modulo n)</strong>
-          <p style="margin-top:4px;">Operasi <code>mod n</code> bekerja seperti jam dinding: setelah mencapai angka <strong>n = 57</strong>, hitungan kembali berputar dari 0. Semua hasil enkripsi dan dekripsi selalu berada di rentang <code>0 – 56</code>.</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong>🕒 Analogi Jam Dinding (Modulo n)</strong>
+            <span class="tag tag-purple">Aritmetika</span>
+          </div>
+          <p>Operasi <code>mod n</code> bekerja seperti jam dinding: setelah mencapai angka <strong>n = 57</strong>, hitungan kembali berputar dari 0. Semua hasil enkripsi dan dekripsi selalu berada di rentang <code>0 – 56</code>.</p>
         </div>
       </div>
     </div>
 
     <div class="doc-card">
-      <h2>🧮 2. Pembahasan Matematis Lengkap (Langkah demi Langkah)</h2>
+      <div class="doc-card-head">
+        <h2>🧮 2. Pembahasan Matematis Lengkap (p=3, q=19, e=11, c=22)</h2>
+        <span class="tag tag-green">Jawaban: m = 34</span>
+      </div>
       <h3>Langkah 1: Hitung Modulus (n) dan Totient Euler (z)</h3>
       <div class="doc-formula">n = p × q = 3 × 19 = 57<br />z = (p − 1)(q − 1) = 2 × 18 = 36</div>
 
@@ -989,19 +1049,22 @@
     </div>
 
     <div class="doc-card">
-      <h2>📚 3. Glosarium Istilah Penting</h2>
+      <div class="doc-card-head">
+        <h2>📚 3. Glosarium Istilah Penting</h2>
+        <span class="tag tag-blue">Referensi Cepat</span>
+      </div>
       <table class="doc-table">
         <thead>
-          <tr><th>Istilah</th><th>Penjelasan Singkat</th></tr>
+          <tr><th>Istilah &amp; Label</th><th>Penjelasan Singkat</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Plaintext (m)</strong></td><td>Pesan asli sebelum dienkripsi (pada soal: 34).</td></tr>
-          <tr><td><strong>Ciphertext (c)</strong></td><td>Pesan acak/terkunci hasil enkripsi yang melintasi jaringan publik (pada soal: 22).</td></tr>
-          <tr><td><strong>Public Key (e, n)</strong></td><td>Kunci publik untuk mengenkripsi pesan, boleh dibagikan ke siapa saja.</td></tr>
-          <tr><td><strong>Private Key (d, n)</strong></td><td>Kunci rahasia milik penerima untuk mendekripsi pesan.</td></tr>
-          <tr><td><strong>Totient Euler (z)</strong></td><td>Jumlah bilangan koprima dengan n, dihitung dengan <code>(p−1)(q−1)</code>.</td></tr>
-          <tr><td><strong>Square-and-Multiply</strong></td><td>Algoritma pemangkatan modular cepat menggunakan biner &amp; reduksi <code>mod n</code> di tiap langkah agar tidak <em>overflow</em>.</td></tr>
-          <tr><td><strong>Toy RSA vs RSA Nyata</strong></td><td><em>Toy RSA</em> memakai prima kecil agar mudah dihitung manual. RSA di dunia nyata (HTTPS/TLS) memakai prima 2048–4096 bit sehingga mustahil difaktorkan.</td></tr>
+          <tr><td><strong>Plaintext (m)</strong> <span class="tag tag-green">Input/Output</span></td><td>Pesan asli sebelum dienkripsi (pada soal: 34).</td></tr>
+          <tr><td><strong>Ciphertext (c)</strong> <span class="tag tag-amber">Terenkripsi</span></td><td>Pesan acak/terkunci hasil enkripsi yang melintasi jaringan publik (pada soal: 22).</td></tr>
+          <tr><td><strong>Public Key (e, n)</strong> <span class="tag tag-blue">Publik</span></td><td>Kunci publik untuk mengenkripsi pesan, boleh dibagikan ke siapa saja.</td></tr>
+          <tr><td><strong>Private Key (d, n)</strong> <span class="tag tag-red">Rahasia</span></td><td>Kunci rahasia milik penerima untuk mendekripsi pesan.</td></tr>
+          <tr><td><strong>Totient Euler (z)</strong> <span class="tag tag-purple">Matematika</span></td><td>Jumlah bilangan koprima dengan n, dihitung dengan <code>(p−1)(q−1)</code>.</td></tr>
+          <tr><td><strong>Square-and-Multiply</strong> <span class="tag tag-green">Algoritma</span></td><td>Pemangkatan modular cepat memakai biner &amp; reduksi <code>mod n</code> di tiap langkah agar tidak <em>overflow</em>.</td></tr>
+          <tr><td><strong>Toy RSA vs RSA Nyata</strong> <span class="tag tag-amber">Skala</span></td><td><em>Toy RSA</em> memakai prima kecil agar mudah dihitung manual. RSA nyata (HTTPS/TLS) memakai prima 2048–4096 bit sehingga mustahil difaktorkan.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1387,6 +1450,7 @@
     ctx: null, w: 800, h: 360,
     mode: "dec", // "dec" | "full"
     running: false,
+    speed: 1,
     progress: 0, // 0 .. 1
 
     reset() {
@@ -1397,7 +1461,7 @@
 
     update(dt) {
       if (!this.running) return;
-      const speed = this.mode === "dec" ? 0.19 : 0.14;
+      const speed = (this.mode === "dec" ? 0.19 : 0.14) * this.speed;
       this.progress = Math.min(1, this.progress + dt * speed);
       if (this.progress >= 1) this.running = false;
       this.updateNarration();
@@ -1615,6 +1679,13 @@
   });
   document.getElementById("t2PauseBtn").addEventListener("click", () => { tab2.running = false; });
   document.getElementById("t2ResetBtn").addEventListener("click", () => { tab2.reset(); });
+  document.querySelectorAll(".t2-speed").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".t2-speed").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      tab2.speed = parseFloat(btn.dataset.speed);
+    });
+  });
 
   // =========================================================
   // 4. TAB 3: SQUARE-AND-MULTIPLY ENGINE
