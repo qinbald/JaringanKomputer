@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Simulasi Interaktif — UAS Jaringan Komputer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 3rem 1.5rem; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 2.5rem; }
+    header h1 { font-size: 1.95rem; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+    header p { color: var(--muted); font-size: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.5rem; text-decoration: none; color: inherit;
+      transition: transform 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      background: var(--card-hover);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+    .badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
+      padding: 0.25rem 0.65rem; border-radius: 999px; background: rgba(56, 189, 248, 0.15);
+      color: var(--accent); margin-bottom: 0.75rem; width: fit-content;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 0.5rem; line-height: 1.35; }
+    .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.55; margin-bottom: 1.25rem; }
+    .cta { font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Simulasi Interaktif Jaringan Komputer</h1>
+      <p>Kumpulan visualisasi konsep dan pembahasan soal UAS</p>
+    </header>
+
+    <div class="grid">
+      <a class="card" href="./HTTP_RTT_Utilisasi_Link_dan_Web_Caching/simulasi_http_rtt_utilisasi_web_caching.html">
+        <div>
+          <span class="badge">Application &amp; Transport Layer</span>
+          <h2>HTTP RTT, Link Utilization &amp; Web Cache</h2>
+          <p>Simulasi perbandingan Non-Persistent vs Persistent HTTP, kepadatan link akses ISP, antrean, dan delay rata-rata cache.</p>
+        </div>
+        <span class="cta">Buka Simulasi →</span>
+      </a>
+
+      <a class="card" href="./simulasi-kriptografi-rsa/index.html">
+        <div>
+          <span class="badge">Keamanan Jaringan</span>
+          <h2>Kriptografi RSA &amp; Square-and-Multiply</h2>
+          <p>Visualisasi pembuatan kunci publik/privat, analogi gembok pelabuhan, dan mesin dekripsi modular bertahap.</p>
+        </div>
+        <span class="cta">Buka Simulasi →</span>
+      </a>
+
+      <a class="card" href="./simulasi-arsitektur-keamanan-jaringan/index.html">
+        <div>
+          <span class="badge">Arsitektur Keamanan</span>
+          <h2>DMZ, Firewall, SYN Cookies, IPsec &amp; WPA3</h2>
+          <p>Topologi pemisahan zona DMZ vs LAN internal serta simulasi pertahanan serangan jaringan.</p>
+        </div>
+        <span class="cta">Buka Simulasi →</span>
+      </a>
+
+      <a class="card" href="./simulasi-vlan-trunking-8021q/index.html">
+        <div>
+          <span class="badge">Switching &amp; VLAN</span>
+          <h2>VLAN, Trunk 802.1Q &amp; Allowed List</h2>
+          <p>Simulasi tagging frame antar-switch, filter allowed VLAN di gerbang trunk, dan batas Layer 2 vs Layer 3.</p>
+        </div>
+        <span class="cta">Buka Simulasi →</span>
+      </a>
+    </div>
+
+    <footer>
+      4 Modul Simulasi Interaktif · Siap dijalankan secara offline maupun di Vercel
+    </footer>
+  </div>
+</body>
+</html>
