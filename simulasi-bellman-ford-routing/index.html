@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulasi Distance Vector (Bellman-Ford) — Link Next-Hop Putus</title>
+<style>
+  :root {
+    --bg: #f1f5f9; --bg-card: #ffffff; --bg-subtle: #f8fafc; --bg-canvas: #ffffff;
+    --border: #e2e8f0; --border-strong: #cbd5e1;
+    --text: #0f172a; --text-muted: #475569; --text-soft: #64748b;
+    --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
+    --success: #059669; --success-soft: #ecfdf5;
+    --warning: #d97706; --warning-soft: #fffbeb;
+    --danger: #dc2626; --danger-soft: #fef2f2;
+    --purple: #7c3aed; --purple-soft: #f5f3ff;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --bg-card: #111827; --bg-subtle: #1e293b; --bg-canvas: #0f172a;
+    --border: #1f2937; --border-strong: #334155;
+    --text: #f8fafc; --text-muted: #cbd5e1; --text-soft: #94a3b8;
+    --primary: #3b82f6; --primary-hover: #60a5fa; --primary-soft: rgba(59,130,246,0.16);
+    --success: #10b981; --success-soft: rgba(16,185,129,0.16);
+    --warning: #f59e0b; --warning-soft: rgba(245,158,11,0.16);
+    --danger: #ef4444; --danger-soft: rgba(239,68,68,0.16);
+    --purple: #a78bfa; --purple-soft: rgba(167,139,250,0.16);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.35); --shadow-md: 0 4px 16px rgba(0,0,0,0.45);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  /* Navbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40; background: var(--bg-card);
+    border-bottom: 1.5px solid var(--border); padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--success), var(--primary));
+    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0;
+  }
+  .brand h1 { font-size: 1rem; font-weight: 800; }
+  .brand p { font-size: 11.5px; color: var(--text-soft); }
+  .nav-center, .nav-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill-group {
+    display: inline-flex; align-items: center; gap: 4px; background: var(--bg-subtle);
+    border: 1px solid var(--border); padding: 3px; border-radius: 10px;
+  }
+  .pill-btn {
+    border: none; background: transparent; color: var(--text-muted); padding: 6px 11px;
+    border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease; white-space: nowrap;
+  }
+  .pill-btn:hover { color: var(--text); background: var(--bg-card); }
+  .pill-btn.active { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+  .pill-btn.active-analogi { background: var(--warning); color: #fff; }
+  .materi-toggle-btn {
+    border: 1.5px solid var(--border-strong); background: var(--bg-subtle); color: var(--text);
+    padding: 6px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: all 0.2s ease;
+  }
+  .materi-toggle-btn:hover { border-color: var(--primary); }
+  .materi-toggle-btn.is-on { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+  .status-chip { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--border); color: var(--text-muted); }
+  .materi-toggle-btn.is-on .status-chip { background: var(--success); color: #fff; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1.5px solid var(--border-strong); background: var(--bg-card); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease; text-decoration: none; white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-subtle); border-color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Layout */
+  .page-view { display: none; }
+  .page-view.active { display: block; }
+  .container, .sub-wrap {
+    max-width: 1120px; margin: 0 auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .card, .doc-card, .doc-hero {
+    background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 20px; box-shadow: var(--shadow-sm);
+  }
+  .card-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px;
+  }
+  .card-head h2, .doc-card h2, .doc-hero h2 { font-size: 1.25rem; font-weight: 800; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+  .tag-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
+  .tag-green { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+  .tag-red { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+  .tag-amber { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); }
+  .tag-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
+
+  /* Action Bar + Link Toggles */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 14px; background: var(--bg-subtle); border: 1.5px solid var(--border);
+    border-radius: 12px; margin-bottom: 12px;
+  }
+  .link-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+  .link-chip {
+    border: 1.5px solid var(--success); background: var(--success-soft); color: var(--success);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    font-family: ui-monospace, monospace; transition: all 0.15s ease; min-height: 36px;
+  }
+  .link-chip.is-cut { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); text-decoration: line-through; }
+
+  /* Stage Grid (Canvas + Live Table) */
+  .mobile-zoom-bar {
+    display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px;
+    background: var(--bg-subtle); border: 1.5px solid var(--border); border-bottom: none;
+    border-radius: 12px 12px 0 0; font-size: 12px; color: var(--text-soft); font-weight: 600;
+  }
+  .mobile-zoom-bar .mz-btns { display: flex; gap: 5px; flex-shrink: 0; }
+  .mobile-zoom-bar button {
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text);
+    padding: 4px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; min-height: 30px;
+  }
+  .mobile-zoom-bar button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .diagram-viewport { width: 100%; }
+  .diagram-inner { width: 100%; }
+
+  .stage-grid { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 14px; align-items: stretch; }
+  .canvas-box { width: 100%; height: 100%; background: var(--bg-canvas); border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; align-items: center; }
+  .canvas-box canvas { display: block; width: 100%; cursor: pointer; }
+
+  .calc-panel {
+    background: var(--bg-subtle); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; height: 100%;
+  }
+  .calc-panel h3 { font-size: 0.95rem; font-weight: 800; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .bf-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: ui-monospace, monospace; }
+  .bf-table th, .bf-table td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: center; }
+  .bf-table th { font-family: 'Segoe UI', sans-serif; font-size: 11px; color: var(--text-soft); text-transform: uppercase; }
+  .bf-row.scanning { background: var(--warning-soft); outline: 2px solid var(--warning); }
+  .bf-row.winner { background: var(--success-soft); color: var(--success); font-weight: 800; outline: 2px solid var(--success); }
+  .bf-row.cut { background: var(--danger-soft); color: var(--danger); opacity: 0.72; text-decoration: line-through; }
+  .decoy-col { color: var(--text-soft); opacity: 0.6; font-style: italic; }
+
+  .formula-box {
+    background: var(--bg-card); border: 1.5px solid var(--primary); border-left: 4px solid var(--primary);
+    border-radius: 10px; padding: 10px 12px; font-family: ui-monospace, monospace; font-size: 12.5px;
+    color: var(--text); line-height: 1.55;
+  }
+
+  .narration-box {
+    margin-top: 12px; background: var(--bg-subtle); border: 1.5px solid var(--border);
+    border-left: 4px solid var(--primary); border-radius: 12px; padding: 13px 16px;
+    font-size: 0.925rem; line-height: 1.6; color: var(--text);
+  }
+  .narration-box.ok { border-left-color: var(--success); background: var(--success-soft); }
+  .narration-box.err { border-left-color: var(--danger); background: var(--danger-soft); }
+  .analogy-box {
+    display: none; margin-top: 10px; background: var(--warning-soft); border: 1.5px solid var(--warning);
+    border-left: 4px solid var(--warning); border-radius: 12px; padding: 12px 15px;
+    font-size: 0.925rem; line-height: 1.6; color: var(--text);
+  }
+  .analogy-box.visible { display: block; }
+
+  /* Inline Materi */
+  .materi-collapse {
+    overflow: hidden; max-height: 0; opacity: 0; transform: translateY(-8px);
+    transition: max-height 0.45s ease, opacity 0.3s ease, transform 0.3s ease; pointer-events: none;
+  }
+  .materi-collapse.open { max-height: 9000px; opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .materi-stack { display: flex; flex-direction: column; gap: 20px; }
+  .doc-hero { background: linear-gradient(135deg, var(--success-soft), var(--primary-soft)); border-color: var(--primary); }
+  .doc-hero h2 { margin: 10px 0 6px; }
+  .doc-hero p { font-size: 0.925rem; color: var(--text-muted); line-height: 1.6; }
+  .doc-card-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .doc-card h3 { font-size: 1rem; font-weight: 700; margin: 12px 0 6px; color: var(--primary); }
+  .doc-card p, .doc-card li { font-size: 0.925rem; color: var(--text-muted); line-height: 1.6; }
+  .doc-card ul, .doc-card ol { padding-left: 20px; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .doc-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-items: stretch; margin-top: 10px; }
+  .doc-mini { background: var(--bg-subtle); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; height: 100%; }
+  .table-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .doc-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.2px; }
+  .doc-table th, .doc-table td { padding: 9px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .doc-table th { background: var(--bg-subtle); color: var(--text); }
+  .glos-search-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 8px; }
+  .glos-search-bar input {
+    flex: 1; min-width: 200px; padding: 8px 12px; border: 1.5px solid var(--border-strong);
+    border-radius: 8px; background: var(--bg-subtle); color: var(--text); font-size: 13.5px;
+  }
+  .glos-count { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+  .glos-empty { display: none; padding: 14px; text-align: center; font-size: 13px; color: var(--text-soft); background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: 8px; margin-top: 8px; }
+  .cheat-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-items: stretch; margin-top: 10px; }
+  .cheat-item { background: var(--warning-soft); border: 1.5px solid var(--warning); border-radius: 12px; padding: 14px; font-size: 0.925rem; color: var(--text); height: 100%; }
+
+  /* Evaluasi Input Mandiri */
+  .eval-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 12px; }
+  .eval-field { display: flex; flex-direction: column; gap: 5px; flex: 1 1 180px; }
+  .eval-field label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+  .eval-field input, .eval-field select {
+    padding: 10px 12px; border: 1.5px solid var(--border-strong); border-radius: 9px;
+    background: var(--bg-subtle); color: var(--text); font-size: 15px; font-weight: 800;
+    font-family: ui-monospace, monospace;
+  }
+  .eval-result {
+    display: none; margin-top: 14px; padding: 14px 16px; border-radius: 11px;
+    font-size: 0.925rem; line-height: 1.6; border: 1.5px solid var(--border);
+  }
+  .eval-result.ok { display: block; background: var(--success-soft); border-color: var(--success); }
+  .eval-result.err { display: block; background: var(--danger-soft); border-color: var(--danger); }
+
+  .step-card { display: flex; gap: 14px; background: var(--bg-subtle); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; align-items: flex-start; }
+  .step-num { width: 34px; height: 34px; border-radius: 9px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+
+  .floating-back-sim {
+    position: fixed; right: 14px; bottom: 18px; z-index: 50; display: none; align-items: center; gap: 6px;
+    padding: 10px 15px; border-radius: 999px; border: none; background: var(--primary); color: #fff;
+    font-size: 13px; font-weight: 800; box-shadow: 0 6px 20px rgba(37,99,235,0.38); cursor: pointer; min-height: 42px;
+  }
+  .floating-back-sim.show { display: inline-flex; }
+
+  /* Spotlight Tour (Desktop) */
+  .tour-spotlight {
+    position: fixed; z-index: 9990; border-radius: 12px; border: 2.5px solid #38bdf8;
+    box-shadow: 0 0 0 9999px rgba(15,23,42,0.65), 0 0 18px rgba(56,189,248,0.6);
+    pointer-events: none; transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+    display: none; animation: tourPulse 1.8s infinite ease-in-out;
+  }
+  .tour-spotlight.active { display: block; }
+  @keyframes tourPulse {
+    0%, 100% { box-shadow: 0 0 0 9999px rgba(15,23,42,0.65), 0 0 12px rgba(56,189,248,0.45); }
+    50% { box-shadow: 0 0 0 9999px rgba(15,23,42,0.65), 0 0 26px rgba(56,189,248,0.9); }
+  }
+  .tour-tooltip {
+    position: fixed; z-index: 9995; width: 360px; max-width: calc(100vw - 24px);
+    background: var(--bg-card); color: var(--text); border: 1.5px solid var(--primary);
+    border-radius: 14px; padding: 16px; box-shadow: 0 14px 36px rgba(15,23,42,0.35);
+    display: none; flex-direction: column; gap: 10px;
+  }
+  .tour-tooltip.active { display: flex; }
+  .tour-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tour-title { font-size: 1rem; font-weight: 800; }
+  .tour-close { border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text); border-radius: 7px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .tour-body { font-size: 0.9rem; color: var(--text-muted); line-height: 1.55; }
+  .tour-steps-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tour-step-dot { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-muted); font-size: 12px; font-weight: 800; cursor: pointer; display: grid; place-items: center; }
+  .tour-step-dot.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tour-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+
+  @media (max-width: 960px) {
+    .stage-grid, .doc-grid-2, .cheat-list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .tour-spotlight, .tour-tooltip { display: none !important; }
+    .topbar { padding: 8px 10px; gap: 7px; }
+    .top-left { flex: 1 1 100%; justify-content: space-between; }
+    .brand-icon { width: 30px; height: 30px; font-size: 11px; }
+    .brand h1 { font-size: 0.95rem; line-height: 1.25; }
+    .brand p { display: none; }
+    .nav-center, .nav-right { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; gap: 6px; padding-bottom: 2px; }
+    .nav-center > *, .nav-right > * { flex-shrink: 0; }
+    .pill-btn, .materi-toggle-btn { padding: 6px 10px; font-size: 12px; min-height: 36px; }
+    .container, .sub-wrap { padding: 12px 10px 68px; gap: 16px; }
+    .card, .doc-card, .doc-hero { padding: 14px 16px; }
+    .toolbar { padding: 8px 10px; gap: 8px; }
+    .toolbar .btn { min-height: 38px; }
+    .mobile-zoom-bar { display: flex; }
+    .diagram-viewport { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .diagram-viewport .canvas-box { border-radius: 0 0 12px 12px; }
+    .diagram-viewport:not(.fit-mode) .diagram-inner { min-width: 680px; }
+    .diagram-viewport.fit-mode .diagram-inner { min-width: 0; width: 100%; }
+    #viewPanduan .step-card { padding: 14px; gap: 12px; }
+    #viewPanduan .step-num { width: 32px; height: 32px; font-size: 13px; }
+    #viewPanduan .step-card strong { font-size: 0.96rem; display: block; margin-bottom: 4px; }
+    #viewPanduan .step-card p { font-size: 0.885rem; line-height: 1.6; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <a class="btn btn-sm" href="../">← Portal</a>
+    <div class="brand">
+      <div class="brand-icon">BF</div>
+      <div>
+        <h1>Distance Vector Routing (Bellman-Ford)</h1>
+        <p>Router x → y saat Link Next-Hop (x—a) Putus · Pengecoh d_v(z) (Offline)</p>
+      </div>
+    </div>
+  </div>
+  <div class="nav-center">
+    <div class="pill-group" role="navigation" aria-label="Menu Utama">
+      <button class="pill-btn active" id="navIlustrasiBtn">🎮 Ilustrasi Interaktif</button>
+      <button class="pill-btn" id="navEvaluasiBtn">📝 Evaluasi</button>
+      <button class="pill-btn" id="navPanduanBtn">🧭 Panduan Penggunaan</button>
+    </div>
+    <button class="materi-toggle-btn" id="toggleMateriBtn" aria-expanded="false">
+      <span>📘 Penjelasan Materi Lengkap</span>
+      <span class="status-chip" id="materiStatusChip">OFF</span>
+    </button>
+  </div>
+  <div class="nav-right">
+    <div class="pill-group">
+      <button class="pill-btn active" id="modeTeknisBtn">🔧 Teknis</button>
+      <button class="pill-btn" id="modeAnalogiBtn">💡 Analogi</button>
+    </div>
+    <button class="btn btn-sm" id="themeBtn">🌙 Gelap</button>
+  </div>
+</header>
+
+<!-- ILUSTRASI INTERAKTIF -->
+<main class="container page-view active" id="viewIlustrasi">
+  <section class="card">
+    <div class="card-head">
+      <h2>🗺️ Simulasi Bellman-Ford: Router <code>x</code> → Tujuan <code>y</code></h2>
+      <div class="tag-row">
+        <span class="tag tag-blue">Awal: d_x(y) = 10 (via a)</span>
+        <span class="tag tag-green">Setelah x—a Putus: d_x(y) = 11 (via b)</span>
+      </div>
+    </div>
+
+    <div class="toolbar" id="actionToolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-primary btn-sm" id="step1Btn">1️⃣ Langkah 1: Hitung Bellman-Ford Awal</button>
+        <button class="btn btn-danger btn-sm" id="step2Btn">✂️ Langkah 2: Putus Link (x—a) &amp; Hitung Ulang</button>
+        <button class="btn btn-sm" id="resetBtn">↺ Reset</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <span style="font-size:12px; color:var(--text-soft);">Kecepatan:</span>
+        <button class="btn btn-sm speed-btn" data-speed="0.2">0.2x</button>
+        <button class="btn btn-sm speed-btn" data-speed="0.5">0.5x</button>
+        <button class="btn btn-sm speed-btn active" data-speed="1">1x</button>
+        <button class="btn btn-sm speed-btn" data-speed="2">2x</button>
+      </div>
+    </div>
+
+    <!-- TOGGLE LINK EKSPERIMEN -->
+    <div class="link-chips" id="linkChips">
+      <span style="font-size:12.5px; font-weight:700; color:var(--text-muted);">🧪 Klik untuk Putus / Sambung Link:</span>
+    </div>
+
+    <div class="mobile-zoom-bar" id="zoomBar">
+      <span>← Geser graf routing →</span>
+      <div class="mz-btns">
+        <button type="button" class="mz-100 active">Zoom 100%</button>
+        <button type="button" class="mz-fit">Fit Layar</button>
+      </div>
+    </div>
+
+    <div class="stage-grid" id="stageGrid">
+      <div class="diagram-viewport" id="vpMain">
+        <div class="diagram-inner">
+          <div class="canvas-box">
+            <canvas id="bfCanvas" height="380"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL TABEL & RUMUS DINAMIS -->
+      <div class="calc-panel" id="calcPanel">
+        <div>
+          <h3>📋 Tabel Tetangga Router <code>x</code></h3>
+          <div class="table-scroll-wrap">
+            <table class="bf-table">
+              <thead>
+                <tr><th>Tetangga v</th><th>c(x,v)</th><th>d_v(y)</th><th class="decoy-col">d_v(z)*</th><th>Total ke y</th></tr>
+              </thead>
+              <tbody id="bfTableBody"></tbody>
+            </table>
+          </div>
+          <div style="font-size:11px; color:var(--text-soft); margin-top:6px;">
+            *Kolom <code>d_v(z)</code> adalah <strong>pengecoh</strong> — tidak dipakai karena tujuan hanya <code>y</code>.
+          </div>
+        </div>
+
+        <div class="formula-box" id="formulaBox"></div>
+      </div>
+    </div>
+
+    <div class="narration-box" id="narrationBox"></div>
+    <div class="analogy-box" id="analogyBox">
+      <strong>💡 Analogi Bertanya ke 4 Teman di Persimpangan:</strong> Bayangkan kamu di titik <strong><code>x</code></strong> mau ke <strong><code>y</code></strong>. Kamu bertanya ke 4 teman di persimpangan terdekat (<strong><code>c, b, d, a</code></strong>) berapa sisa jarak dari tempat mereka ke <code>y</code>, lalu menjumlahkan <em>jarak ke teman + sisa jarak teman ke y</em>. Awalnya jalan lewat teman <strong><code>a</code></strong> paling cepat (<code>5 + 5 = 10</code>). Saat jalan ke <strong><code>a</code></strong> ditutup (<code>∞</code>), kamu langsung memilih alternatif tercepat kedua lewat teman <strong><code>b</code></strong> (<code>7 + 4 = 11</code>)!
+    </div>
+  </section>
+
+  <!-- PENJELASAN MATERI LENGKAP -->
+  <section class="materi-collapse" id="materiInlineSection" aria-hidden="true">
+    <div class="materi-stack">
+      <div class="doc-hero">
+        <div class="tag-row">
+          <span class="tag tag-blue">🗺️ Network Layer · Routing</span>
+          <span class="tag tag-green">Bellman-Ford Equation</span>
+          <span class="tag tag-purple">Distance Vector (RIP)</span>
+          <span class="tag tag-amber">Jawaban: 11 (via b)</span>
+        </div>
+        <h2>📘 Penjelasan Materi Lengkap: Distance Vector &amp; Persamaan Bellman-Ford</h2>
+        <p>Cara router menghitung jarak terpendek hanya bermodalkan informasi dari tetangga langsung menggunakan persamaan <strong>Bellman-Ford</strong>, perbedaan Distance Vector vs Link-State, serta masalah klasik <em>Count-to-Infinity</em>.</p>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>1. Persamaan Bellman-Ford &amp; Bedah Soal</h2>
+          <span class="tag tag-green">d_x(y) = 10 → 11</span>
+        </div>
+        <p>Persamaan inti <strong>Bellman-Ford</strong> pada router <code>x</code> untuk mencapai tujuan <code>y</code>:</p>
+        <div class="formula-box" style="margin:10px 0;">d_x(y) = min<sub>v</sub> { c(x, v) + d_v(y) }</div>
+        <ul>
+          <li><strong>Kondisi Awal (semua link aktif):</strong> <code>min(9+3, 7+4, 4+8, 5+5) = min(12, 11, 12, 10) = <strong>10</strong></code> lewat next-hop <strong><code>a</code></strong>.</li>
+          <li><strong>Setelah Link <code>x—a</code> Putus (<code>c(x,a) = ∞</code>):</strong> Hitung ulang dari tetangga tersisa: <code>min(12, 11, 12) = <strong>11</strong></code> lewat next-hop <strong><code>b</code></strong>.</li>
+          <li><strong>Mengapa kolom <code>d_v(z)</code> diabaikan?</strong> Karena soal hanya menanyakan jarak ke tujuan <code>y</code>; kolom <code>z</code> adalah data pengecoh.</li>
+        </ul>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>2. Distance Vector (RIP) vs Link-State (OSPF) &amp; Count-to-Infinity</h2>
+          <span class="tag tag-purple">Perbandingan Routing</span>
+        </div>
+        <div class="doc-grid-2">
+          <div class="doc-mini">
+            <h3 style="margin-top:0;">📨 Distance Vector (Bellman-Ford / RIP)</h3>
+            <p>Bersifat <strong>terdesentralisasi</strong>: tiap router hanya tahu biaya ke <em>tetangga langsung</em> dan menerima vektor jarak dari tetangganya (contoh protokol: <strong>RIP</strong>).</p>
+          </div>
+          <div class="doc-mini">
+            <h3 style="margin-top:0;">🗺️ Link-State (Dijkstra / OSPF)</h3>
+            <p>Bersifat <strong>global</strong>: setiap router menyiarkan status link ke seluruh jaringan sehingga semua router punya peta topologi lengkap dan menjalankan algoritma <strong>Dijkstra</strong> (contoh protokol: <strong>OSPF</strong>).</p>
+          </div>
+          <div class="doc-mini">
+            <h3 style="margin-top:0;">♾️ Masalah Count-to-Infinity</h3>
+            <p>Pada Distance Vector, <em>"kabar baik menyebar cepat, kabar buruk menyebar lambat"</em>. Saat link putus, dua tetangga bisa saling mengira yang lain masih punya jalur ke tujuan, membentuk loop routing hingga biayanya naik terus menuju tak hingga.</p>
+          </div>
+          <div class="doc-mini">
+            <h3 style="margin-top:0;">🛡️ Solusi: Poisoned Reverse</h3>
+            <p>Jika router <code>z</code> mencapai tujuan <code>x</code> lewat tetangga <code>y</code>, maka <code>z</code> akan berbohong kepada <code>y</code> bahwa jaraknya ke <code>x</code> adalah <code>∞</code> agar <code>y</code> tidak pernah memutar balik paket lewat <code>z</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>3. Glosarium Istilah Penting</h2>
+          <span class="tag tag-blue">8 Istilah Routing</span>
+        </div>
+        <div class="glos-search-bar">
+          <input type="search" id="glosSearchInput" placeholder="🔍 Cari istilah (misal: Bellman-Ford, Next-Hop, OSPF, Poisoned Reverse)..." autocomplete="off" />
+          <button class="btn btn-sm" id="glosClearBtn" type="button">✕ Reset</button>
+          <span class="glos-count" id="glosCount"></span>
+        </div>
+        <div class="table-scroll-wrap">
+          <table class="doc-table" id="glosTable">
+            <thead><tr><th>Istilah</th><th>Definisi Singkat</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Bellman-Ford</strong></td><td>Persamaan pemrograman dinamis untuk menghitung jalur terpendek: <code>min(c(x,v) + d_v(y))</code>.</td></tr>
+              <tr><td><strong>Distance Vector (DV)</strong></td><td>Algoritma routing terdistribusi yang hanya bertukar tabel jarak dengan tetangga langsung (misal RIP).</td></tr>
+              <tr><td><strong>Link-State (LS)</strong></td><td>Algoritma routing dengan peta topologi global menggunakan algoritma Dijkstra (misal OSPF).</td></tr>
+              <tr><td><strong>Next-Hop</strong></td><td>Router tetangga pertama yang dipilih untuk meneruskan paket menuju tujuan tertentu.</td></tr>
+              <tr><td><strong>Biaya Link <code>c(x,v)</code></strong></td><td>Ongkos langsung dari router <code>x</code> ke tetangga <code>v</code>; bernilai <code>∞</code> jika link putus.</td></tr>
+              <tr><td><strong><code>d_v(y)</code></strong></td><td>Estimasi jarak terpendek yang dilaporkan tetangga <code>v</code> menuju tujuan <code>y</code>.</td></tr>
+              <tr><td><strong>Count-to-Infinity</strong></td><td>Kondisi loop routing pada Distance Vector ketika berita link putus menyebar sangat lambat.</td></tr>
+              <tr><td><strong>Poisoned Reverse</strong></td><td>Teknik mencegah loop 2-node dengan melaporkan jarak <code>∞</code> kembali ke next-hop asal.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="glos-empty" id="glosEmpty">Istilah tidak ditemukan. Coba kata kunci lain.</div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-card-head">
+          <h2>4. Cheat Sheet UAS (Cara Cepat Bellman-Ford)</h2>
+          <span class="tag tag-amber">⚡ Wajib Ingat</span>
+        </div>
+        <div class="cheat-list">
+          <div class="cheat-item"><strong>1. Abaikan Kolom Tujuan Lain:</strong> Fokus hanya pada kolom tujuan yang ditanya (<code>y</code>), abaikan pengecoh <code>d_v(z)</code>.</div>
+          <div class="cheat-item"><strong>2. Jumlahkan per Tetangga:</strong> Selalu hitung <code>c(x,v) + d_v(y)</code> untuk setiap tetangga aktif.</div>
+          <div class="cheat-item"><strong>3. Link Putus = Coret Tetangga Itu (<code>∞</code>):</strong> Cari nilai <code>min</code> baru dari tetangga yang tersisa.</div>
+          <div class="cheat-item"><strong>4. Bedakan DV vs LS:</strong> DV = Bellman-Ford / RIP / info lokal; LS = Dijkstra / OSPF / peta global.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- EVALUASI MANDIRI -->
+<section class="page-view" id="viewEvaluasi">
+  <div class="sub-wrap">
+    <div class="doc-hero">
+      <div class="tag-row">
+        <span class="tag tag-blue">📝 Uji Jawaban Mandiri</span>
+        <span class="tag tag-green">Soal Bellman-Ford</span>
+      </div>
+      <h2>Evaluasi: Hitung Jarak Baru <code>d_x(y)</code> Setelah Link Next-Hop Putus</h2>
+      <p>Berdasarkan tabel tetangga soal, setelah link ke next-hop awal (<code>x—a</code>) putus, berapa nilai <strong><code>d_x(y)</code></strong> yang baru dan lewat next-hop mana?</p>
+    </div>
+
+    <section class="card">
+      <div class="eval-form">
+        <div class="eval-field">
+          <label for="ansNewCost">Nilai d_x(y) Baru (Jawaban Utama)</label>
+          <input type="number" id="ansNewCost" placeholder="Contoh: 11" min="1" max="100" />
+        </div>
+        <div class="eval-field">
+          <label for="ansNewHop">Next-Hop Baru</label>
+          <select id="ansNewHop">
+            <option value="">-- Pilih Next-Hop --</option>
+            <option value="a">Tetangga a</option>
+            <option value="b">Tetangga b</option>
+            <option value="c">Tetangga c</option>
+            <option value="d">Tetangga d</option>
+          </select>
+        </div>
+        <div class="eval-field">
+          <label for="ansInitCost">Nilai d_x(y) Awal (Opsional)</label>
+          <input type="number" id="ansInitCost" placeholder="10" min="1" max="100" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn btn-primary" id="checkAnsBtn">✅ Periksa Jawaban</button>
+        <button class="btn" id="fillKeyBtn">🔑 Isi Kunci Jawaban</button>
+        <button class="btn" id="clearAnsBtn">↺ Reset</button>
+      </div>
+      <div class="eval-result" id="evalResult"></div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" id="backFromEvalBtn">🎮 Kembali ke Ilustrasi Interaktif</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- PANDUAN PENGGUNAAN (MOBILE STATIS) -->
+<section class="page-view" id="viewPanduan">
+  <div class="sub-wrap">
+    <div class="doc-hero">
+      <div class="tag-row">
+        <span class="tag tag-blue">🧭 Panduan Penggunaan</span>
+        <span class="tag tag-green">4 Langkah Mudah</span>
+      </div>
+      <h2>Panduan Membaca Simulasi Bellman-Ford</h2>
+      <p>Ikuti langkah berikut untuk memahami perubahan jalur terpendek saat link next-hop putus.</p>
+    </div>
+    <div class="doc-card" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="step-card"><div class="step-num">1</div><div><strong>Klik "Langkah 1: Hitung Bellman-Ford Awal"</strong><p>Amati pemindaian kuning mengecek <code>c (12)</code>, <code>b (11)</code>, <code>d (12)</code>, dan <code>a (10)</code>, lalu menyalakan jalur hijau <strong><code>x → a → y (10)</code></strong>.</p></div></div>
+      <div class="step-card"><div class="step-num">2</div><div><strong>Klik "Langkah 2: Putus Link (x—a) &amp; Hitung Ulang"</strong><p>Link <code>x—a</code> terputus (<code>∞</code>), sistem mengecek 3 tetangga tersisa dan otomatis memilih jalur hijau baru <strong><code>x → b → y (11)</code></strong>.</p></div></div>
+      <div class="step-card"><div class="step-num">3</div><div><strong>Bereksperimen Putus/Sambung Link Mana Saja</strong><p>Klik chip <code>x—c</code>, <code>x—b</code>, <code>x—d</code>, atau <code>x—a</code> untuk memutus/menyambungnya dan amati rumus Bellman-Ford berubah secara <em>real-time</em>.</p></div></div>
+      <div class="step-card"><div class="step-num">4</div><div><strong>Buka Materi Lengkap &amp; Uji Jawaban Mandiri</strong><p>Aktifkan <strong>📘 Penjelasan Materi Lengkap</strong> untuk membaca perbandingan DV vs Link-State + glosarium, lalu cek angka jawaban <code>11</code> di menu <strong>📝 Evaluasi</strong>.</p></div></div>
+      <div><button class="btn btn-primary" id="backToIlustrasiBtn">🎮 Kembali ke Ilustrasi Interaktif</button></div>
+    </div>
+  </div>
+</section>
+
+<button type="button" class="floating-back-sim" id="floatingBackBtn">↑ Ke Ilustrasi</button>
+
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================
+  // 1. EXACT PROBLEM DATA
+  // =========================================================
+  const NEIGHBORS = [
+    { id: "c", cxv: 9, dvy: 3, dvz: 6 },
+    { id: "b", cxv: 7, dvy: 4, dvz: 6 },
+    { id: "d", cxv: 4, dvy: 8, dvz: 7 },
+    { id: "a", cxv: 5, dvy: 5, dvz: 6 }
+  ];
+
+  let currentView = "ilustrasi";
+  let materiOpen = false;
+  let displayMode = "teknis";
+  let cutLinks = { c: false, b: false, d: false, a: false };
+  let scanningId = null;
+  let scanTimer = null;
+  let speed = 1;
+
+  function computeBest() {
+    let bestCost = Infinity;
+    let bestHop = null;
+    const activeVals = [];
+    NEIGHBORS.forEach(n => {
+      if (!cutLinks[n.id]) {
+        const total = n.cxv + n.dvy;
+        activeVals.push(`${n.cxv}+${n.dvy}=${total}`);
+        if (total < bestCost) {
+          bestCost = total;
+          bestHop = n.id;
+        }
+      }
+    });
+    return { bestCost, bestHop, activeVals };
+  }
+
+  // =========================================================
+  // 2. CANVAS GRAPH RENDERING
+  // =========================================================
+  const canvas = document.getElementById("bfCanvas");
+  let ctx = null, W = 640, H = 380;
+
+  function getTheme() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    return {
+      bg: dark ? "#0f172a" : "#ffffff", subtle: dark ? "#1e293b" : "#f8fafc",
+      border: dark ? "#334155" : "#cbd5e1", text: dark ? "#f8fafc" : "#0f172a", muted: dark ? "#94a3b8" : "#475569",
+      blue: dark ? "#60a5fa" : "#2563eb", blueSoft: dark ? "rgba(59,130,246,0.22)" : "rgba(37,99,235,0.12)",
+      green: dark ? "#34d399" : "#059669", greenSoft: dark ? "rgba(16,185,129,0.22)" : "rgba(5,150,105,0.13)",
+      red: dark ? "#f87171" : "#dc2626", redSoft: dark ? "rgba(239,68,68,0.22)" : "rgba(220,38,38,0.14)",
+      amber: dark ? "#fbbf24" : "#d97706", amberSoft: dark ? "rgba(245,158,11,0.22)" : "rgba(217,119,6,0.14)"
+    };
+  }
+
+  function rRect(x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function drawCircleNode(x, y, rad, label, sub, col, fill, th) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = th.text;
+    ctx.font = "800 15px ui-monospace, monospace";
+    ctx.fillText(label, x, y + 4);
+    if (sub) {
+      ctx.fillStyle = th.muted;
+      ctx.font = "700 10px 'Segoe UI', sans-serif";
+      ctx.fillText(sub, x, y + rad + 13);
+    }
+  }
+
+  function drawBadge(x, y, txt, col, fill) {
+    ctx.font = "800 11px ui-monospace, monospace";
+    const w = ctx.measureText(txt).width + 14;
+    ctx.fillStyle = fill;
+    rRect(x - w / 2, y - 11, w, 22, 11);
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.textAlign = "center";
+    ctx.fillText(txt, x, y + 4);
+  }
+
+  function drawGraph() {
+    if (!ctx) return;
+    const th = getTheme();
+    const isAna = displayMode === "analogi";
+    const { bestCost, bestHop } = computeBest();
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = th.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const xPos = { x: W * 0.13, y: H * 0.52 };
+    const yPos = { x: W * 0.87, y: H * 0.52 };
+    const midX = W * 0.50;
+    const ys = [72, 152, 232, 312];
+
+    NEIGHBORS.forEach((n, idx) => {
+      const ny = ys[idx];
+      const isCut = cutLinks[n.id];
+      const isScan = scanningId === n.id;
+      const isBest = !scanningId && bestHop === n.id;
+
+      // Left link: x -> v
+      ctx.strokeStyle = isCut ? th.red : (isScan ? th.amber : (isBest ? th.green : th.border));
+      ctx.lineWidth = isBest || isScan ? 4 : 2.5;
+      if (isCut) ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(xPos.x + 28, xPos.y);
+      ctx.lineTo(midX - 24, ny);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Right dashed path: v -> y
+      ctx.strokeStyle = isCut ? th.border : (isScan ? th.amber : (isBest ? th.green : th.muted));
+      ctx.lineWidth = isBest || isScan ? 4 : 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(midX + 24, ny);
+      ctx.lineTo(yPos.x - 28, yPos.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Labels on left & right edges
+      const lx = (xPos.x + midX) / 2;
+      const ly = (xPos.y + ny) / 2;
+      drawBadge(lx, ly, isCut ? "✂️ ∞" : `c=${n.cxv}`, isCut ? th.red : (isBest ? th.green : th.blue), isCut ? th.redSoft : (isBest ? th.greenSoft : th.bg));
+
+      const rx = (midX + yPos.x) / 2;
+      const ry = (ny + yPos.y) / 2;
+      drawBadge(rx, ry, `d=${n.dvy}`, isBest ? th.green : th.muted, isBest ? th.greenSoft : th.bg);
+
+      // Neighbor Node
+      const nCol = isCut ? th.red : (isScan ? th.amber : (isBest ? th.green : th.blue));
+      const nFill = isCut ? th.redSoft : (isScan ? th.amberSoft : (isBest ? th.greenSoft : th.subtle));
+      drawCircleNode(midX, ny, 22, n.id, isCut ? "PUTUS" : `= ${n.cxv + n.dvy}`, nCol, nFill, th);
+    });
+
+    // Router x & Destination y
+    drawCircleNode(xPos.x, xPos.y, 28, "x", isAna ? "Kamu" : "Router x", th.blue, th.blueSoft, th);
+    drawCircleNode(yPos.x, yPos.y, 28, "y", isAna ? "Tujuan" : "Tujuan y", th.green, th.greenSoft, th);
+
+    // Top result pill
+    const topTxt = bestHop
+      ? `✅ Jalur Terbaik: x → ${bestHop} → y (Biaya d_x(y) = ${bestCost})`
+      : "❌ Semua link putus! Tujuan y tidak terjangkau (∞)";
+    ctx.fillStyle = bestHop ? th.greenSoft : th.redSoft;
+    rRect(W * 0.14, 10, W * 0.72, 28, 14);
+    ctx.fill();
+    ctx.strokeStyle = bestHop ? th.green : th.red;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = bestHop ? th.green : th.red;
+    ctx.font = "800 12px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(topTxt, W / 2, 28);
+  }
+
+  // =========================================================
+  // 3. RENDER TABLE, CHIPS, FORMULA & ANIMATION
+  // =========================================================
+  function renderAll() {
+    const { bestCost, bestHop, activeVals } = computeBest();
+
+    // Link chips
+    const chips = document.getElementById("linkChips");
+    chips.innerHTML = `<span style="font-size:12.5px; font-weight:700; color:var(--text-muted);">🧪 Klik untuk Putus / Sambung Link:</span>`;
+    NEIGHBORS.forEach(n => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "link-chip" + (cutLinks[n.id] ? " is-cut" : "");
+      btn.textContent = cutLinks[n.id] ? `✂️ x—${n.id} (∞)` : `🔗 x—${n.id} (${n.cxv})`;
+      btn.addEventListener("click", () => {
+        stopScan();
+        cutLinks[n.id] = !cutLinks[n.id];
+        renderAll();
+      });
+      chips.appendChild(btn);
+    });
+
+    // Table
+    const tbody = document.getElementById("bfTableBody");
+    tbody.innerHTML = "";
+    NEIGHBORS.forEach(n => {
+      const isCut = cutLinks[n.id];
+      const isScan = scanningId === n.id;
+      const isBest = !scanningId && bestHop === n.id;
+      const tr = document.createElement("tr");
+      tr.className = "bf-row" + (isCut ? " cut" : (isScan ? " scanning" : (isBest ? " winner" : "")));
+      tr.innerHTML = `
+        <td><strong>${n.id}</strong></td>
+        <td>${isCut ? "∞" : n.cxv}</td>
+        <td>${n.dvy}</td>
+        <td class="decoy-col">${n.dvz}</td>
+        <td>${isCut ? "∞" : `${n.cxv}+${n.dvy} = <strong>${n.cxv + n.dvy}</strong>`}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Dynamic Formula Box
+    const fBox = document.getElementById("formulaBox");
+    if (bestHop) {
+      fBox.innerHTML = `<strong>Bellman-Ford:</strong><br />d_x(y) = min( ${activeVals.join(", ")} )<br />= <strong style="color:var(--success);">${bestCost}</strong> (Next-Hop: <strong>${bestHop}</strong>)`;
+    } else {
+      fBox.innerHTML = `<strong>Bellman-Ford:</strong><br />d_x(y) = <strong style="color:var(--danger);">∞</strong> (Semua link tetangga putus!)`;
+    }
+
+    // Narration
+    const nar = document.getElementById("narrationBox");
+    if (scanningId) {
+      const sn = NEIGHBORS.find(x => x.id === scanningId);
+      nar.className = "narration-box";
+      nar.innerHTML = `⏳ <strong>Memeriksa tetangga <code>${sn.id}</code>:</strong> <code>c(x,${sn.id}) + d_${sn.id}(y) = ${sn.cxv} + ${sn.dvy} = ${sn.cxv + sn.dvy}</code>...`;
+    } else if (!bestHop) {
+      nar.className = "narration-box err";
+      nar.innerHTML = "❌ <strong>Semua link terputus!</strong> Router <code>x</code> tidak bisa menjangkau <code>y</code> (<code>d_x(y) = ∞</code>). Klik salah satu chip link di atas untuk menyambung kembali.";
+    } else if (cutLinks.a && !cutLinks.b && !cutLinks.c && !cutLinks.d) {
+      nar.className = "narration-box ok";
+      nar.innerHTML = `✅ <strong>Langkah 2 Selesai (Link <code>x—a</code> Putus!):</strong> Karena <code>c(x,a) = ∞</code>, Router <code>x</code> menghitung ulang dari tetangga tersisa: <code>min(12, 11, 12) = <strong>11</strong></code> lewat next-hop baru <strong><code>b</code></strong>!`;
+    } else {
+      nar.className = "narration-box ok";
+      nar.innerHTML = `✅ <strong>Hasil Bellman-Ford:</strong> Jarak terpendek <code>d_x(y) = <strong>${bestCost}</strong></code> melalui next-hop <strong><code>${bestHop}</code></strong>. (Kolom <code>d_v(z)</code> diabaikan karena tujuan adalah <code>y</code>).`;
+    }
+
+    drawGraph();
+  }
+
+  function stopScan() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    scanningId = null;
+  }
+
+  function animateScan() {
+    stopScan();
+    const active = NEIGHBORS.filter(n => !cutLinks[n.id]);
+    if (active.length === 0) { renderAll(); return; }
+    let idx = 0;
+    scanningId = active[0].id;
+    renderAll();
+    const stepMs = Math.max(220, Math.round(620 / speed));
+    scanTimer = setInterval(() => {
+      idx++;
+      if (idx < active.length) {
+        scanningId = active[idx].id;
+        renderAll();
+      } else {
+        stopScan();
+        renderAll();
+      }
+    }, stepMs);
+  }
+
+  document.getElementById("step1Btn").addEventListener("click", () => {
+    cutLinks = { c: false, b: false, d: false, a: false };
+    animateScan();
+  });
+  document.getElementById("step2Btn").addEventListener("click", () => {
+    cutLinks = { c: false, b: false, d: false, a: true };
+    animateScan();
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    stopScan();
+    cutLinks = { c: false, b: false, d: false, a: false };
+    renderAll();
+  });
+  document.querySelectorAll(".speed-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      speed = parseFloat(btn.dataset.speed);
+    });
+  });
+
+  // =========================================================
+  // 4. EVALUASI MANDIRI
+  // =========================================================
+  document.getElementById("checkAnsBtn").addEventListener("click", () => {
+    const nc = parseInt(document.getElementById("ansNewCost").value, 10);
+    const nh = document.getElementById("ansNewHop").value;
+    const ic = parseInt(document.getElementById("ansInitCost").value, 10);
+    const res = document.getElementById("evalResult");
+    const mainOk = nc === 11 && (!nh || nh === "b") && (isNaN(ic) || ic === 10);
+    if (mainOk) {
+      res.className = "eval-result ok";
+      res.innerHTML = "✅ <strong>BENAR!</strong> Setelah link <code>x—a</code> putus, nilai <strong><code>d_x(y) = 11</code></strong> lewat next-hop <strong><code>b</code></strong> (<code>7 + 4 = 11</code>, lebih kecil dari <code>c = 12</code> dan <code>d = 12</code>).";
+    } else {
+      res.className = "eval-result err";
+      res.innerHTML = "❌ <strong>Belum tepat.</strong> Awalnya <code>d_x(y) = 10</code> lewat <code>a</code>. Setelah <code>x—a</code> putus, pilih minimum dari sisa: <code>c (12), b (11), d (12)</code> → jawaban yang benar adalah <strong><code>11</code></strong> lewat next-hop <strong><code>b</code></strong>.";
+    }
+  });
+  document.getElementById("fillKeyBtn").addEventListener("click", () => {
+    document.getElementById("ansNewCost").value = 11;
+    document.getElementById("ansNewHop").value = "b";
+    document.getElementById("ansInitCost").value = 10;
+    document.getElementById("checkAnsBtn").click();
+  });
+  document.getElementById("clearAnsBtn").addEventListener("click", () => {
+    document.getElementById("ansNewCost").value = "";
+    document.getElementById("ansNewHop").value = "";
+    document.getElementById("ansInitCost").value = "";
+    document.getElementById("evalResult").className = "eval-result";
+  });
+
+  // =========================================================
+  // 5. GLOSARIUM, NAV, ZOOM, ANALOGI & SPOTLIGHT TOUR
+  // =========================================================
+  (function initGlosSearch() {
+    const inp = document.getElementById("glosSearchInput");
+    const clr = document.getElementById("glosClearBtn");
+    const cnt = document.getElementById("glosCount");
+    const emp = document.getElementById("glosEmpty");
+    const rows = Array.from(document.querySelectorAll("#glosTable tbody tr"));
+    function filter() {
+      const q = inp.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach(tr => {
+        const match = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      cnt.textContent = `Menampilkan ${shown} / ${rows.length} istilah`;
+      emp.style.display = shown === 0 ? "block" : "none";
+    }
+    inp.addEventListener("input", filter);
+    clr.addEventListener("click", () => { inp.value = ""; filter(); inp.focus(); });
+    filter();
+  })();
+
+  const zBar = document.getElementById("zoomBar");
+  const vpMain = document.getElementById("vpMain");
+  const b100 = zBar.querySelector(".mz-100");
+  const bFit = zBar.querySelector(".mz-fit");
+  b100.addEventListener("click", () => { vpMain.classList.remove("fit-mode"); b100.classList.add("active"); bFit.classList.remove("active"); resizeCanvas(); });
+  bFit.addEventListener("click", () => { vpMain.classList.add("fit-mode"); bFit.classList.add("active"); b100.classList.remove("active"); resizeCanvas(); });
+
+  function switchView(view) {
+    currentView = view;
+    ["ilustrasi", "evaluasi", "panduan"].forEach(v => {
+      document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("active", v === view);
+    });
+    document.getElementById("navIlustrasiBtn").classList.toggle("active", view === "ilustrasi");
+    document.getElementById("navEvaluasiBtn").classList.toggle("active", view === "evaluasi");
+    document.getElementById("navPanduanBtn").classList.toggle("active", view === "panduan");
+    if (view === "ilustrasi") setTimeout(resizeCanvas, 30);
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function setMateriOpen(open, shouldScroll) {
+    materiOpen = open;
+    const sec = document.getElementById("materiInlineSection");
+    const btn = document.getElementById("toggleMateriBtn");
+    sec.classList.toggle("open", open);
+    sec.setAttribute("aria-hidden", String(!open));
+    btn.classList.toggle("is-on", open);
+    btn.setAttribute("aria-expanded", String(open));
+    document.getElementById("materiStatusChip").textContent = open ? "ON" : "OFF";
+    if (open && shouldScroll) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  }
+
+  const toTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  document.getElementById("navIlustrasiBtn").addEventListener("click", () => { switchView("ilustrasi"); toTop(); });
+  document.getElementById("navEvaluasiBtn").addEventListener("click", () => switchView("evaluasi"));
+  document.getElementById("backFromEvalBtn").addEventListener("click", () => { switchView("ilustrasi"); toTop(); });
+  document.getElementById("backToIlustrasiBtn").addEventListener("click", () => { switchView("ilustrasi"); toTop(); });
+  document.getElementById("toggleMateriBtn").addEventListener("click", () => {
+    if (currentView !== "ilustrasi") { switchView("ilustrasi"); setMateriOpen(true, true); }
+    else setMateriOpen(!materiOpen, !materiOpen);
+  });
+
+  function applyDisplayMode() {
+    const isAna = displayMode === "analogi";
+    document.getElementById("modeTeknisBtn").className = "pill-btn" + (!isAna ? " active" : "");
+    document.getElementById("modeAnalogiBtn").className = "pill-btn" + (isAna ? " active-analogi" : "");
+    document.getElementById("analogyBox").classList.toggle("visible", isAna);
+    drawGraph();
+  }
+  document.getElementById("modeTeknisBtn").addEventListener("click", () => { displayMode = "teknis"; applyDisplayMode(); });
+  document.getElementById("modeAnalogiBtn").addEventListener("click", () => { displayMode = "analogi"; applyDisplayMode(); });
+
+  document.getElementById("themeBtn").addEventListener("click", (e) => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    e.target.textContent = isDark ? "🌙 Gelap" : "☀️ Terang";
+    drawGraph();
+  });
+
+  const fab = document.getElementById("floatingBackBtn");
+  fab.addEventListener("click", () => { if (currentView !== "ilustrasi") switchView("ilustrasi"); toTop(); });
+  window.addEventListener("scroll", () => { fab.classList.toggle("show", window.scrollY > 340); }, { passive: true });
+
+  // Spotlight Tour (Desktop)
+  const TOUR_STEPS = [
+    { selector: "#actionToolbar", title: "1. Langkah 1 & Langkah 2", desc: "Klik Langkah 1 untuk menghitung d_x(y) awal (= 10 via a), lalu klik Langkah 2 untuk memutus link x—a dan menghitung ulang (= 11 via b)." },
+    { selector: "#linkChips", title: "2. Eksperimen Putus / Sambung Link", desc: "Klik chip tetangga mana saja (c, b, d, a) untuk memutus atau menyambung link dan melihat jalur terpendek berubah real-time." },
+    { selector: "#stageGrid", title: "3. Graf Routing & Rumus Bellman-Ford", desc: "Amati jalur hijau terbaik di graf kiri serta tabel tetangga & rumus dinamis min{c(x,v) + d_v(y)} di kanan." },
+    { selector: "#toggleMateriBtn", title: "4. Penjelasan Materi Lengkap", desc: "Buka penjelasan Distance Vector vs Link-State (OSPF), Count-to-Infinity, Poisoned Reverse, dan glosarium." },
+    { selector: "#navEvaluasiBtn", title: "5. Uji Jawaban Mandiri", desc: "Buka menu Evaluasi untuk mengecek pemahaman Anda terhadap angka jawaban 11 (via b)." }
+  ];
+  const tourSpot = document.createElement("div");
+  tourSpot.className = "tour-spotlight";
+  const tourTip = document.createElement("div");
+  tourTip.className = "tour-tooltip";
+  tourTip.innerHTML = `
+    <div class="tour-head"><span class="tour-title" id="tourTitle"></span><button type="button" class="tour-close" id="tourCloseBtn">× Tutup</button></div>
+    <div class="tour-body" id="tourDesc"></div>
+    <div class="tour-steps-dots" id="tourDots"></div>
+    <div class="tour-footer"><button type="button" class="btn btn-sm" id="tourPrevBtn">← Sebelumnya</button><button type="button" class="btn btn-sm btn-primary" id="tourNextBtn">Lanjut →</button></div>`;
+  document.body.appendChild(tourSpot);
+  document.body.appendChild(tourTip);
+  let tourIdx = 0, tourActive = false;
+
+  function positionTour() {
+    if (!tourActive) return;
+    if (window.innerWidth <= 768) { stopTour(); return; }
+    const target = document.querySelector(TOUR_STEPS[tourIdx].selector);
+    if (!target) return;
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    tourSpot.style.top = Math.max(4, r.top - pad) + "px";
+    tourSpot.style.left = Math.max(4, r.left - pad) + "px";
+    tourSpot.style.width = Math.min(window.innerWidth - 8, r.width + pad * 2) + "px";
+    tourSpot.style.height = Math.min(window.innerHeight - 8, r.height + pad * 2) + "px";
+    const tipW = tourTip.offsetWidth || 360, tipH = tourTip.offsetHeight || 200;
+    let top = r.bottom + 14;
+    if (top + tipH > window.innerHeight - 12) top = Math.max(12, r.top - tipH - 14);
+    let left = Math.max(12, Math.min(window.innerWidth - tipW - 12, r.left + (r.width - tipW) / 2));
+    tourTip.style.top = top + "px";
+    tourTip.style.left = left + "px";
+  }
+  function renderTour() {
+    const step = TOUR_STEPS[tourIdx];
+    document.getElementById("tourTitle").textContent = step.title;
+    document.getElementById("tourDesc").textContent = step.desc;
+    const dots = document.getElementById("tourDots");
+    dots.innerHTML = "";
+    TOUR_STEPS.forEach((_, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tour-step-dot" + (i === tourIdx ? " active" : "");
+      b.textContent = i + 1;
+      b.addEventListener("click", () => { tourIdx = i; renderTour(); });
+      dots.appendChild(b);
+    });
+    document.getElementById("tourPrevBtn").disabled = tourIdx === 0;
+    document.getElementById("tourNextBtn").textContent = tourIdx === TOUR_STEPS.length - 1 ? "✓ Selesai" : "Lanjut →";
+    const target = document.querySelector(step.selector);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(positionTour, 80);
+    setTimeout(positionTour, 320);
+  }
+  function startTour() {
+    if (window.innerWidth <= 768) return;
+    tourIdx = 0; tourActive = true;
+    tourSpot.classList.add("active"); tourTip.classList.add("active");
+    renderTour();
+  }
+  function stopTour() {
+    tourActive = false;
+    tourSpot.classList.remove("active"); tourTip.classList.remove("active");
+  }
+  document.getElementById("navPanduanBtn").addEventListener("click", () => {
+    if (window.innerWidth > 768) {
+      if (currentView !== "ilustrasi") switchView("ilustrasi");
+      startTour();
+      return;
+    }
+    switchView("panduan");
+  });
+  document.getElementById("tourCloseBtn").addEventListener("click", stopTour);
+  document.getElementById("tourPrevBtn").addEventListener("click", () => { if (tourIdx > 0) { tourIdx--; renderTour(); } });
+  document.getElementById("tourNextBtn").addEventListener("click", () => { if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTour(); } else stopTour(); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && tourActive) stopTour(); });
+  window.addEventListener("scroll", positionTour, { passive: true });
+  window.addEventListener("resize", () => {
+    resizeCanvas();
+    if (tourActive && window.innerWidth <= 768) stopTour(); else positionTour();
+  });
+
+  function resizeCanvas() {
+    if (currentView !== "ilustrasi") return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.parentElement.getBoundingClientRect();
+    W = Math.max(320, Math.floor(rect.width));
+    H = 380;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.height = H + "px";
+    ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawGraph();
+  }
+
+  // Init
+  applyDisplayMode();
+  resizeCanvas();
+  renderAll();
+})();
+</script>
+</body>
+</html>
