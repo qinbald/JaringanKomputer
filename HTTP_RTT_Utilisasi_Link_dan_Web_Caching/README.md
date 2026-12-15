@@ -1,6 +1,6 @@
 # Soal 2 — Application Layer: HTTP RTT, Utilisasi Link & Web Caching
 
-Dokumentasi ini berisi penjelasan konteks materi dan panduan membaca aplikasi simulasi interaktif [`soal2.html`](./soal2.html).
+Dokumentasi ini berisi penjelasan konteks materi dan panduan membaca aplikasi simulasi interaktif [`simulasi_http_rtt_utilisasi_web_caching.html`](./simulasi_http_rtt_utilisasi_web_caching.html).
 
 ---
 
@@ -49,9 +49,9 @@ Ada **3 masalah utama** yang dianalisis pada soal ini:
 
 ---
 
-## 3. Panduan Membaca Aplikasi ([`soal2.html`](./soal2.html))
+## 3. Panduan Membaca Aplikasi ([`simulasi_http_rtt_utilisasi_web_caching.html`](./simulasi_http_rtt_utilisasi_web_caching.html))
 
-Buka file `soal2.html` langsung di browser (Chrome/Edge/Firefox — bisa dijalankan *offline*). Ikuti alur membaca berikut agar konsepnya langsung terlihat jelas:
+Buka file `simulasi_http_rtt_utilisasi_web_caching.html` langsung di browser (Chrome/Edge/Firefox — bisa dijalankan *offline*). Ikuti alur membaca berikut agar konsepnya langsung terlihat jelas:
 
 ### A. Panel Kiri (Parameter) & 6 Kartu Metrik (Atas)
 - **Panel Kiri** berisi slider dan kotak angka untuk seluruh parameter soal ($L, R, r, h, D_{\text{Internet}}, D_{\text{LAN}}, N$).
