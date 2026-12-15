@@ -1,5 +1,13 @@
 # Simulasi Socket TCP Python — Bug `serverSocket.close()` & Timeout
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan sebuah toko yang memiliki satu Pintu Gerbang Utama untuk menyambut pembeli baru, lalu setiap pembeli yang masuk dilayani di Loket Khusus sampai urusannya selesai.
+- **Masalahnya:** Jika setelah melayani Pelanggan A, kasir salah langkah dengan menggembok Pintu Gerbang Utama (bukannya menutup Loket A), maka Pelanggan B yang datang berikutnya tidak bisa masuk sama sekali.
+- **Hubungannya dengan Simulasi Ini:** Pintu Gerbang Utama = serverSocket (port 15000), Loket Khusus = connectionSocket, dan bug baris 12 (serverSocket.close()) membuat panggilan accept() kedua untuk Klien B langsung crash!
+
+---
+
 Folder ini berisi aplikasi edukasi interaktif offline [`index.html`](./index.html) dan dokumentasi lengkap untuk menganalisis eksekusi kode **Server TCP Python** (bug penutupan *welcoming socket*, hak akses port 15000, `settimeout(5)` tanpa `try-except`, serta `.decode()`/`.encode()`).
 
 ---

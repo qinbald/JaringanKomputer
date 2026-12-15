@@ -1,5 +1,13 @@
 # Simulasi Mobile IP — Indirect, Direct & Triangle Routing
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan kamu sedang pindah sementara ke alamat kos baru. Temanmu masih mengirim surat ke rumah lama orang tuamu dulu, baru orang tuamu membungkus ulang dan meneruskannya ke kos barumu.
+- **Masalahnya:** Rute memutar lewat rumah orang tua memakan waktu jauh lebih lama (88 ms) dibanding jika temanmu langsung mengirim surat ke alamat kos sementaramu (33 ms).
+- **Hubungannya dengan Simulasi Ini:** Rumah Orang Tua = Home Agent, Alamat Kos Sementara = Care-of Address (Visited Network), jalur memutar = Indirect / Triangle Routing (88 ms), dan jalur lurus = Direct Routing (33 ms).
+
+---
+
 Folder ini berisi aplikasi edukasi interaktif offline [`index.html`](./index.html) dan dokumentasi lengkap untuk memahami soal **Mobile IP: Indirect Routing, Direct Routing, dan Triangle Routing**.
 
 ---

@@ -1,5 +1,13 @@
 # Simulasi Distance Vector (Bellman-Ford) — Link Next-Hop Putus
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan kamu di titik x ingin cepat sampai ke stasiun y. Kamu bertanya ke 4 teman di persimpangan terdekat (a, b, c, d) berapa sisa waktu tempuh dari tempat mereka ke stasiun.
+- **Masalahnya:** Jika jalan menuju teman tercepat pertama (a) tiba-tiba ditutup karena perbaikan, kamu tidak boleh diam—kamu harus segera menghitung ulang rute tercepat kedua dari teman yang tersisa.
+- **Hubungannya dengan Simulasi Ini:** Kamu = Router x, 4 Teman = Tetangga (a, b, c, d), penjumlahan jarak ke teman + sisa jarak = persamaan Bellman-Ford c(x,v) + d_v(y), dan saat x—a putus (∞), rute pindah ke b (total 11).
+
+---
+
 Folder ini berisi aplikasi edukasi interaktif offline [`index.html`](./index.html) dan dokumentasi lengkap untuk memahami soal **Perhitungan Distance Vector (Bellman-Ford) Router `x` menuju `y` saat Link Next-Hop Putus**.
 
 ---

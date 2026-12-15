@@ -1,5 +1,13 @@
 # Simulasi ACL Stateless vs Firewall Stateful & IDS/IPS (Router Studio Foto)
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan satpam studio foto: Satpam A hanya mengecek daftar aturan di kertas tanpa ingat siapa yang tadi masuk, sedangkan Satpam B memegang buku tamu aktif yang mencatat setiap pengunjung sah.
+- **Masalahnya:** Penyusup bisa menipu Satpam A dengan pura-pura berkata 'saya tamu lama yang sudah izin' menggunakan nomor tamu mirip (57598 vs 59758), sehingga ia lolos masuk ke studio.
+- **Hubungannya dengan Simulasi Ini:** Satpam Kertas = Router ACL Stateless (First-Match), Satpam Buku Tamu = Firewall Stateful (State Table), dan penyusup dengan nomor palsu = serangan ACK Scanning (Paket #2).
+
+---
+
 Folder ini berisi aplikasi edukasi interaktif offline [`index.html`](./index.html) dan dokumentasi lengkap untuk memahami studi kasus **Router Studio Foto**: perbandingan **ACL Stateless (*First-Match*)**, **Firewall Stateful (*State Table*)**, serangan **ACK Scanning**, serta perbedaan **IDS Pasif** dan **IPS Inline**.
 
 ---

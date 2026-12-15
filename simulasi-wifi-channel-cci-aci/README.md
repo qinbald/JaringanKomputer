@@ -1,5 +1,13 @@
 # Simulasi Pemilihan Kanal Wi-Fi 2.4 GHz (CCI vs ACI) & Pita 5 GHz
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan mengobrol di kosan: dua orang di ruangan yang sama masih bisa bergantian bicara dengan sopan, sedangkan musik keras yang bocor dari kamar sebelah bikin obrolan pecah karena tidak saling dengar.
+- **Masalahnya:** Jika Wi-Fi baru dipasang di kanal yang tumpang tindih sebagian (seperti Kanal 2 atau 4) atau dilebarkan ke 40 MHz, sinyal bertabrakan tanpa aturan giliran dan koneksi jadi penuh noise.
+- **Hubungannya dengan Simulasi Ini:** Ruangan sama bergantian = CCI + CSMA/CA (Kanal 6 atau 11), suara bocor kamar sebelah = ACI (Kanal 2 atau 4), dan pindah ke gedung banyak kamar kedap suara = Pita 5 GHz.
+
+---
+
 Folder ini berisi aplikasi edukasi interaktif offline [`index.html`](./index.html) dan dokumentasi lengkap untuk memahami soal **Pemilihan Kanal Wi-Fi 2.4 GHz di Kos Putri** (CCI vs ACI, CSMA/CA, kanal non-overlapping 1–6–11, risiko 40 MHz & Channel Auto, serta keunggulan pita 5 GHz).
 
 ---

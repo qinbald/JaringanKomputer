@@ -1,5 +1,13 @@
 # Simulasi Protokol Otentikasi (`ap1.0`–`ap4.0`) & *Playback Attack*
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan mengambil paket di pos satpam kantin—mulai dari sekadar menyebut nama, cek KTP, sampai menyebutkan kata sandi suara tertentu agar satpam yakin itu benar kamu.
+- **Masalahnya:** Jika pencuri diam-diam merekam suara sandimu pakai tape recorder lalu memutarnya ulang di depan satpam, sistem sandi statis tetap tertipu meski pencuri tidak tahu makna sandinya.
+- **Hubungannya dengan Simulasi Ini:** Rekaman ulang = Playback/Replay Attack (9f 3a c1 7e 52 b0) yang menipu ap1.0 & ap3.1, sedangkan satpam memberi tebakan angka acak baru di tempat = Nonce R pada ap4.0 agar rekaman lama gagal!
+
+---
+
 Folder ini berisi aplikasi edukasi interaktif offline [`index.html`](./index.html) dan dokumentasi lengkap untuk memahami soal **Protokol Otentikasi Jaringan Kantin (`ap1.0`, `ap2.0`, `ap3.1`, `ap4.0`)**, perbedaan **Playback/Replay Attack** vs **IP Spoofing**, serta peran **Nonce** dalam menjamin *freshness*.
 
 ---

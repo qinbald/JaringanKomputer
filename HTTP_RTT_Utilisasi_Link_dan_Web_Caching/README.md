@@ -1,5 +1,13 @@
 # Soal 2 — Application Layer: HTTP RTT, Utilisasi Link & Web Caching
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan kamu memesan 11 menu makanan lewat telepon—harus tutup-telepon 11 kali vs sekali sambung langsung pesan semua. Di kampus, ratusan mahasiswa juga terus mengambil barang yang sama lewat satu-satunya pintu tol keluar kota.
+- **Masalahnya:** Tutup-buka sambungan berulang kali membuang waktu (22 RTT), dan kalau semua orang melewati pintu tol sempit yang sama tanpa stok lokal, jalan langsung macet parah (96% penuh) dan antrean menumpuk.
+- **Hubungannya dengan Simulasi Ini:** Di kanvas simulasi, lihat bedanya Non-Persistent vs Persistent HTTP (Tab 1), efek memasang gudang stok lokal/Cache LAN (Tab 2), serta seberapa cepat waktu tunggu rata-rata D_avg (Tab 3).
+
+---
+
 Dokumentasi ini berisi penjelasan konteks materi dan panduan membaca aplikasi simulasi interaktif [`simulasi_http_rtt_utilisasi_web_caching.html`](./simulasi_http_rtt_utilisasi_web_caching.html).
 
 ---

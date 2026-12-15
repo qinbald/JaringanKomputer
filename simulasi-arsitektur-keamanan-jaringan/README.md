@@ -1,5 +1,13 @@
 # Simulasi Arsitektur Keamanan Jaringan Kantor Notaris
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan menata gedung kantor notaris: tamu luar harus bisa masuk ke lobi untuk melihat brosur dan menitipkan surat, tetapi akta klien yang rahasia wajib disimpan di brankas ruang belakang yang terkunci.
+- **Masalahnya:** Jika brankas ditaruh di lobi, kurir luar masuk ke ruang brankas, dokumen dikirim pakai amplop transparan, atau cuma mengandalkan CCTV tanpa satpam di pintu, data penting mudah dicuri.
+- **Hubungannya dengan Simulasi Ini:** Di simulasi ini: Lobi = DMZ, Ruang Brankas = LAN Internal, Satpam Pintu = IPS Inline vs CCTV = IDS Pasif, Kotak Besi = IPsec ESP vs Amplop Transparan = IPsec AH, dan gerbang Wi-Fi = WPA3.
+
+---
+
 Folder ini berisi aplikasi edukasi interaktif offline [`index.html`](./index.html) dan dokumentasi lengkap untuk memahami studi kasus **Rancangan Keamanan Jaringan Kantor Notaris** (DMZ, Firewall, SYN Cookies, VPN IPsec, IDS/IPS, serta WPA3 & TLS 1.3).
 
 ---

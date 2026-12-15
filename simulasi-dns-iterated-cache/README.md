@@ -1,5 +1,13 @@
 # Simulasi Local DNS Resolver — Resolusi Iterated & Caching
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan resepsionis asrama diminta mencarikan nomor telepon beberapa tempat. Di mejanya sudah ada buku catatan berisi nomor beberapa buku kuning wilayah dan alamat yang pernah ia cari sebelumnya.
+- **Masalahnya:** Jika resepsionis tidak memanfaatkan buku catatannya, setiap kali ada mahasiswa bertanya ia harus menelepon Pusat Informasi Nasional dulu dari nol sehingga antrean telepon makin panjang.
+- **Hubungannya dengan Simulasi Ini:** Resepsionis = Local DNS Resolver, Buku Catatan = Live Cache, Pusat Informasi = Root Server, Buku Kuning Wilayah = TLD (.com/.net), dan Pemilik Nomor = Authoritative Server.
+
+---
+
 Folder ini berisi aplikasi edukasi interaktif offline [`index.html`](./index.html) dan dokumentasi lengkap untuk memahami soal **Local DNS Resolver Asrama Mahasiswa** (Resolusi *Iterated Query*, *DNS Caching*, hierarki Root → TLD → Authoritative, dan peran TTL).
 
 ---

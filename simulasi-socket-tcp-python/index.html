@@ -634,6 +634,91 @@
     #viewPanduan .step-card strong { font-size: 0.96rem; display: block; margin-bottom: 4px; }
     #viewPanduan .step-card p { font-size: 0.885rem; line-height: 1.6; }
   }
+
+  /* === KONTEKS AWAL (CERITA SEHARI-HARI) === */
+  .story-intro-card {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, var(--primary-soft), var(--bg-card));
+    border: 1.5px solid var(--primary);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    transition: padding 0.2s ease;
+  }
+  .story-intro-card.is-collapsed {
+    padding: 11px 16px;
+  }
+  .story-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .story-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .story-expand-btn {
+    display: none;
+    border: 1.5px solid var(--primary);
+    background: var(--bg-card);
+    color: var(--primary);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .story-intro-card.is-collapsed .story-expand-btn { display: inline-flex; align-items: center; }
+  .story-intro-card.is-collapsed .story-body,
+  .story-intro-card.is-collapsed .story-footer { display: none; }
+  .story-body {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+    align-items: stretch;
+  }
+  .story-item {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    height: 100%;
+  }
+  .story-item-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: 5px;
+  }
+  .story-item p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .story-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+  @media (max-width: 768px) {
+    .story-intro-card { padding: 14px 16px; }
+    .story-body { grid-template-columns: 1fr; gap: 10px; }
+    .story-item { padding: 12px 14px; }
+    .story-item p { font-size: 0.9rem; line-height: 1.6; }
+    .story-footer .btn { width: 100%; min-height: 40px; }
+  }
+
 </style>
 </head>
 <body>
@@ -673,6 +758,31 @@
 
 <!-- HALAMAN UTAMA: ILUSTRASI INTERAKTIF (+ MATERI LENGKAP INLINE DI BAWAHNYA) -->
 <main class="container page-view active" id="viewIlustrasi">
+  <!-- KONTEKS AWAL (CERITA SEHARI-HARI) -->
+  <section class="story-intro-card" id="storyIntroCard" aria-label="Cerita Pengantar">
+    <div class="story-head">
+      <div class="story-title">🎬 Mulai dari Sini: Kenapa Kita Belajar Ini?</div>
+      <button type="button" class="story-expand-btn" id="storyExpandBtn">Buka Cerita Pengantar ▼</button>
+    </div>
+    <div class="story-body">
+      <div class="story-item">
+        <div class="story-item-label">1. Bayangkan Situasi Ini</div>
+        <p>Bayangkan sebuah toko yang memiliki satu Pintu Gerbang Utama untuk menyambut pembeli baru, lalu setiap pembeli yang masuk dilayani di Loket Khusus sampai urusannya selesai.</p>
+      </div>
+      <div class="story-item">
+        <div class="story-item-label">2. Masalahnya</div>
+        <p>Jika setelah melayani Pelanggan A, kasir salah langkah dengan menggembok Pintu Gerbang Utama (bukannya menutup Loket A), maka Pelanggan B yang datang berikutnya tidak bisa masuk sama sekali.</p>
+      </div>
+      <div class="story-item">
+        <div class="story-item-label">3. Hubungannya dengan Simulasi Ini</div>
+        <p>Pintu Gerbang Utama = serverSocket (port 15000), Loket Khusus = connectionSocket, dan bug baris 12 (serverSocket.close()) membuat panggilan accept() kedua untuk Klien B langsung crash!</p>
+      </div>
+    </div>
+    <div class="story-footer">
+      <button type="button" class="btn btn-primary btn-sm" id="storyCollapseBtn">Paham, Lanjut ke Simulasi ↓</button>
+    </div>
+  </section>
+
   <section class="card">
     <div class="card-head">
       <h2>🐍 Debugger &amp; Visualisasi Eksekusi Server TCP Python</h2>
@@ -1632,6 +1742,21 @@
   applyDisplayMode();
   resizeCanvas();
   renderCodeAndUI();
+
+  // Konteks Awal Collapsible Card
+  (function initStoryIntro() {
+    const card = document.getElementById("storyIntroCard");
+    const btnClose = document.getElementById("storyCollapseBtn");
+    const btnOpen = document.getElementById("storyExpandBtn");
+    if (!card || !btnClose || !btnOpen) return;
+    btnClose.addEventListener("click", () => {
+      card.classList.add("is-collapsed");
+    });
+    btnOpen.addEventListener("click", () => {
+      card.classList.remove("is-collapsed");
+    });
+  })();
+
 })();
 </script>
 </body>

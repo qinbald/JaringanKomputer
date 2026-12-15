@@ -1,5 +1,13 @@
 # Simulasi Interaktif Kriptografi RSA (Keamanan Jaringan)
 
+## 🎬 Konteks Awal (Cerita Sehari-hari)
+
+- **Bayangkan Situasi Ini:** Bayangkan kamu ingin mengirim kotak berisi pesan rahasia lewat kurir umum di pelabuhan, padahal kamu dan penerima belum pernah bertemu untuk bertukar kunci sebelumnya.
+- **Masalahnya:** Jika pesan dikirim polos atau kuncinya ikut dikirim lewat kurir yang sama, penyadap di tengah jalan bisa langsung mencuri kunci dan membaca isi pesan rahasia tersebut.
+- **Hubungannya dengan Simulasi Ini:** Penerima membagikan gembok terbuka (Kunci Publik e, n) untuk mengunci kotak (Enkripsi), sementara hanya anak kunci rahasia miliknya (Kunci Privat d, n) yang bisa membukanya (Dekripsi via Square-and-Multiply).
+
+---
+
 Folder ini berisi aplikasi simulasi offline [`index.html`](./index.html) dan panduan belajar lengkap untuk memahami **Kriptografi Kunci Publik RSA** melalui studi kasus soal dekripsi pesan di pelabuhan.
 
 ---
