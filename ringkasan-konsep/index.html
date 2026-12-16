@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ringkasan Konsep &amp; Buku Saku Jaringan Komputer</title>
+<style>
+  :root {
+    --bg: #f1f5f9; --bg-card: #ffffff; --bg-subtle: #f8fafc;
+    --border: #e2e8f0; --border-strong: #cbd5e1;
+    --text: #0f172a; --text-muted: #475569; --text-soft: #64748b;
+    --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #eff6ff;
+    --success: #059669; --success-soft: #ecfdf5;
+    --warning: #d97706; --warning-soft: #fffbeb;
+    --danger: #dc2626; --danger-soft: #fef2f2;
+    --purple: #7c3aed; --purple-soft: #f5f3ff;
+    --code-bg: #0f172a; --code-text: #e2e8f0;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --bg-card: #111827; --bg-subtle: #1e293b;
+    --border: #1f2937; --border-strong: #334155;
+    --text: #f8fafc; --text-muted: #cbd5e1; --text-soft: #94a3b8;
+    --primary: #3b82f6; --primary-hover: #60a5fa; --primary-soft: rgba(59,130,246,0.16);
+    --success: #10b981; --success-soft: rgba(16,185,129,0.16);
+    --warning: #f59e0b; --warning-soft: rgba(245,158,11,0.16);
+    --danger: #ef4444; --danger-soft: rgba(239,68,68,0.16);
+    --purple: #a78bfa; --purple-soft: rgba(167,139,250,0.16);
+    --code-bg: #020617; --code-text: #e2e8f0;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.35);
+    --shadow-md: 0 6px 20px rgba(0,0,0,0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.65; min-height: 100vh;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  /* Sticky Compact Header */
+  .sticky-header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--bg-card); border-bottom: 1.5px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .header-inner {
+    max-width: 1120px; margin: 0 auto; padding: 10px 16px 10px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .header-row1 {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .header-title { font-size: 1.1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  .progress-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    background: var(--success-soft); color: var(--success); border: 1px solid var(--success);
+    white-space: nowrap;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1.5px solid var(--border-strong); background: var(--bg-card); color: var(--text);
+    padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+    text-decoration: none; white-space: nowrap; transition: all 0.15s ease; min-height: 38px;
+  }
+  .btn:hover { background: var(--bg-subtle); border-color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+
+  /* Row 2: Live Search */
+  .search-row { display: flex; align-items: center; gap: 8px; }
+  .search-wrap { position: relative; flex: 1; }
+  .search-wrap input {
+    width: 100%; padding: 9px 38px 9px 14px; min-height: 42px;
+    border: 1.5px solid var(--border-strong); border-radius: 10px;
+    background: var(--bg-subtle); color: var(--text); font-size: 14.5px;
+  }
+  .search-wrap input:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+  .search-clear {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    border: none; background: transparent; color: var(--text-soft);
+    width: 30px; height: 30px; border-radius: 7px; cursor: pointer; font-weight: 800;
+    display: none;
+  }
+  .search-clear.show { display: grid; place-items: center; }
+
+  /* Row 3: Horizontal Category Chip Bar */
+  .chip-bar {
+    display: flex; align-items: center; gap: 8px;
+    overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px; scrollbar-width: none;
+  }
+  .chip-bar::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; min-height: 42px; padding: 8px 14px;
+    border-radius: 999px; border: 1.5px solid var(--border-strong);
+    background: var(--bg-subtle); color: var(--text-muted);
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+  }
+  .chip:hover { border-color: var(--primary); color: var(--text); }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Main Container */
+  .container {
+    max-width: 1120px; margin: 0 auto; padding: 18px 16px 76px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+
+  /* Progress Strip */
+  .progress-card {
+    background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .prog-left { flex: 1 1 260px; }
+  .prog-label { font-size: 13px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .prog-track { height: 9px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.3s ease; }
+  .prog-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Bento Grid (2 Columns Desktop, 1 Column Mobile) */
+  .bento-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start;
+  }
+
+  .concept-card {
+    background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 18px 20px; box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 12px;
+    transition: border-color 0.2s ease;
+  }
+  .concept-card.is-understood { border-color: var(--success); }
+
+  .c-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .badge {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  .b-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
+  .b-green { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+  .b-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
+  .b-amber { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning); }
+  .b-red { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+
+  .c-title { font-size: 1.05rem; font-weight: 800; color: var(--text); line-height: 1.35; }
+  .c-tldr { font-size: 0.94rem; color: var(--text); font-weight: 600; }
+
+  .c-analogy {
+    background: var(--primary-soft); border-left: 3.5px solid var(--primary);
+    border-radius: 9px; padding: 10px 13px; font-size: 0.91rem; color: var(--text-muted);
+  }
+  .c-analogy strong { color: var(--primary); }
+
+  /* Accordion Detail */
+  .acc-btn {
+    width: 100%; min-height: 44px; padding: 9px 13px;
+    border: 1.5px solid var(--border-strong); border-radius: 10px;
+    background: var(--bg-subtle); color: var(--text);
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    transition: all 0.15s ease;
+  }
+  .acc-btn:hover { border-color: var(--primary); }
+  .acc-panel { display: none; flex-direction: column; gap: 10px; padding-top: 2px; }
+  .acc-panel.open { display: flex; }
+  .acc-panel p, .acc-panel li { font-size: 0.92rem; color: var(--text-muted); line-height: 1.65; }
+  .acc-panel ul { padding-left: 19px; display: flex; flex-direction: column; gap: 5px; }
+
+  .formula-strip {
+    background: var(--code-bg); color: var(--code-text);
+    border-radius: 9px; padding: 10px 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.8px; line-height: 1.6; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    white-space: pre-wrap; word-break: break-word;
+  }
+
+  .table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mini-table th, .mini-table td {
+    padding: 8px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top;
+  }
+  .mini-table th { background: var(--bg-subtle); color: var(--text); font-weight: 700; }
+
+  .c-trap {
+    background: var(--warning-soft); border: 1px solid var(--warning);
+    border-left: 3.5px solid var(--warning); border-radius: 9px;
+    padding: 10px 13px; font-size: 0.9rem; color: var(--text);
+  }
+  .c-trap strong { color: var(--warning); }
+
+  .c-footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .chk-label {
+    display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+    min-height: 44px; font-size: 13.5px; font-weight: 700; color: var(--text-muted); user-select: none;
+  }
+  .chk-label input { width: 20px; height: 20px; accent-color: var(--success); cursor: pointer; }
+  .concept-card.is-understood .chk-label { color: var(--success); }
+
+  .sim-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px; min-height: 42px; border-radius: 9px;
+    background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary);
+    font-size: 12.5px; font-weight: 800; text-decoration: none; transition: all 0.15s ease;
+  }
+  .sim-link:hover { background: var(--primary); color: #fff; }
+
+  .empty-state {
+    display: none; text-align: center; padding: 36px 20px;
+    background: var(--bg-card); border: 1.5px dashed var(--border-strong); border-radius: 14px;
+    color: var(--text-soft); font-size: 15px;
+  }
+  .empty-state.show { display: block; }
+
+  /* Floating Back to Top */
+  .fab-top {
+    position: fixed; right: 14px; bottom: 18px; z-index: 50;
+    display: none; align-items: center; gap: 6px;
+    padding: 10px 15px; min-height: 44px; border-radius: 999px; border: none;
+    background: var(--primary); color: #fff; font-size: 13px; font-weight: 800;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38); cursor: pointer;
+  }
+  .fab-top.show { display: inline-flex; }
+
+  /* Mobile Portrait-First (<= 768px) */
+  @media (max-width: 768px) {
+    .header-inner { padding: 9px 14px; gap: 8px; }
+    .header-title { font-size: 0.98rem; }
+    .container { padding: 14px 14px 78px; gap: 14px; }
+    .bento-grid { grid-template-columns: 1fr; gap: 14px; }
+    .concept-card { padding: 16px; gap: 11px; }
+    .c-title { font-size: 1.02rem; }
+    .c-tldr, .c-analogy, .acc-panel p, .acc-panel li, .c-trap { font-size: 0.92rem; line-height: 1.65; }
+    .chk-label input { width: 22px; height: 22px; }
+    .sim-link { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="sticky-header">
+  <div class="header-inner">
+    <div class="header-row1">
+      <div class="header-left">
+        <a class="btn" href="../">← Portal</a>
+        <span class="header-title">📚 Ringkasan Konsep</span>
+      </div>
+      <div class="header-right">
+        <span class="progress-pill" id="headerProgress">0/18 Paham</span>
+        <button class="btn" id="themeBtn" aria-label="Ganti Tema">🌙</button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="🔍 Cari istilah atau rumus (misal: ESP, Nonce, OSPF, ACI, RTT, VLAN)..." autocomplete="off" />
+        <button type="button" class="search-clear" id="searchClear" aria-label="Hapus pencarian">✕</button>
+      </div>
+    </div>
+
+    <div class="chip-bar" id="chipBar" role="tablist" aria-label="Filter Kategori">
+      <button class="chip active" data-cat="all">Semua (18)</button>
+      <button class="chip" data-cat="application">🌐 Application</button>
+      <button class="chip" data-cat="socket">🐍 Socket &amp; TCP</button>
+      <button class="chip" data-cat="routing">🗺️ Routing</button>
+      <button class="chip" data-cat="vlan">🔀 Switching &amp; VLAN</button>
+      <button class="chip" data-cat="wireless">📶 Wireless &amp; Mobile</button>
+      <button class="chip" data-cat="keamanan">🛡️ Keamanan</button>
+      <button class="chip" data-cat="formula">📐 Hanya Rumus</button>
+      <button class="chip" data-cat="todo">⏳ Belum Paham</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="progress-card">
+    <div class="prog-left">
+      <div class="prog-label">
+        <span>Progres Belajar Buku Saku</span>
+        <span id="progPct">0% (0 dari 18 konsep)</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+    <div class="prog-actions">
+      <button type="button" class="btn" id="toggleAllAccBtn">📖 Buka Semua Detail</button>
+      <button type="button" class="btn" id="resetProgBtn">↺ Reset Progres</button>
+    </div>
+  </section>
+
+  <section class="bento-grid" id="cardsGrid"></section>
+  <div class="empty-state" id="emptyState">Tidak ada konsep yang cocok dengan pencarian atau filter Anda. Coba kata kunci lain atau pilih filter <strong>Semua</strong>.</div>
+</main>
+
+<button type="button" class="fab-top" id="fabTop">↑ Ke Atas</button>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "jarkom_ringkasan_paham_v1";
+
+  const CONCEPTS = [
+    // 1. APPLICATION LAYER
+    {
+      id: "app-http",
+      cat: "application", catLabel: "Application Layer", badgeClass: "b-blue", hasFormula: true,
+      title: "Evolusi HTTP: HTTP/1.0, HTTP/1.1, HTTP/2 & HTTP/3",
+      tldr: "HTTP mengatur cara browser meminta halaman web (1 Base HTML + N objek referensi) dengan efisiensi koneksi yang makin tinggi di tiap versi.",
+      analogy: "Non-Persistent (HTTP/1.0) = menelepon toko lalu tutup telepon untuk tiap 1 barang; Persistent (HTTP/1.1) = telepon sekali lalu sebutkan semua barang berurutan; HTTP/2 = banyak barang dikirim paralel dalam 1 saluran; HTTP/3 (QUIC) = jalur tol UDP super cepat tanpa hambatan antrean TCP.",
+      formula: "Non-Persistent (tanpa paralel) = 2 × (1 + N) RTT\nPersistent (tanpa pipelining)  = 1 + (1 + N) RTT\n(1 RTT = TCP 3-Way Handshake, 1 RTT = HTTP Req/Resp)",
+      details: `<ul>
+        <li><strong>HTTP/1.0 (Non-Persistent):</strong> Tiap objek membuka koneksi TCP baru (1 RTT) + transfer (1 RTT) lalu ditutup.</li>
+        <li><strong>HTTP/1.1 (Persistent &amp; Pipelining):</strong> 1 koneksi TCP dipakai ulang untuk semua objek; pipelining mengirim banyak request tanpa tunggu balasan satu per satu.</li>
+        <li><strong>HTTP/2 (Multiplexing):</strong> Banyak stream biner dikirim serentak dalam 1 koneksi TCP (menghilangkan HTTP head-of-line blocking).</li>
+        <li><strong>HTTP/3 (QUIC):</strong> Berjalan di atas UDP dengan enkripsi TLS 1.3 bawaan, menghilangkan TCP head-of-line blocking.</li>
+      </ul>`,
+      trap: "Jangan lupa menghitung <strong>Base HTML (+1 objek)</strong>! 1 Base HTML + 10 objek referensi = <strong>11 total objek</strong> (Non-Persistent = 22 RTT, Persistent = 12 RTT).",
+      simLink: "../HTTP_RTT_Utilisasi_Link_dan_Web_Caching/simulasi_http_rtt_utilisasi_web_caching.html",
+      simLabel: "Simulasi HTTP RTT & Cache"
+    },
+    {
+      id: "app-cache",
+      cat: "application", catLabel: "Application Layer", badgeClass: "b-blue", hasFormula: true,
+      title: "Web Caching, CDN, Utilisasi Link & Delay Rata-Rata",
+      tldr: "Web Cache (Proxy Server LAN) dan CDN menyimpan salinan konten populer dekat pengguna agar beban pipa ISP turun drastis dan delay jauh lebih singkat.",
+      analogy: "Memasang gudang stok di dalam kampus agar mahasiswa tidak membuat macet satu-satunya pintu tol keluar kota hanya untuk mengambil buku yang sama berulang kali.",
+      formula: "Utilisasi Tanpa Cache : U = (r × L) / R\nUtilisasi Dengan Cache: U_cache = (1 − h) × U\nDelay Rata-Rata       : D_avg = D_LAN + (1 − h) × D_Internet",
+      details: `<ul>
+        <li><strong>Traffic Intensity (ρ = U):</strong> Saat utilisasi mendekati <code>100%</code> (misal 96%), <em>queueing delay</em> melonjak secara <strong>eksponensial</strong> dan antrean menumpuk.</li>
+        <li><strong>Cache Hit (h):</strong> Langsung dilayani dari LAN lokal (<code>D_LAN</code>) tanpa melewati link akses ISP.</li>
+        <li><strong>CDN (Content Delivery Network):</strong> Skala global dari Web Cache—menaruh server replika di berbagai kota/ISP agar konten video &amp; web dekat pengguna.</li>
+      </ul>`,
+      trap: "Ingat konversi satuan jaringan: <strong>1 Mbps = 1000 kbit/detik</strong> (bukan 1024). Selain itu, <code>D_LAN</code> selalu dilewati 100% request (baik HIT maupun MISS)!",
+      simLink: "../HTTP_RTT_Utilisasi_Link_dan_Web_Caching/simulasi_http_rtt_utilisasi_web_caching.html",
+      simLabel: "Simulasi Utilisasi & Cache"
+    },
+    {
+      id: "app-dns",
+      cat: "application", catLabel: "Application Layer", badgeClass: "b-blue", hasFormula: false,
+      title: "Sistem DNS: Hierarki, Iterated vs Recursive, Caching & Record",
+      tldr: "DNS menerjemahkan nama domain ke alamat IP secara hierarkis (Root → TLD → Authoritative) dan menghemat kueri lewat mekanisme Caching & TTL.",
+      analogy: "Resepsionis asrama (Local Resolver) punya buku catatan (Cache). Jika alamat wilayah (TLD) sudah tercatat, ia tidak perlu menelepon Pusat Informasi Nasional (Root).",
+      formula: "Hierarki: Root (.) → TLD (.com/.net/.org) → Authoritative (example.com)",
+      details: `<div class="table-wrapper"><table class="mini-table">
+        <thead><tr><th>Record</th><th>Fungsi Utama</th></tr></thead>
+        <tbody>
+          <tr><td><code>A</code> / <code>AAAA</code></td><td>Memetakan nama host ke alamat IPv4 (<code>A</code>) atau IPv6 (<code>AAAA</code>).</td></tr>
+          <tr><td><code>NS</code></td><td>Menunjuk nama Authoritative DNS Server (dipakai pada rujukan/referral).</td></tr>
+          <tr><td><code>CNAME</code></td><td>Alias nama domain ke nama kanonik aslinya.</td></tr>
+          <tr><td><code>MX</code></td><td>Menunjuk alamat Mail Server penerima email domain tersebut.</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li><strong>Iterated Query:</strong> Server yang ditanya hanya membalas rujukan (<em>referral</em>) ke server tingkat berikutnya.</li>
+        <li><strong>Recursive Query:</strong> Server menanggung pencarian sampai mendapat IP akhir (umumnya antara Klien ↔ Local Resolver).</li>
+        <li><strong>TTL (Time To Live):</strong> Batas waktu penyimpanan cache DNS sebelum kedaluwarsa.</li>
+      </ul>`,
+      trap: "Setiap rujukan (<code>Auth example.com</code>) yang diperoleh pada permintaan pertama <strong>langsung masuk cache</strong> dan memotong kueri TLD pada permintaan berikutnya untuk domain yang sama!",
+      simLink: "../simulasi-dns-iterated-cache/index.html",
+      simLabel: "Simulasi DNS Iterated & Cache"
+    },
+
+    // 2. TRANSPORT & SOCKET
+    {
+      id: "sock-tcpudp",
+      cat: "socket", catLabel: "Transport Layer", badgeClass: "b-purple", hasFormula: false,
+      title: "Perbandingan TCP vs UDP & TCP 3-Way Handshake",
+      tldr: "TCP menjamin pengiriman andal dan berurutan (connection-oriented), sedangkan UDP mengutamakan kecepatan rendah-overhead tanpa jaminan sampai (connectionless).",
+      analogy: "TCP seperti mengirim paket via kurir ber-resi dengan tanda tangan penerima; UDP seperti meneriakkan pengumuman lewat pengeras suara—cepat tapi tidak mengecek siapa yang dengar.",
+      formula: "TCP 3-Way Handshake: SYN (Client→Server) → SYN-ACK → ACK (1 RTT)",
+      details: `<div class="table-wrapper"><table class="mini-table">
+        <thead><tr><th>Aspek</th><th>TCP (SOCK_STREAM)</th><th>UDP (SOCK_DGRAM)</th></tr></thead>
+        <tbody>
+          <tr><td>Koneksi</td><td>Connection-oriented (Handshake)</td><td>Connectionless (langsung kirim)</td></tr>
+          <tr><td>Keandalan</td><td>Reliable (ACK, retransmisi, urut)</td><td>Best-effort (bisa hilang/acak)</td></tr>
+          <tr><td>Contoh</td><td>HTTP/1.1, HTTPS, SSH, SMTP</td><td>DNS, VoIP, Video Streaming, QUIC</td></tr>
+        </tbody>
+      </table></div>`,
+      trap: "Koneksi TCP selalu memakan overhead <strong>1 RTT</strong> di awal untuk 3-way handshake sebelum data aplikasi dikirim (kecuali saat ACK terakhir piggyback HTTP request).",
+      simLink: null
+    },
+    {
+      id: "sock-python",
+      cat: "socket", catLabel: "Socket Programming", badgeClass: "b-purple", hasFormula: false,
+      title: "Arsitektur Socket TCP Python (Welcoming vs Connection Socket)",
+      tldr: "Server TCP memiliki dua peran socket berbeda: serverSocket sebagai pintu utama (tetap terbuka) dan connectionSocket sebagai saluran khusus per klien (ditutup usai dilayani).",
+      analogy: "serverSocket = Pintu Gerbang Utama Toko; connectionSocket = Loket Khusus Pelanggan. Menutup serverSocket di dalam loop sama seperti menggembok pintu utama toko setelah pelanggan pertama selesai!",
+      formula: "bind() → listen() → while True: accept() → recv().decode() → send(.encode()) → connectionSocket.close()",
+      details: `<ul>
+        <li><strong>Bug Fatal:</strong> Menulis <code>serverSocket.close()</code> di dalam <code>while True</code> membuat <code>accept()</code> ke-2 langsung crash (<code>OSError: Bad file descriptor</code>).</li>
+        <li><strong>Python 3 Bytes vs Str:</strong> <code>recv()</code> menghasilkan <code>bytes</code> dan <code>send()</code> mewajibkan <code>bytes</code>. Tanpa <code>.decode()</code> / <code>.encode()</code> akan muncul <code>TypeError</code>.</li>
+        <li><strong><code>settimeout(5)</code>:</strong> Jika klien diam &gt; 5 detik tanpa blok <code>try ... except timeout:</code>, eksepsi akan langsung menghentikan seluruh server.</li>
+      </ul>`,
+      trap: "Jika <code>.decode()</code> dan <code>.encode()</code> sudah ada, <strong>tidak terjadi TypeError</strong>—Klien A tetap mendapat balasan sebelum crash terjadi di <code>accept()</code> Klien B!",
+      simLink: "../simulasi-socket-tcp-python/index.html",
+      simLabel: "Simulasi Socket TCP Python"
+    },
+    {
+      id: "sock-ports",
+      cat: "socket", catLabel: "Transport Layer", badgeClass: "b-purple", hasFormula: false,
+      title: "Rentang Port: Privileged (0–1023) vs Registered & Ephemeral",
+      tldr: "Nomor port 16-bit (0–65535) membedakan layanan aplikasi pada satu IP; hanya port 0–1023 yang memerlukan hak akses administrator (root) di Linux/Unix.",
+      analogy: "IP Address adalah alamat gedung apartemen, sedangkan Nomor Port adalah nomor kamar. Kamar lantai dasar (0–1023) khusus fasilitas resmi yang butuh izin pengelola (root).",
+      formula: "0–1023      : Well-Known / Privileged Ports (butuh root)\n1024–49151  : Registered Ports (misal 1433, 8080, 15000)\n49152–65535 : Ephemeral / Dynamic Client Ports (>1023)",
+      details: `<ul>
+        <li><strong>Port Umum Ujian:</strong> <code>22</code> (SSH), <code>23</code> (Telnet — tidak aman), <code>53</code> (DNS), <code>80</code> (HTTP), <code>443</code> (HTTPS), <code>1433</code> (MS SQL), <code>8080</code> (HTTP Alt).</li>
+        <li><strong>Ephemeral Port (&gt;1023):</strong> Dipakai klien sebagai <em>source port</em> sementara saat membuka koneksi ke server.</li>
+      </ul>`,
+      trap: "Port <strong>15000</strong> berada di atas 1023, sehingga pemanggilan <code>bind(('', 15000))</code> oleh pengguna biasa <strong>BERHASIL tanpa hak akses root</strong>!",
+      simLink: "../simulasi-socket-tcp-python/index.html",
+      simLabel: "Lihat Contoh Port 15000"
+    },
+
+    // 3. NETWORK & ROUTING
+    {
+      id: "rout-type",
+      cat: "routing", catLabel: "Network Layer", badgeClass: "b-green", hasFormula: false,
+      title: "Routing Statis vs Dinamis (IGP: OSPF/RIP vs EGP: BGP)",
+      tldr: "Routing statis dikonfigurasi manual oleh admin (cocok jaringan kecil/stub), sedangkan routing dinamis otomatis beradaptasi terhadap perubahan topologi lewat protokol IGP/EGP.",
+      analogy: "Routing statis seperti menempel papan petunjuk jalan permanen; routing dinamis seperti Google Maps yang otomatis mengalihkan rute saat ada jalan ditutup.",
+      formula: "Intra-AS (IGP): OSPF (Link-State), RIP (Distance Vector)\nInter-AS (EGP): BGP (Path-Vector — tulang punggung Internet)",
+      details: `<ul>
+        <li><strong>Routing Statis:</strong> Hemat CPU/bandwidth, mudah diprediksi, tetapi tidak otomatis pulih saat link putus.</li>
+        <li><strong>IGP (Interior Gateway Protocol):</strong> Bekerja di dalam satu Autonomous System (AS) / organisasi.</li>
+        <li><strong>EGP / BGP (Border Gateway Protocol):</strong> Menghubungkan antar-AS/ISP di Internet berdasarkan kebijakan (<em>policy</em>) dan <code>AS-PATH</code>.</li>
+      </ul>`,
+      trap: "OSPF dan RIP adalah <strong>IGP</strong> (intra-AS), sedangkan <strong>BGP</strong> adalah satu-satunya protokol routing standar antar-AS di Internet.",
+      simLink: null
+    },
+    {
+      id: "rout-ospf",
+      cat: "routing", catLabel: "Network Layer", badgeClass: "b-green", hasFormula: true,
+      title: "Link-State Routing: OSPF, Dijkstra & Reference Bandwidth",
+      tldr: "OSPF menyebarkan status link ke seluruh area sehingga tiap router punya peta global dan menjalankan algoritma Dijkstra berdasarkan metrik Cost bandwidth.",
+      analogy: "Setiap persimpangan menyiarkan kondisi jalannya ke semua pengendara sehingga semua orang punya peta kota lengkap yang identik.",
+      formula: "Cost OSPF = floor( Reference Bandwidth / Interface Bandwidth )\nDefault Reference Bandwidth = 100 Mbps (10^8 bps)\nJika hasil < 1 → dibulatkan menjadi 1",
+      details: `<ul>
+        <li><strong>Area 0 (Backbone Area):</strong> Semua area OSPF lain wajib terhubung langsung ke Area 0 agar pertukaran rute antar-area berjalan tanpa loop.</li>
+        <li><strong>Keterbatasan Default 100 Mbps:</strong> Pada default 100 Mbps, FastEthernet (100 Mbps), GigabitEthernet (1 Gbps), dan 10 Gbps semuanya menghasilkan <strong>Cost = 1</strong>! Admin wajib menaikkan <code>auto-cost reference-bandwidth</code> (misal 10.000 Mbps) agar OSPF bisa membedakan kabel Gigabit vs 100 Mbps.</li>
+      </ul>`,
+      trap: "Ingat pembulatan OSPF: hasil pecahan dibulatkan <strong>ke bawah (floor)</strong>, dan nilai kurang dari 1 (seperti 100/1000 = 0.1) selalu menjadi <strong>1</strong>!",
+      simLink: null
+    },
+    {
+      id: "rout-bf",
+      cat: "routing", catLabel: "Network Layer", badgeClass: "b-green", hasFormula: true,
+      title: "Distance Vector: Bellman-Ford, Count-to-Infinity & Poisoned Reverse",
+      tldr: "Distance Vector (RIP) menghitung rute terpendek secara terdistribusi menggunakan persamaan Bellman-Ford hanya dari informasi tetangga langsung.",
+      analogy: "Kamu di titik x bertanya ke 4 teman di persimpangan terdekat berapa sisa jarak ke tujuan y, lalu memilih jumlah (jarak ke teman + sisa jarak) yang terkecil.",
+      formula: "d_x(y) = min_v { c(x, v) + d_v(y) }\nJika link x—v putus → c(x, v) = ∞ (tetangga v dicoret)",
+      details: `<ul>
+        <li><strong>Adaptasi Link Putus:</strong> Saat link ke next-hop saat ini putus, router langsung menghitung ulang <code>min</code> dari tetangga yang masih tersisa.</li>
+        <li><strong>Count-to-Infinity:</strong> "Kabar baik menyebar cepat, kabar buruk menyebar lambat"—dua tetangga bisa saling mengira yang lain masih punya jalan sehingga membentuk loop.</li>
+        <li><strong>Poisoned Reverse:</strong> Jika <code>z</code> mencapai <code>x</code> lewat <code>y</code>, maka <code>z</code> melaporkan <code>d_z(x) = ∞</code> kepada <code>y</code> agar tidak terjadi loop 2-node.</li>
+      </ul>`,
+      trap: "Di soal tabel Bellman-Ford, abaikan kolom tujuan pengecoh (misal <code>d_v(z)</code>) jika soal hanya menanyakan tujuan <code>y</code>!",
+      simLink: "../simulasi-bellman-ford-routing/index.html",
+      simLabel: "Simulasi Bellman-Ford"
+    },
+
+    // 4. DATA LINK, SWITCHING & VLAN
+    {
+      id: "vlan-domain",
+      cat: "vlan", catLabel: "Data Link Layer", badgeClass: "b-amber", hasFormula: false,
+      title: "Broadcast Domain vs Collision Domain (Switch vs Router)",
+      tldr: "Switch memecah Collision Domain di tiap port-nya, sedangkan Router dan VLAN memecah Broadcast Domain agar trafik broadcast tidak membanjiri seluruh jaringan.",
+      analogy: "Collision Domain = satu lorong sempit tempat dua orang bisa bertabrakan; Broadcast Domain = satu ruangan tempat teriakan seseorang terdengar oleh semua orang di dalamnya.",
+      formula: "Hub    : 1 Collision Domain, 1 Broadcast Domain\nSwitch : N Collision Domain (per port), 1 Broadcast Domain (per VLAN)\nRouter : Memecah Broadcast Domain sekaligus Collision Domain",
+      details: `<ul>
+        <li><strong>Collision Domain:</strong> Setiap port pada Switch modern (full-duplex) adalah collision domain tersendiri sehingga tabrakan sinyal hampir nol.</li>
+        <li><strong>Broadcast Domain:</strong> Frame broadcast (<code>FF:FF:FF:FF:FF:FF</code> seperti ARP Request) diteruskan ke semua port dalam VLAN yang sama, dan dihentikan oleh Router.</li>
+      </ul>`,
+      trap: "Switch Layer 2 biasa <strong>TIDAK</strong> memecah broadcast domain—hanya <strong>VLAN</strong> atau <strong>Router</strong> yang memecah broadcast domain!",
+      simLink: "../simulasi-vlan-trunking-8021q/index.html",
+      simLabel: "Simulasi VLAN & Trunk"
+    },
+    {
+      id: "vlan-trunk",
+      cat: "vlan", catLabel: "Switching & VLAN", badgeClass: "b-amber", hasFormula: false,
+      title: "VLAN & Trunking IEEE 802.1Q (Access, Trunk, Allowed & Native)",
+      tldr: "Trunk 802.1Q melewatkan banyak VLAN dalam satu kabel antar-switch dengan menempelkan tag 4-byte, dan hanya VLAN pada irisan Allowed List kedua ujung yang lolos.",
+      analogy: "Satu jalan tol bersama (Trunk) dilalui rombongan berstiker warna (Tag 802.1Q); mobil hanya sampai tujuan jika warnanya diizinkan di pos gerbang kiri DAN kanan.",
+      formula: "VLAN Lolos Trunk = Allowed_SW1 ∩ Allowed_SW2\nCLI Aman  : switchport trunk allowed vlan add 35\nCLI Bahaya: switchport trunk allowed vlan 35  (MENIMPA daftar lama!)",
+      details: `<ul>
+        <li><strong>Access Port:</strong> Terhubung ke PC/host (1 VLAN, frame keluar <em>Untagged</em>).</li>
+        <li><strong>Trunk Port (802.1Q):</strong> Antar-switch, menempel tag 4-byte saat masuk trunk dan melepasnya saat keluar access port.</li>
+        <li><strong>Native VLAN:</strong> Satu VLAN khusus (default VLAN 1) yang melintasi trunk <strong>tanpa tag</strong> (wajib cocok di kedua ujung).</li>
+      </ul>`,
+      trap: "Selalu cari <strong>irisan</strong> kedua ujung switch! Jika SW1 = <code>1-30</code> dan SW2 = <code>25, 35</code>, maka <strong>HANYA VLAN 25</strong> yang lolos; VLAN 15 &amp; 35 dibuang.",
+      simLink: "../simulasi-vlan-trunking-8021q/index.html",
+      simLabel: "Simulasi Trunk 802.1Q"
+    },
+    {
+      id: "vlan-inter",
+      cat: "vlan", catLabel: "Switching & VLAN", badgeClass: "b-amber", hasFormula: false,
+      title: "Inter-VLAN Routing (Router-on-a-Stick & Switch Layer 3 / SVI)",
+      tldr: "Komunikasi antar-host dalam VLAN yang sama cukup memakai Switch Layer 2, sedangkan komunikasi beda VLAN wajib melewati perangkat Layer 3.",
+      analogy: "Dua ruangan terpisah dinding (beda VLAN) tidak bisa saling bicara langsung walau satu gedung—harus lewat resepsionis/jembatan penghubung (Router Layer 3).",
+      formula: "Sama VLAN (Intra-VLAN) : Cukup Switch Layer 2\nBeda VLAN (Inter-VLAN) : Wajib Router (RoAS) atau Switch Layer 3 (SVI)",
+      details: `<ul>
+        <li><strong>Router-on-a-Stick (RoAS):</strong> 1 interface fisik router dibagi menjadi beberapa <em>subinterface</em> (misal <code>Gi0/0.15</code>, <code>Gi0/0.25</code>) dengan <code>encapsulation dot1Q</code>.</li>
+        <li><strong>Switch Layer 3 (SVI):</strong> Menggunakan interface virtual (<code>interface vlan 15</code>) di dalam multilayer switch—jauh lebih cepat karena diproses secara hardware.</li>
+      </ul>`,
+      trap: "Host di VLAN sama meski beda switch (asal lolos trunk) <strong>TIDAK</strong> butuh router; sebaliknya, host beda VLAN di switch yang sama <strong>TETAP WAJIB</strong> butuh Layer 3!",
+      simLink: "../simulasi-vlan-trunking-8021q/index.html",
+      simLabel: "Uji Skenario Beda VLAN"
+    },
+
+    // 5. WIRELESS & MOBILE
+    {
+      id: "wifi-spec",
+      cat: "wireless", catLabel: "Wireless LAN", badgeClass: "b-green", hasFormula: true,
+      title: "Spektrum Wi-Fi 2.4 GHz (1, 6, 11) vs Pita 5 GHz",
+      tldr: "Di 2.4 GHz jarak kanal hanya 5 MHz sementara lebar sinyal 22 MHz, sehingga hanya 3 kanal (1, 6, 11) yang bebas tumpang tindih; pita 5 GHz menyediakan puluhan kanal 20 MHz bersih.",
+      analogy: "2.4 GHz seperti kosan sempit yang cuma punya 3 ruangan terpisah; 5 GHz seperti pindah ke gedung baru dengan puluhan ruangan kedap suara.",
+      formula: "Frekuensi Ch N (2.4 GHz) = 2407 + (5 × N) MHz\nLebar Sinyal = 22 MHz (±11 MHz) → Jarak aman ≥ 5 kanal (25 MHz)\nNon-Overlapping 2.4 GHz = Kanal 1, 6, dan 11",
+      details: `<ul>
+        <li><strong>2.4 GHz:</strong> Jangkauan lebih jauh &amp; lebih tembus tembok, tapi sangat padat dan hanya punya 3 kanal non-overlapping.</li>
+        <li><strong>5 GHz:</strong> Jangkauan sedikit lebih pendek, tapi jauh lebih cepat dan menyediakan 20+ kanal 20 MHz bebas tumpang tindih (Ch 36, 40, 44, 48, ...).</li>
+      </ul>`,
+      trap: "Kanal 1–3 berjarak hanya 10 MHz (&lt; 22 MHz) sehingga pasti bertabrakan! Hanya jarak <strong>≥ 5 kanal (25 MHz)</strong> yang bebas tumpang tindih.",
+      simLink: "../simulasi-wifi-channel-cci-aci/index.html",
+      simLabel: "Simulasi Spektrum Wi-Fi"
+    },
+    {
+      id: "wifi-cci",
+      cat: "wireless", catLabel: "Wireless LAN", badgeClass: "b-green", hasFormula: false,
+      title: "CCI vs ACI, CSMA/CA, Channel 40 MHz & Hidden Terminal",
+      tldr: "CCI (kanal sama) jauh lebih baik daripada ACI (tumpang tindih sebagian) karena CCI masih diatur giliran bicaranya oleh CSMA/CA.",
+      analogy: "CCI + CSMA/CA = dua orang di ruangan sama bicara bergantian sopan; ACI = musik keras bocor dari kamar sebelah bikin obrolan pecah tanpa aturan gantian.",
+      formula: "CCI (Δf = 0 MHz)       → Terkoordinasi CSMA/CA (Lebih baik)\nACI (0 < Δf < 22 MHz)  → Noise tak terkoordinasi (Hindari!)",
+      details: `<ul>
+        <li><strong>Risiko 40 MHz di 2.4 GHz:</strong> Memakan ±20 MHz (hampir seluruh pita) dan langsung menimbulkan ACI masif dengan AP tetangga.</li>
+        <li><strong>Risiko Channel = Auto:</strong> Di multi-AP tanpa controller, Auto sering memilih kanal tengah (2, 4, 8) yang memicu ACI.</li>
+        <li><strong>Hidden Terminal Problem:</strong> Dua klien di ujung berlawanan sama-sama menjangkau AP tapi tidak saling mendengar → mengirim bersamaan dan tabrakan di AP (dimitigasi dengan <code>RTS/CTS</code>).</li>
+      </ul>`,
+      trap: "AP di Kanal 2 terhadap tetangga Kanal 1 adalah <strong>ACI</strong> (BUKAN CCI!). Dan Kanal 11 (CCI bersih) jauh lebih baik daripada Kanal 4 (ACI ke Ch 1, 3, 6).",
+      simLink: "../simulasi-wifi-channel-cci-aci/index.html",
+      simLabel: "Uji CCI vs ACI"
+    },
+    {
+      id: "wifi-mip",
+      cat: "wireless", catLabel: "Mobile Networks", badgeClass: "b-green", hasFormula: true,
+      title: "Mobile IP: Indirect vs Direct Routing, CoA & Triangle Routing",
+      tldr: "Mobile IP menjaga perangkat berpindah tetap bisa dihubungi lewat Home Agent dan Care-of Address (CoA), dengan trade-off transparansi (Indirect) vs kecepatan (Direct).",
+      analogy: "Indirect = surat dikirim ke rumah orang tua (Home Agent) lalu diteruskan ke kos baru (CoA); Direct = kirim langsung ke alamat kos baru tanpa mampir rumah orang tua.",
+      formula: "Indirect Routing = d(C→HA) + d(HA→Visited) + d(Visited→MN)\nDirect Routing   = d(C→Visited) + d(Visited→MN)\nTriangle Routing = d(C→HA→Visited) vs d(C→Visited)",
+      details: `<ul>
+        <li><strong>Indirect Routing:</strong> Transparan bagi Correspondent (tidak perlu tahu CoA). Home Agent membungkus paket via <strong>IP-in-IP Tunneling</strong> ke CoA di Visited Network, tetapi terkena <strong>Triangle Routing Problem</strong>.</li>
+        <li><strong>Direct Routing:</strong> Correspondent melakukan lookup CoA sekali ke HA, lalu paket data meluncur langsung ke Visited Network tanpa lewat HA.</li>
+      </ul>`,
+      trap: "Pada Indirect Routing, Correspondent <strong>TIDAK</strong> perlu tahu CoA. Pada Direct Routing, paket data <strong>TIDAK</strong> melewati Home Agent. Teliti juga pengurangan selisih delay!",
+      simLink: "../simulasi-mobile-ip-routing/index.html",
+      simLabel: "Simulasi Balapan Mobile IP"
+    },
+
+    // 6. KEAMANAN JARINGAN
+    {
+      id: "sec-rsa",
+      cat: "keamanan", catLabel: "Keamanan Jaringan", badgeClass: "b-red", hasFormula: true,
+      title: "CIA Triad, Kriptografi Simetris (AES) vs Asimetris (RSA & Signature)",
+      tldr: "Keamanan jaringan bertumpu pada CIA Triad; AES cepat untuk enkripsi data besar (1 kunci rahasia), sedangkan RSA memakai pasangan Kunci Publik & Privat untuk pertukaran kunci dan tanda tangan digital.",
+      analogy: "RSA seperti gembok terbuka (Kunci Publik) yang dibagikan ke siapa saja untuk mengunci kotak, sementara hanya anak kunci milik penerima (Kunci Privat) yang bisa membukanya.",
+      formula: "n = p × q   |   z = (p − 1)(q − 1)   |   d = (1 + k·z) / e bulat\nEnkripsi: c = m^e mod n   |   Dekripsi: m = c^d mod n\nSquare-and-Multiply: pecah pangkat ke biner & reduksi mod n tiap langkah",
+      details: `<ul>
+        <li><strong>CIA Triad:</strong> <em>Confidentiality</em> (kerahasiaan / enkripsi), <em>Integrity</em> (keutuhan / hash &amp; MAC), <em>Availability</em> (ketersediaan / anti-DoS).</li>
+        <li><strong>Toy RSA vs RSA Asli:</strong> RSA asli memakai prima 2048–4096 bit dan <strong>padding OAEP</strong> agar pesan yang sama tidak menghasilkan ciphertext sama.</li>
+        <li><strong>Digital Signature:</strong> Pengirim menandatangani hash pesan dengan <strong>Kunci Privatnya</strong>, lalu siapa pun memverifikasi dengan <strong>Kunci Publik</strong> pengirim (menjamin autentikasi, integritas, &amp; non-repudiation).</li>
+      </ul>`,
+      trap: "Pada <em>Square-and-Multiply</em>, lakukan <code>mod n</code> di <strong>setiap langkah</strong> agar angka tidak meluap (<em>overflow</em>), dan hanya kalikan pangkat yang bit binernya bernilai <strong>1</strong>!",
+      simLink: "../simulasi-kriptografi-rsa/index.html",
+      simLabel: "Simulasi Kriptografi RSA"
+    },
+    {
+      id: "sec-auth",
+      cat: "keamanan", catLabel: "Keamanan Jaringan", badgeClass: "b-red", hasFormula: false,
+      title: "Protokol Otentikasi (ap1.0–ap4.0), IP Spoofing, Replay & Nonce",
+      tldr: "Otentikasi berkembang dari sekadar klaim (ap1.0) hingga Challenge-Response memakai Nonce sekali pakai (ap4.0) untuk mematahkan Playback/Replay Attack.",
+      analogy: "ap1.0 = percaya omongan; ap2.0 = cek KTP; ap3.1 = sandi suara (bisa ditipu tape recorder); ap4.0 = tebakan angka acak baru di tempat sehingga rekaman lama tak berguna.",
+      formula: "ap4.0: Bob kirim Nonce R (baru) → Alice balas K_{A-B}(R)\nNonce (Number used ONCE) menjamin Freshness (bukan rekaman lama)",
+      details: `<div class="table-wrapper"><table class="mini-table">
+        <thead><tr><th>Versi</th><th>Mekanisme</th><th>Celah Utama</th></tr></thead>
+        <tbody>
+          <tr><td><code>ap1.0</code></td><td>Klaim "I am Alice"</td><td>Siapa saja bisa mengaku</td></tr>
+          <tr><td><code>ap2.0</code></td><td>Cek Source IP</td><td>Rentan <strong>IP Spoofing</strong></td></tr>
+          <tr><td><code>ap3.1</code></td><td>Password terenkripsi (statis)</td><td>Rentan <strong>Playback/Replay Attack</strong></td></tr>
+          <tr><td><code>ap4.0</code></td><td>Challenge-Response Nonce R</td><td>Tahan Replay Attack ✓</td></tr>
+        </tbody>
+      </table></div>`,
+      trap: "Jika penyadap mengirim ulang ciphertext sadapan memakai <strong>IP aslinya sendiri</strong>, itu adalah <strong>Playback Attack</strong> (BUKAN IP Spoofing) — sehingga <code>ap2.0</code> dan <code>ap4.0</code> menolaknya, sedangkan <code>ap1.0</code> dan <code>ap3.1</code> tertipu!",
+      simLink: "../simulasi-otentikasi-ap-replay/index.html",
+      simLabel: "Simulasi ap1.0–ap4.0"
+    },
+    {
+      id: "sec-perim",
+      cat: "keamanan", catLabel: "Keamanan Jaringan", badgeClass: "b-red", hasFormula: false,
+      title: "Pertahanan Perimeter: DMZ, Firewall, IDS/IPS, IPsec, SYN Cookies & WPA3/TLS",
+      tldr: "Arsitektur Defense in Depth memisahkan layanan publik di DMZ dan data rahasia di LAN Internal, serta memasang lapisan proteksi spesifik untuk tiap ancaman.",
+      analogy: "DMZ = Lobi Kantor; LAN Internal = Ruang Brankas; Stateless ACL = Satpam kertas; Stateful = Satpam buku tamu; IDS = CCTV ke pos SIEM; IPS = Satpam pintu; AH = amplop transparan; ESP = kotak besi terkunci; WPA3 = pengawalan sampai gerbang Wi-Fi; TLS 1.3 = pengawalan sampai server tujuan.",
+      formula: "Zona Aman: Internet → FW Luar (Stateful) → DMZ (Web/DNS/Mail) → FW Dalam + IPS → LAN (DB)",
+      details: `<ul>
+        <li><strong>Stateless ACL vs Stateful Firewall:</strong> ACL Stateless mengecek aturan <em>top-down first-match</em> (+ <em>default deny</em>) dan rentan <strong>ACK Scanning</strong>; Firewall Stateful memeriksa <em>State Table</em> (<code>ESTABLISHED</code>) sehingga menolak ACK palsu.</li>
+        <li><strong>IDS Pasif vs IPS Inline:</strong> IDS di <em>port mirror</em> hanya mengirim <em>alert</em> ke SIEM (tidak memblokir); <strong>IPS Inline</strong> langsung men-<em>drop</em> paket jahat (SQLi).</li>
+        <li><strong>SYN Flood → SYN Cookies:</strong> Mencegah kehabisan memori antrean <em>SYN Queue</em> tanpa menolak klien asli.</li>
+        <li><strong>VPN IPsec:</strong> <strong>AH</strong> hanya autentikasi/integritas (isi plaintext); wajib <strong>ESP Tunnel Mode</strong> untuk enkripsi kerahasiaan antar-cabang.</li>
+        <li><strong>WPA3-SAE vs TLS 1.3:</strong> WPA3-SAE tahan <em>offline dictionary attack</em> tapi hanya mengenkripsi <strong>link radio Wi-Fi</strong>; enkripsi sampai server DMZ butuh <strong>TLS 1.3 (HTTPS)</strong>.</li>
+      </ul>`,
+      trap: "Ingat 4 jebakan klasik: <strong>Database</strong> wajib di LAN (bukan DMZ), <strong>IPsec AH</strong> tidak mengenkripsi isi, <strong>IDS Pasif</strong> tidak memblokir, dan <strong>WPA3</strong> berhenti di Access Point!",
+      simLink: "../simulasi-arsitektur-keamanan-jaringan/index.html",
+      simLabel: "Simulasi Arsitektur & Firewall",
+      simLink2: "../simulasi-firewall-stateless-stateful/index.html",
+      simLabel2: "Simulasi ACL vs Stateful"
+    }
+  ];
+
+  let activeCat = "all";
+  let searchQuery = "";
+  let allExpanded = false;
+  let understood = {};
+  const openAccordions = {};
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) understood = JSON.parse(saved) || {};
+  } catch (_) {}
+
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(understood)); } catch (_) {}
+  }
+
+  function updateProgressUI() {
+    const total = CONCEPTS.length;
+    const done = CONCEPTS.filter(c => understood[c.id]).length;
+    const pct = Math.round((done / total) * 100);
+    document.getElementById("headerProgress").textContent = `${done}/${total} Paham`;
+    document.getElementById("progPct").textContent = `${pct}% (${done} dari ${total} konsep)`;
+    document.getElementById("progFill").style.width = `${pct}%`;
+  }
+
+  function renderCards() {
+    const grid = document.getElementById("cardsGrid");
+    const empty = document.getElementById("emptyState");
+    const q = searchQuery.trim().toLowerCase();
+
+    const filtered = CONCEPTS.filter(c => {
+      if (activeCat === "formula" && !c.hasFormula) return false;
+      if (activeCat === "todo" && understood[c.id]) return false;
+      if (activeCat !== "all" && activeCat !== "formula" && activeCat !== "todo" && c.cat !== activeCat) return false;
+      if (q) {
+        const hay = `${c.title} ${c.catLabel} ${c.tldr} ${c.analogy} ${c.formula} ${c.details} ${c.trap}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    grid.innerHTML = "";
+    empty.classList.toggle("show", filtered.length === 0);
+
+    const isDesktop = window.innerWidth > 768;
+
+    filtered.forEach(c => {
+      const isDone = !!understood[c.id];
+      const isOpen = openAccordions[c.id] !== undefined ? openAccordions[c.id] : (allExpanded || (isDesktop && q.length > 0));
+
+      const card = document.createElement("article");
+      card.className = "concept-card" + (isDone ? " is-understood" : "");
+      card.innerHTML = `
+        <div class="c-badges">
+          <span class="badge ${c.badgeClass}">${c.catLabel}</span>
+          ${c.hasFormula ? `<span class="badge b-amber">📐 Wajib Rumus</span>` : `<span class="badge b-green">Konsep Inti</span>`}
+        </div>
+        <h2 class="c-title">${c.title}</h2>
+        <p class="c-tldr">${c.tldr}</p>
+        <div class="c-analogy"><strong>💡 Analogi:</strong> ${c.analogy}</div>
+        <button type="button" class="acc-btn" aria-expanded="${isOpen}">
+          <span>📖 Detail Konsep, Rumus &amp; Tabel</span>
+          <span>${isOpen ? "Tutup ▲" : "Buka ▼"}</span>
+        </button>
+        <div class="acc-panel ${isOpen ? "open" : ""}">
+          <div class="formula-strip">${c.formula.replace(/</g, "&lt;")}</div>
+          ${c.details}
+        </div>
+        <div class="c-trap"><strong>⚠️ Sering Keluar / Jebakan:</strong> ${c.trap}</div>
+        <div class="c-footer">
+          <label class="chk-label">
+            <input type="checkbox" ${isDone ? "checked" : ""} />
+            <span>${isDone ? "✓ Sudah Paham" : "Tandai Sudah Paham"}</span>
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${c.simLink ? `<a class="sim-link" href="${c.simLink}">${c.simLabel} →</a>` : ""}
+            ${c.simLink2 ? `<a class="sim-link" href="${c.simLink2}">${c.simLabel2} →</a>` : ""}
+          </div>
+        </div>
+      `;
+
+      const accBtn = card.querySelector(".acc-btn");
+      const accPanel = card.querySelector(".acc-panel");
+      accBtn.addEventListener("click", () => {
+        const nowOpen = !accPanel.classList.contains("open");
+        openAccordions[c.id] = nowOpen;
+        accPanel.classList.toggle("open", nowOpen);
+        accBtn.setAttribute("aria-expanded", String(nowOpen));
+        accBtn.lastElementChild.textContent = nowOpen ? "Tutup ▲" : "Buka ▼";
+      });
+
+      const chk = card.querySelector('input[type="checkbox"]');
+      chk.addEventListener("change", () => {
+        understood[c.id] = chk.checked;
+        saveProgress();
+        updateProgressUI();
+        card.classList.toggle("is-understood", chk.checked);
+        chk.nextElementSibling.textContent = chk.checked ? "✓ Sudah Paham" : "Tandai Sudah Paham";
+        if (activeCat === "todo" && chk.checked) renderCards();
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  // Filter Chips
+  document.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCat = btn.dataset.cat;
+      renderCards();
+    });
+  });
+
+  // Live Search
+  const searchInp = document.getElementById("searchInput");
+  const searchClr = document.getElementById("searchClear");
+  searchInp.addEventListener("input", () => {
+    searchQuery = searchInp.value;
+    searchClr.classList.toggle("show", searchQuery.length > 0);
+    renderCards();
+  });
+  searchClr.addEventListener("click", () => {
+    searchInp.value = "";
+    searchQuery = "";
+    searchClr.classList.remove("show");
+    renderCards();
+    searchInp.focus();
+  });
+
+  // Expand / Collapse All Accordions
+  document.getElementById("toggleAllAccBtn").addEventListener("click", (e) => {
+    allExpanded = !allExpanded;
+    CONCEPTS.forEach(c => { openAccordions[c.id] = allExpanded; });
+    e.target.textContent = allExpanded ? "📖 Tutup Semua Detail" : "📖 Buka Semua Detail";
+    renderCards();
+  });
+
+  // Reset Progress
+  document.getElementById("resetProgBtn").addEventListener("click", () => {
+    understood = {};
+    saveProgress();
+    updateProgressUI();
+    renderCards();
+  });
+
+  // Theme Toggle
+  document.getElementById("themeBtn").addEventListener("click", (e) => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute("data-theme") === "dark";
+    html.setAttribute("data-theme", isDark ? "light" : "dark");
+    e.target.textContent = isDark ? "🌙" : "☀️";
+  });
+
+  // Floating Back to Top
+  const fab = document.getElementById("fabTop");
+  fab.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  window.addEventListener("scroll", () => fab.classList.toggle("show", window.scrollY > 300), { passive: true });
+
+  // Init
+  updateProgressUI();
+  renderCards();
+})();
+</script>
+</body>
+</html>
